@@ -1,0 +1,26 @@
+# Entornos y credenciales
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+# Datos: nunca versionar datos crudos / identificables
+/data/raw/
+/data/clean/
+/data/processed/
+/data/private/
+*.sqlite
+*.db
+*.dump
+*.bak
+# Generados
+*.log
+*.pbix
+.DS_Store
+Thumbs.db
+.ipynb_checkpoints/

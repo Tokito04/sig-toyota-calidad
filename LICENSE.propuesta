@@ -1,0 +1,13 @@
+PROPUESTA DE LICENCIA PARA EL CÓDIGO ORIGINAL — PENDIENTE DE APROBACIÓN
+
+Licencia sugerida: MIT para código de autoría propia de los estudiantes.
+
+No se otorga ninguna licencia sobre datos de NHTSA, EPA, MLIT, material de terceros,
+marcas o logotipos Toyota ni contenidos que el equipo no tenga derecho a distribuir.
+
+PASOS ANTES DE PUBLICAR:
+1. Obtener acuerdo de los autores del código.
+2. Confirmar que el repositorio no contiene código copiado con licencia incompatible.
+3. Si se aprueba MIT, sustituir este archivo por un LICENSE oficial con el texto MIT y
+   los titulares de derechos correctamente identificados.
+4. Mantener por separado condiciones de las fuentes de datos.

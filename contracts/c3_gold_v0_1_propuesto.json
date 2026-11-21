@@ -1,0 +1,149 @@
+{
+  "contract_id": "DAT-03-C3",
+  "version": "0.1-propuesta",
+  "status": "pendiente_aprobacion_P1_P5_P6",
+  "warning": "Campos y nombres propuestos; no respaldados por schema.sql, kpis.sql ni mock no suministrados.",
+  "producer": "P5",
+  "consumer": "P6",
+  "owner": "P1",
+  "datasets": [
+    {
+      "suggested_name": "gold.kpis_resumen",
+      "grain": "kpi + intervalo + dimensiones (por validar)",
+      "fields": [
+        {
+          "name": "kpi_codigo",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "periodo_inicio",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "periodo_fin",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "fabricante",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "modelo",
+          "type": "string|null",
+          "required": false
+        },
+        {
+          "name": "anio_modelo",
+          "type": "integer|null",
+          "required": false
+        },
+        {
+          "name": "componente",
+          "type": "string|null",
+          "required": false
+        },
+        {
+          "name": "valor",
+          "type": "decimal",
+          "required": true
+        },
+        {
+          "name": "unidad",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "tipo_dato",
+          "type": "enum:real,hibrido,sintetico",
+          "required": true
+        },
+        {
+          "name": "actualizado_en",
+          "type": "timestamp",
+          "required": true
+        },
+        {
+          "name": "advertencia",
+          "type": "string|null",
+          "required": false
+        }
+      ]
+    },
+    {
+      "suggested_name": "gold.quejas_detalle",
+      "grain": "1 queja pública saneada (por validar)",
+      "fields": [
+        {
+          "name": "id_queja_publica",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "fecha_queja",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "fabricante",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "modelo",
+          "type": "string|null",
+          "required": false
+        },
+        {
+          "name": "anio_modelo",
+          "type": "integer|null",
+          "required": false
+        },
+        {
+          "name": "componente",
+          "type": "string|null",
+          "required": false
+        },
+        {
+          "name": "categoria_defecto",
+          "type": "string|null",
+          "required": false
+        },
+        {
+          "name": "severidad",
+          "type": "string|null",
+          "required": false
+        },
+        {
+          "name": "confianza_clasificacion",
+          "type": "number|null",
+          "required": false
+        },
+        {
+          "name": "narrativa_saneada",
+          "type": "string|null",
+          "required": false
+        },
+        {
+          "name": "fuente",
+          "type": "string",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "declared_existing_sql_views": [
+    "vw_tiempo_deteccion",
+    "vw_quejas_por_10k",
+    "vw_severidad",
+    "vw_copq"
+  ],
+  "approval_required": [
+    "P1",
+    "P5",
+    "P6"
+  ]
+}
