@@ -197,3 +197,11 @@ La verificación anterior que registraba las 21 pruebas como «pendientes» qued
 - [x] Evidencia de log GitHub Actions: **`28 passed in 0.51s`**. Las 7 pruebas nuevas del contrato están incluidas.
 - [ ] El exportador E2→E3 **todavía no se ha ejecutado sobre el lote real** de 238 documentos del usuario; verificar `manifest_e2_e3.json` y posibles colisiones de ODI/campaña.
 - [ ] Recepción/aceptación formal de E3. Los 28 tests no prueban el mapeo a C1 ni la carga real a PostgreSQL.
+
+## E2-06 — ejecución real de staging confirmada (2026-11-25)
+- [x] El usuario ejecutó `scripts.export_e2_e3` con `nhtsa_clean.jsonl` y `pdf_campaigns.json` reales; salida creada en `data/interim/e2/handoff_e3/`.
+- [x] **238 registros NHTSA exportados**: 200 quejas y 38 recalls; contexto de **2 campañas PDF y 9 vehículos**.
+- [x] El exportador detectó **8 claves naturales en conflicto**, conservó registros y avisó que debe revisarse `stg_conflictos_c1.csv` antes de cargar a C1. `ready_for_direct_c1_load=false` es la salvaguarda por diseño.
+- [ ] Registrar `conflicts_per_type`, `null_counts` y resumen anónimo por grupo (sin `natural_key`); revisar conteos y privacidad del staging.
+- [ ] E3 revisa y acepta el paquete/propuesta de contrato, decide sobre claves naturales y granularidad; C1 sin modificación.
+**E2-06: paquete staging generado y probado con datos reales; pendiente evaluación de 8 conflictos y aceptación formal E3.** Evidencia: `ops/evidencias/E2_STAGING_REAL_2026-11-25.md`.
