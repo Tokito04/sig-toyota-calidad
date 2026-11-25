@@ -11,6 +11,8 @@ __pycache__/
 .ruff_cache/
 # Datos: nunca versionar datos crudos / identificables
 /data/raw/
+/data/interim/
+/data/gold/
 /data/clean/
 /data/processed/
 /data/private/
