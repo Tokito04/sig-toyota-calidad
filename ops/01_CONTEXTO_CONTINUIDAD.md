@@ -58,3 +58,19 @@ Los datos operativos son sintéticos; mercado Toyota EE. UU.; no causalidad quej
 
 ## Para continuar esta conversación
 Se ha pedido preparar la redistribución sin cambiar los documentos académicos de seis roles y conservar en este repositorio el contexto y estado del proyecto. La nueva asignación E1..E4 **es propuesta**, no afirmación de aceptación por los cuatro integrantes.
+
+## Avance E2 — 2026-11-25 (primera implementación)
+Se inició `feat/e2-ingesta-calidad`. El código incorpora:
+- `src/extract/nhtsa_api.py`: cliente NHTSA complaints/recalls con límites de espera, reintentos y JSON validado; sin caché raw.
+- `src/clean/nhtsa_clean.py`: lista blanca, tipos y fechas, IDs estables, deduplicación; omite narrativas por defecto; cualquier narrativa provisional queda bloqueada para carga Atlas.
+- `scripts/run_e2.py`: extracción parametrizable por modelo/año/tipo, exportación CSV/JSONL estructurada al área `data/interim/e2` ignorada por Git y manifiesto.
+- `src/load/mongo_loader.py` y `scripts/load_mongo_e2.py`: lectura validada, simulación sin escribir predeterminada, índice único e upsert cuando se habilite Atlas.
+- `src/extract/pdf_context.py` / `scripts/inspect_pdf_e2.py`: procesamiento local de PDF autorizado y metadatos/agregados, sin exportar párrafos.
+- `tests/test_e2_pipeline.py`: 11 pruebas offline superadas en un entorno temporal el 25/11; `python -m compileall` sin errores.
+- `requirements-e2.txt`, `docs/gestion/E2_GUIA_EJECUCION.md` y protección adicional de `.gitignore`.
+
+**Diferenciar implementación de funcionamiento real:** No se probó el acceso a NHTSA, no se extrajeron las 200 quejas reales, no se hizo carga Atlas ni se verificó un PDF oficial. Las pruebas usan datos y respuestas simulados; el siguiente paso requiere ejecutar en un equipo con internet y credenciales seguras. No subir datos raw/PII ni afirmar E2 completado.
+
+**Interfaz con E3:** CSV `complaints_clean.csv` y `recalls_clean.csv` y JSONL de columnas estructuradas; E3 asigna claves sustitutas `vehiculo_sk`, `componente_sk`, `fecha_sk` y atiende diferencia en granularidad de campañas (INT-05).
+
+Guía: `docs/gestion/E2_GUIA_EJECUCION.md`. El código E2 no sustituye la rama previa PR #1 que contiene C1/C2/P4.
