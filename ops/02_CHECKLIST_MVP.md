@@ -250,3 +250,11 @@ La verificación anterior que registraba las 21 pruebas como «pendientes» qued
 - [x] GitHub Actions run `45711502736`, commit `7a426a9f35f547d80c5cefdfad4dc9991a38062b` (código y prueba de regresión), **`completed/success`**.
 - [x] Pruebas offline: **`35 passed in 0.79s`**, incluida `test_official_nhtsa_component_pascalcase`.
 - [ ] Validar una **nueva extracción real** de los 38 recalls y comparar conteos/componentes antes de reemplazar el lote; CI aprobado no cambia datos existentes.
+
+## Reextracción de recalls aún sin componente — evidencia nueva (2026-11-25)
+- [x] El usuario volvió a ejecutar el extractor de recalls en `data/interim/e2/recalls_refresh/`: **38 recalls, 16 campañas, 38 campos `component` vacíos**. La corrección anterior de `Component` no se refleja en esa salida; **no marcar reparación como completada**.
+- [x] Verificado en ejemplo real y oficial `/recalls/recallsByVehicle` de NHTSA que el campo `Component` existe y puede contener datos. No puede atribuirse todavía el fallo de Toyota a un cambio de la API.
+- [x] Añadido diagnóstico seguro `python -m scripts.diagnose_recall_component_e2`, que consulta una sola combinación RAV4/2024, imprime **solo** módulo importado, presencia del parche, nombres de claves y recuentos de componentes poblados en origen/limpieza. Pruebas offline añadidas y flujo CI extendido.
+- [ ] Ejecutar diagnóstico con rama actualizada, comprobar si se importó el código correcto o si la respuesta real viene vacía. No repetir extracción completa hasta identificar la causa.
+- [ ] Regenerar recalls con componentes y comparar 38 asociaciones/16 campañas con el lote original antes de entregar a E3; preservar archivos anteriores y no alterar MongoDB.
+**Estado E2-04/E2-06:** bloqueado en asignación de componente recall, pendiente de diagnóstico real. No cargar a C1 ni inventar componentes. Fuente del campo: ejemplo oficial NHTSA `https://api.nhtsa.gov/recalls/recallsByVehicle?make=acura&model=rdx&modelYear=2012`.
