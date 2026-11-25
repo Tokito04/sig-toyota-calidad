@@ -222,3 +222,8 @@ La verificación anterior que registraba las 21 pruebas como «pendientes» qued
 - [ ] Ejecutar `python -m scripts.probe_recall_units_e2` sobre el staging real e informar `campaigns_queried` y `status_counts` de modo agregado, sin identificadores.
 - [ ] E3 revisa procedencia, consistencia, `NULL` y grano de las unidades de campaña, decide si puede emplearse en COPQ bajo ADR/contrato.
 **No se han modificado C1, C2, los 38 valores nulos previos ni Atlas.**
+
+## Verificación CI del diagnóstico de campañas (2026-11-25)
+- [x] GitHub Actions run `45710411808` en commit `f7090786779c82a6e6778b791aa59f75060a6e4d`: `completed/success`.
+- [x] Ejecución de las 4 suites (`test_e2_pipeline`, `test_pdf_recalls_e2`, `test_e2_e3_contract`, `test_recall_campaign_units_e2`): **`34 passed in 0.51s`**.
+- [ ] **Pendiente** `python -m scripts.probe_recall_units_e2` en el equipo del operador, para comprobar cantidad de campañas reales con unidades verificadas. La suite offline no consulta la API en directo.
