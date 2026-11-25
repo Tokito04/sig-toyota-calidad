@@ -1,0 +1,4 @@
+# C3 v0.3 — propuesta E3/E4
+No aprobado. Conserva nombres de archivos CSV de C2, pero usa nuevas vistas e3_* en modo propuesta. Columnas exactas en src/transform/gold_v3.py (SCHEMAS). Añade quejas_incompletas (BIGINT) a severidad y tipo_dato / advertencia (texto) a todos los CSV. Fechas ISO, nulos como campos vacíos, decimales con punto. Leer directorio señalado por LATEST; manifest incluye versión, mock, filas y hash. No consumir ejecuciones incompletas.
+Mock generado por python -m scripts.mock_gold_e3 en data/mock_gold; todas las filas son ficticias. No mezclar con data/gold_v3. COPQ recall permanece NULL hasta asignación verificable; garantía ausente NULL. No sumar componentes como COPQ completo.
+Power BI debe usar modelo+año como clave de vehículo dentro del alcance Toyota, evitar relaciones muchos-a-muchos directas entre hechos, y mostrar advertencias. P2/P3/P4/P5/P6 y P1 deben aprobar cambios.
