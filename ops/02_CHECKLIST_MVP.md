@@ -147,3 +147,13 @@ La verificación anterior que registraba las 21 pruebas como «pendientes» qued
 - [ ] Integración conceptual con E3: campaña, reglas de deduplicación, modelos fuera del alcance Toyota, clasificación de componentes y C1/C2.
 - [ ] Política de acceso a narrativas para GenAI de E1, sin incorporar textos personales a Mongo.
 **E2-03 — COMPLETADA** como fuente PDF no estructurada, con extracción real, cotejo de sus 9 entradas y evidencia. Ver `ops/evidencias/E2_VALIDACION_VEHICULOS_PDF_2026-11-25.md`. No implica cierre de todo E2 ni fusión de PR #2.
+
+## Sincronización de ramas main → E2 — 2026-11-25
+- [x] Revisadas las diferencias desde el ancestro común: solo `ops/01_CONTEXTO_CONTINUIDAD.md` se modificó en ambas ramas (cambios de notas históricas agregadas).
+- [x] Se preservaron los anexos históricos íntegros de ambas ramas en `ops/historico/E2_NOTAS_DE_RAMAS_2026-11-25.md` y se consolidó `ops/01_CONTEXTO_CONTINUIDAD.md` con el estado operativo vigente.
+- [x] Se incorporó `main` **a la rama E2**, con commit de integración `fcd0268a13aced5ee60e87d5f945528e4be8cad3`, sin modificar `main`.
+- [x] GitHub informó `mergeable=true` y `behind=0` al comprobar la sincronización; PR #2 sigue `draft`.
+- [ ] Revisión funcional de integración con E1 (texto para GenAI) y E3 (identificadores y granularidad de campañas).
+- [ ] Comprobación de CI GitHub Actions y revisión final de permisos/índice de Atlas.
+
+**La sincronización resuelve conflictos Git, pero no es aprobación para fusionar.** PR #2 se mantiene sin fusionar.
