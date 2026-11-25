@@ -59,3 +59,26 @@ Las 200 quejas se alcanzaron tras cinco consultas por el orden de modelos/años.
 8. [ ] Resolver cualquier conflicto con `main` y comprobar CI antes de pasar de draft a ready.
 
 **Conclusión de revisión:** la prueba de concepto E2 **funciona con fuentes reales y persistencia**. Los bloqueos restantes son principalmente validación de datos, integración/seguridad y regresiones; el PR debe permanecer en borrador. No equivale a afirmar que toda E2 esté concluida.
+
+## Actualización de regresión informada por operador — 2026-11-25
+
+El operador ejecutó en rama `feat/e2-ingesta-calidad`, con Python **3.13.15**:
+
+```bash
+python -m pytest -q tests/test_e2_pipeline.py tests/test_pdf_recalls_e2.py
+```
+
+Salida exacta proporcionada:
+
+```text
+..................... [100%]
+21 passed in 0.18s
+```
+
+**El criterio de aceptación #1 se considera satisfecho para la ejecución local comunicada**: se ejecutaron satisfactoriamente los 21 tests, incluidos manejo de timeouts y borrado de CSV obsoletos. Se trata de evidencia de terminal proporcionada por el operador; el revisor no ejecutó esos tests sobre la máquina del operador, ni tiene todavía el SHA local exacto de la ejecución.
+
+**Estado comprobado del PR en GitHub:** sigue `draft` y sin fusionar. La rama difiere de `main` (51 commits adelantada, 7 detrás, según comparación del repositorio); GitHub expone `mergeable=false`. El mero estado de divergencia no identifica por sí solo cuáles líneas entran en conflicto. No realizar merge hasta reconciliar especialmente `ops/01_CONTEXTO_CONTINUIDAD.md` (modificado en ambas ramas).
+
+**CI remoto:** la consulta de ejecuciones asociadas al HEAD del PR no devolvió corridas confirmadas; la validación de GitHub Actions sigue separada de los 21 tests locales ya comprobados.
+
+**Bloqueos restantes de fusión:** lectura manual del arreglo `vehicles` extraído de PDF y auditoría de PII, acuerdo con E1 sobre texto de GenAI, conciliación de identificadores/campañas con E3, CI y sincronización de rama. No cambiar el estado de `draft` ni fusionar sin resolver estos puntos.
