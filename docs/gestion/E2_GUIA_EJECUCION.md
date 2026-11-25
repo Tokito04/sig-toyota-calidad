@@ -80,3 +80,10 @@ python -m scripts.run_e2 --models Corolla,Camry,RAV4,Prius,bZ4X --years 2023,202
 python -m scripts.load_mongo_e2
 ```
 Confirmar que `manifest.json` distingue **consultas sin resultados** de **errores**, que `unique_records_per_kind["complaints"]` cumple la muestra requerida o documentar cifra real, y verificar `--write` solo después de revisar columnas y datos no personales.
+
+## Resultado real confirmado (segunda ejecución) — 2026-11-25
+Se repitió el comando de extracción tras la corrección. `queries_attempted=25` (5 complaints, 20 recalls); `raw_records_read_in_memory=282` (244/38); `clean_records=238` (**200 quejas, 38 recalls**). `deduplicated_per_kind=0`, `rejected_missing_id_per_kind=0`, `excluded_by_limit_per_kind.complaints=44`. Se identificaron **6 consultas vacías**, sin aviso de error, y `narratives_included_provisionally=false`.
+
+El usuario también verificó `python -m scripts.load_mongo_e2` → `{'mode': 'dry-run', 'valid_records': 238}`. **No se escribió en Atlas**. No hay resultado comunicado de pytest actualizado. La muestra de 200 quejas se completó tras 5 consultas, por lo cual está sesgada hacia combinaciones tempranas; no comparar tasas por todos los modelos sin ampliar/corregir muestreo. Véase `ops/evidencias/E2_EXTRACCION_REAL_2026-11-25.md`.
+
+**Siguiente paso:** `python -m pytest -q tests/test_e2_pipeline.py` y, tras revisar las salidas y configurar secretos localmente, `python -m scripts.load_mongo_e2 --write`; confirmar en Atlas conteos e índice único de `record_id`.
