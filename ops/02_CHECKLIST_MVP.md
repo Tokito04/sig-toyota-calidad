@@ -113,3 +113,13 @@ La comprobación de los conteos es evidencia aportada por el operador, no una co
 - [ ] Revisar manualmente `pdf_campaigns.json` para aprobar el significado de cada modelo/año y confirmar ausencia de campos personales; no subir su texto completo ni los PDF.
 - [ ] Conciliar campañas PDF ↔ API con E3 para impedir doble conteo.
 **E2-03: procesamiento del tercer formato REAL demostrado; validación analítica/PII y unión con E3 pendientes.** Documentar en `ops/evidencias/E2_PDF_PRUEBAS_2026-11-25.md`.
+
+## Revisión de PR #2 — 2026-11-25
+- [x] Revisión estática realizada; informe `docs/gestion/E2_REVISION_PR2_2026-11-25.md`.
+- [x] Corregido el manejo de desconexión/timeouts NHTSA y stale CSV en nuevas ejecuciones parciales (código en rama).
+- [x] Añadidos dos tests nuevos y flujo de CI para ejecutar pruebas offline sin secretos.
+- [ ] Confirmar ejecución de **21 tests actuales** (`16 E2 + 5 PDF`) y estado CI.
+- [ ] Comprobar salida `vehicles` real de `pdf_campaigns.json` y seguridad de campos.
+- [ ] Coordinar narrativas y privacidad con E1, y compatibilidad de IDs/totales con E3.
+- [ ] Resolver posible divergencia/conflicto de archivos `ops/` con `main` antes de fusionar.
+**PR #2 en draft; la revisión no implica aprobación de fusión.**
