@@ -71,3 +71,13 @@ Ninguna casilla E2-01...E2-06 se marca completamente finalizada porque todas req
 | 2026-11-25 | E2-04 | E2 (desarrollo asistido) | `src/extract/nhtsa_api.py`, `scripts/run_e2.py`, `tests/test_e2_pipeline.py` | Respuestas 400 vacías reconocidas y diagnóstico añadido; **3 pruebas nuevas pendientes de ejecutar** |
 
 No subir CSV reales a GitHub. Tras repetir prueba con rama actualizada, registrar `unique_records_per_kind`, `empty_queries_count`, `errors` y resultado del dry-run sin exponer narrativas.
+
+## Confirmación de salida real E2 — 2026-11-25 19:44:54 UTC
+| Fecha | ID | Evidencia verificada | Estado actualizado |
+|---|---|---|---|
+| 2026-11-25 | E2-01 | 25 consultas reales; 6 respuestas vacías clasificadas, sin aviso de errores | **Consulta NHTSA real comprobada**; quedan revisión de campos y pruebas de regresión |
+| 2026-11-25 | E2-02 | 200 quejas reales procesadas y 38 recalls; 44 quejas excluidas por límite | **Meta numérica alcanzada**; advertir sesgo del orden de muestreo |
+| 2026-11-25 | E2-04 | 0 duplicados, 0 descartes por ID; narrativas excluidas por defecto | **Limpieza estructural en producción de archivos comprobada**; falta auditoría PII manual |
+| 2026-11-25 | E2-05 | `python -m scripts.load_mongo_e2` → `{'mode': 'dry-run', 'valid_records': 238}` | **Prevalidación comprobada**; carga y consulta real en Atlas pendientes |
+
+Registro de evidencia detallado: `ops/evidencias/E2_EXTRACCION_REAL_2026-11-25.md`. El resultado de pytest después de los tres tests nuevos **no fue proporcionado**, por lo que no declararlo superado.
