@@ -71,3 +71,10 @@ Esto confirma validación estructural de los 238 documentos según la lista blan
 5. Fuente PDF oficial, licencias y controles de PII restantes siguen pendientes.
 
 **Enlace de trabajo:** PR #2 — https://github.com/Tokito04/sig-toyota-calidad/pull/2
+
+## Actualización: persistencia MongoDB confirmada por operador — 2026-11-25
+La persona que ejecutó el proceso confirmó haber consultado MongoDB Atlas: **238 documentos almacenados, 38 recalls y 200 complaints por diferencia**. Estos valores concuerdan con el manifiesto (`clean_records=238`, `unique_records_per_kind.complaints=200`, `unique_records_per_kind.recalls=38`).
+
+Esta confirmación sustituye el estado previo de «pendiente de verificación del conteo» **para el total y reparto por tipo**. La evidencia es una observación comunicada por el operador, **no una consulta directa de Atlas por el asistente**; todavía no se han recibido registros `submitted/matched_by_id`, ni se verificó documentalmente el índice único.
+
+**Estado E2-05:** carga inicial confirmada; quedan controles técnicos y de seguridad. Mantener abiertos pytest, auditoría PII, tercera fuente PDF y aceptación E3.
