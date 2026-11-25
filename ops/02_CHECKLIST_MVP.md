@@ -245,3 +245,8 @@ La verificación anterior que registraba las 21 pruebas como «pendientes» qued
 - [ ] Regenerar recalls en carpeta separada, comprobar `component` y comparar `record_id`/campañas antes de actualizar Mongo/staging; no sobrescribir lote histórico sin evidencias.
 - [ ] Completar aceptación de E3/P2 de componente y fecha centinela, más política campaña↔vehículos.
 **Evidencia:** `ops/evidencias/E2_AUDITORIA_CSV_ESTRUCTURADOS_2026-11-25.md`. CSV originales no versionados.
+
+## CI de corrección `Component` verificado (2026-11-25)
+- [x] GitHub Actions run `45711502736`, commit `7a426a9f35f547d80c5cefdfad4dc9991a38062b` (código y prueba de regresión), **`completed/success`**.
+- [x] Pruebas offline: **`35 passed in 0.79s`**, incluida `test_official_nhtsa_component_pascalcase`.
+- [ ] Validar una **nueva extracción real** de los 38 recalls y comparar conteos/componentes antes de reemplazar el lote; CI aprobado no cambia datos existentes.
