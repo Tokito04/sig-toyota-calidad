@@ -159,3 +159,24 @@ python -m scripts.probe_recall_units_e2
 ```
 
 El segundo comando consulta el endpoint público NHTSA `/recalls/campaignNumber` **una vez por campaña** a partir de `data/interim/e2/handoff_e3/stg_recalls_nhtsa.csv` (16 campañas distintas según resumen), sin exportar textos libres. Emite `campaigns_queried` y `status_counts` sin identificadores; archivos de diagnóstico `recall_campaign_units_review.csv` y `recall_campaign_units_summary.json` quedan locales y fuera de Git. **No modifica el lote original, MongoDB Atlas, las tablas finales ni C1/C2.** Compartir solamente resultado agregado, no narrativas, archivos raw o credenciales.
+
+## Corregir componentes de recalls sin alterar el lote original (2026-11-25)
+
+Los 38 registros recall de los CSV proporcionados estaban sin `component`: la API NHTSA usa clave `Component` (PascalCase), omitida por `nhtsa_clean.py`. Se corrigió el mapeo y se añadió prueba de regresión, pero hay que **reextraer solo recalls** en carpeta distinta para comparar antes de actualizar datos históricos.
+
+```bash
+git switch feat/e2-ingesta-calidad
+git pull origin feat/e2-ingesta-calidad
+python -m pytest -q tests/test_e2_pipeline.py tests/test_pdf_recalls_e2.py tests/test_e2_e3_contract.py tests/test_recall_campaign_units_e2.py
+python -m scripts.run_e2 --kind recalls --models Corolla,Camry,RAV4,Prius,bZ4X --years 2023,2024,2025,2026 --limit 200 --max-queries 40 --out data/interim/e2/recalls_refresh
+python - <<'PY'
+import csv
+from pathlib import Path
+with (Path('data/interim/e2/recalls_refresh') / 'recalls_clean.csv').open(newline='', encoding='utf-8') as f:
+    rows = list(csv.DictReader(f))
+print({'recalls': len(rows), 'missing_component': sum(not r['component'] for r in rows),
+       'campaigns': len({r['external_id'] for r in rows})})
+PY
+```
+
+No sobrescribe `data/interim/e2/nhtsa_clean.jsonl` inicial ni la colección Atlas. Verificar conteos, `record_id`, campañas y componente antes de fusionar el lote para E3; si NHTSA cambió los resultados, documentar diferencias. **En `complaints_clean.csv` aparece un incidente de fecha `1969-12-31` para Camry 2023**: comprobar origen y excluir del KPI temporal o tratarlo como `NULL` después de aprobación, no convertir automáticamente.
