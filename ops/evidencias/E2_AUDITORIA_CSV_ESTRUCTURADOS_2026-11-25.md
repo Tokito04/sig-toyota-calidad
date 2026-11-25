@@ -39,3 +39,7 @@ Referencias de fuente pública oficiales:
 4. Tras obtener componentes y resolver/etiquetar fecha de 1969, ejecutar nuevamente exportador E2→E3 y sus pruebas; registrar nueva versión y hashes/contadores antes de la recepción formal de E3.
 
 **No se han subido los CSV reales a GitHub ni se ha alterado MongoDB Atlas, PostgreSQL, C1/C2 o la rama `main`.** PR #2 continúa en borrador hasta revisión.
+
+## Validación automatizada del arreglo
+
+El cambio de código de lectura `Component` y su prueba se comprobaron con GitHub Actions run `45711502736` en el commit `7a426a9f35f547d80c5cefdfad4dc9991a38062b`: **`35 passed in 0.79s`**, sin acceso a NHTSA real. Las salidas CSV recibidas reflejan la versión anterior; el resultado de GitHub Actions **no demuestra que los 38 componentes se hayan recuperado ya**. Se requiere reextracción segura y conciliación.
