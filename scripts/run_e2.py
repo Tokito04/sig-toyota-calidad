@@ -78,11 +78,15 @@ def write_outputs(records: list[dict], manifest: dict, outdir: Path) -> None:
             stream.write(json.dumps(record, ensure_ascii=False) + "\n")
     for kind in ("complaints", "recalls"):
         sub = [row for row in records if row["record_type"] == kind]
+        csv_path = outdir / f"{kind}_clean.csv"
         if sub:
-            with (outdir / f"{kind}_clean.csv").open("w", encoding="utf-8", newline="") as stream:
+            with csv_path.open("w", encoding="utf-8", newline="") as stream:
                 writer = csv.DictWriter(stream, fieldnames=list(sub[0]))
                 writer.writeheader()
                 writer.writerows(sub)
+        elif csv_path.exists():
+            # Un lote parcial nunca debe dejar un CSV obsoleto de otra corrida.
+            csv_path.unlink()
     (outdir / "manifest.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"
     )
