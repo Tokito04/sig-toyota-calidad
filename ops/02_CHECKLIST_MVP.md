@@ -215,3 +215,10 @@ La verificación anterior que registraba las 21 pruebas como «pendientes» qued
 - [ ] E3/P1 decide representación de campaña con varios vehículos y eventual ADR; sin deduplicación destructiva ni carga C1 directa.
 - [ ] E3 revisa/acepta entrega, tras auditoría muestral de PII.
 **Evidencia:** `ops/evidencias/E2_ANALISIS_CONFLICTOS_RECALLS_2026-11-25.md`. **E2-06 aún no está aceptado**, pese a que ya se ejecutó staging real y se conocen los conflictos.
+
+## E2 — verificación de cantidades por campaña NHTSA (2026-11-25)
+- [x] Se implementó el auxiliar `scripts/probe_recall_units_e2.py` que consulta `campaignNumber` una vez por ID, extrae únicamente cantidades de campaña y exporta reporte local sin narrativas ni datos de contacto.
+- [x] Se añadieron 6 pruebas offline `tests/test_recall_campaign_units_e2.py` y se incorporaron al workflow CI; ejecución actualizada pendiente de confirmación.
+- [ ] Ejecutar `python -m scripts.probe_recall_units_e2` sobre el staging real e informar `campaigns_queried` y `status_counts` de modo agregado, sin identificadores.
+- [ ] E3 revisa procedencia, consistencia, `NULL` y grano de las unidades de campaña, decide si puede emplearse en COPQ bajo ADR/contrato.
+**No se han modificado C1, C2, los 38 valores nulos previos ni Atlas.**
