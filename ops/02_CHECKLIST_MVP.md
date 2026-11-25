@@ -227,3 +227,11 @@ La verificación anterior que registraba las 21 pruebas como «pendientes» qued
 - [x] GitHub Actions run `45710411808` en commit `f7090786779c82a6e6778b791aa59f75060a6e4d`: `completed/success`.
 - [x] Ejecución de las 4 suites (`test_e2_pipeline`, `test_pdf_recalls_e2`, `test_e2_e3_contract`, `test_recall_campaign_units_e2`): **`34 passed in 0.51s`**.
 - [ ] **Pendiente** `python -m scripts.probe_recall_units_e2` en el equipo del operador, para comprobar cantidad de campañas reales con unidades verificadas. La suite offline no consulta la API en directo.
+
+## E2-06 — cobertura de unidades por campaña verificada en API real (2026-11-25)
+- [x] El operador ejecutó `python -m scripts.probe_recall_units_e2` contra las **16 campañas distintas** del staging.
+- [x] Resultado: `present=16`; `missing=0`, `no_record=0`, `inconsistent=0`, `unexpected_campaign=0`, `api_error=0`; `not_loaded_to_c1=true`.
+- [x] Se identificó cobertura completa **a grano de campaña**, con salida local `recall_campaign_units_review.csv` para E3. Los 38 `units_affected_source` nulos originales no fueron sobreescritos.
+- [ ] E3 verifica los 16 valores individuales, rango/correspondencia y adopta la relación campaña–vehículo sin duplicar unidades. No hay aprobación de modelo PostgreSQL/C1 ni de un ADR todavía.
+- [ ] E2 realiza inspección muestral de privacidad de staging/Atlas y registra recepción/aceptación formal del paquete por E3.
+**Evidencia:** `ops/evidencias/E2_COBERTURA_UNIDADES_CAMPANAS_2026-11-25.md`. Las secciones anteriores de este checklist que describen la consulta real como pendiente son notas históricas y quedan reemplazadas por esta validación.
