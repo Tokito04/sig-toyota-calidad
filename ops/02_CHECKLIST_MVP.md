@@ -272,3 +272,11 @@ El operador comunicó el resultado de comparar `recalls_refresh_v2/recalls_clean
 - [ ] Ejecutar localmente el preparador, confirmar conteos y revisar los componentes recuperados. No modifica archivos originales, fecha centinela, MongoDB ni SQL. CI del nuevo preparador pendiente de confirmación (run 45714743688 en commit ba346a55).
 - [ ] Confirmar actualización de los 38 recalls en Atlas solo tras revisar el lote, verificar coincidencias/ausencia de duplicados.
 - [ ] Aceptación formal por E3/P1 de la interfaz, granularidad y tratamiento de la fecha sospechosa.
+
+## Paquete E2→E3 consolidado y validado con datos reales (2026-11-25)
+El operador ejecutó `python -m scripts.prepare_handoff_e3` y confirmó: 200 quejas, 38 recalls, 16 campañas, 0 componentes de recall ausentes, 14 valores distintos de componente, 38 IDs de recall preservados, 16 campañas con cantidades, conflictos por tipo 0 quejas/8 recalls, 2 campañas PDF y 9 entradas de vehículos, 1 fecha de incidente 1969-12-31 pendiente. Se generó el paquete local `data/interim/e2/handoff_e3_review/` sin modificar C1 ni Atlas. La correspondencia exacta de las claves del CSV de cantidades y su resumen se validó por el preparador. Se conserva una fila de cantidades por campaña; no atribuirlas a modelos. No se han inspeccionado directamente los nuevos valores individuales. CI run 45714743688 en ba346a551260aff45a973987f8b6b05d87a843bd: **40 passed in 0.76s**, completed/success.
+- [x] Preparación y validación automática del paquete real.
+- [ ] Revisión humana local de los 14 textos distintos de componente de recall; sin divulgar PII.
+- [ ] Actualizar Atlas con los 38 recalls corregidos y verificar coincidencia de componentes por record_id y conteos.
+- [ ] Revisar la fecha anómala y acordar tratamiento con E3; aprobar taxonomía y granularidad (C1/C2/ADR).
+- [ ] Recepción y aceptación formal por E3. `ready_for_direct_c1_load=false` y `atlas_write_performed=false` son estados del paquete generado, no errores.
