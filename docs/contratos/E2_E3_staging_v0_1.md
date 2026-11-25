@@ -1,0 +1,119 @@
+# Contrato de intercambio E2 → E3: NHTSA y PDF a staging (v0.1)
+
+**Estado:** PROPUESTO PARA ACEPTACIÓN DE E3/P2 y P1 cuando corresponda.  
+**Fecha:** 2026-11-25. **Responsables:** E2 entrega; E3 recibe y transforma a PostgreSQL; P2 valida componentes y severidad; P1 aprueba cualquier modificación de C1 mediante ADR.  
+**Naturaleza:** estudio académico SIG Toyota EE. UU.; NHTSA público no implica defectos confirmados ni relación causal queja–recall. Datos operativos de P4 son **sintéticos**. No declarar esta interfaz aprobada ni tablas cargadas sin evidencia.
+
+## 1. Contratos fuente reales y alcance
+
+- **C1**: `src/contracts/schema.sql` en rama `review/p1-c1-c2-p4-integracion` (PR #1), sin cambios autorizados. Tablas `dim_vehiculo`, `dim_componente`, `dim_fecha`, `fact_queja`, `fact_recall`, etc.
+- **C2**: `sql/kpis.sql` en PR #1, con vistas `vw_tiempo_deteccion`, `vw_quejas_por_10k`, `vw_severidad`, `vw_copq`. Sus supuestos y limitaciones siguen vigentes.
+- **C3**: `docs/contratos/C3_capa_gold_v0_2.md` (PR #1), interfaz Gold **propuesta**, no objeto SQL nuevo.
+- **E2**: `src/clean/nhtsa_clean.py`, `src/load/mongo_loader.py`, `scripts/run_e2.py` en PR #2. La salida estructurada `data/interim/e2/nhtsa_clean.jsonl` contiene `record_type`, `record_id` y campos permitidos, **sin narrativas por defecto**.
+- Evidencia del operador 2026-11-25: `200 complaints`, `38 recalls`, `238` documentos cargados en `sig_toyota.nhtsa_clean`; 21 tests locales E2/PDF superados. **La muestra de quejas no es estadísticamente representativa**.
+- **PDF Part 573**: `data/interim/e2/pdf_campaigns.json`, campañas 24V911 y 25V059, 9 entradas de vehículos cotejadas; PDF originales permanecen en `data/raw/pdf/` (ignorado por Git). Población afectada del PDF = **total de campaña**, jamás total por modelo.
+
+Este documento define el **intercambio**, no la operación de carga final de PostgreSQL, que corresponde a E3. No modifica C1, C2, C3 ni cambia su aprobación.
+
+## 2. Entregables y ubicación
+
+Ejecutar desde la raíz, con el lote local saneado E2:
+
+```bash
+python -m scripts.export_e2_e3 --source data/interim/e2/nhtsa_clean.jsonl --pdf data/interim/e2/pdf_campaigns.json
+```
+
+Salida predeterminada local **ignorada por Git**: `data/interim/e2/handoff_e3/`.
+
+| Archivo | Grano | Contenido |
+|---|---|---|
+| `stg_quejas_nhtsa.csv` | **1 fila por `record_id` de queja** E2 | Identificador ODI, vehículo, componente, fechas y severidad observada |
+| `stg_recalls_nhtsa.csv` | **1 fila por `record_id` de recall** E2 | Identificador de campaña, vehículo, componente, fechas y unidades según API |
+| `stg_conflictos_c1.csv` | **1 fila por identificador natural repetido** | Choques contra `odi_number UNIQUE` o `campaign_number UNIQUE`; ninguna fila se descarta |
+| `stg_pdf_campanas_contexto.csv` | **1 fila por campaña PDF** | Población **total de campaña**, fechas, fabricante, origen y hash |
+| `stg_pdf_vehiculos_contexto.csv` | **1 fila por combinación de vehículo listada en PDF** | Asociación campaña ↔ marca/modelo/rango de años; incluye Lexus como **contexto**, no carga automática a Toyota |
+| `manifest_e2_e3.json` | **1 manifiesto por entrega** | Huellas SHA-256 de archivos fuente, contadores, diagnósticos de nulos/colisiones y versión del contrato, sin PII |
+
+Los dos `stg_pdf_*` solo se generan si se aporta `--pdf`. Si no se aporta, el paquete cubre únicamente JSONL NHTSA.
+
+**Requisito obligatorio:** archivos de fuente y salida en carpetas de datos ignoradas por Git, never agregar secretos ni narrativas al repositorio. E3 puede obtener el paquete por un canal seguro entre miembros, no mediante `git add` ni un commit de datos reales. `_id` de MongoDB, contraseñas y URI quedan excluidos.
+
+## 3. Diccionario E2 → staging → C1
+
+### 3.1 Dimensiones compartidas (no se generan los SK en E2)
+
+| E2 original | Staging | Destino C1 | Regla |
+|---|---|---|---|
+| `make` | `make` | `dim_vehiculo.make` | Conservar `Toyota` tal como figura en API; no completar desde PDF |
+| `model` | `model` | `dim_vehiculo.model` | Conservar texto original; equivalencias como `Camry Hybrid` ↔ `Camry` requieren tabla aprobada por E3/P2 |
+| `model_year` | `model_year` | `dim_vehiculo.model_year` | Año modelo entero, **no año calendario de la queja** |
+| `component` | `nhtsa_component_raw` | `dim_componente.nhtsa_component_raw` | No dividir categorías múltiples ni inferir taxonomía automáticamente |
+| Fechas ISO | `fecha_queja`, `fecha_incidente`, `fecha_reporte` | `dim_fecha.fecha`, `dim_fecha.fecha_sk` | E3 genera `fecha_sk = YYYYMMDD`, **solo si fecha válida**; nulos permanecen nulos |
+| `record_id` | `source_record_id` | Sin columna equivalente directa en C1 | Identificador técnico interno E2 de procedencia/idempotencia; **no** sustituye claves únicas del C1 |
+| `schema_version`, `source`, `pii_screened` | Validación previa y manifiesto | No se insertan como columnas de hechos | Requieren valor aceptado `e2-v1`, `NHTSA_API`, `true` |
+
+E3 crea `vehiculo_sk`, `componente_sk` y `fecha_sk` mediante búsquedas contra dimensiones, después de revisar concordancia y nulabilidad. En C1, `dim_componente.categoria_taxonomia` es obligatoria; E3/P2 deben proporcionar la taxonomía validada antes de cargar hechos con componente.
+
+### 3.2 Quejas
+
+| E2 | Staging | Tabla `fact_queja` C1 | Regla |
+|---|---|---|---|
+| `external_id` | `odi_number` | `odi_number TEXT UNIQUE` | Conservar como **texto**, sin eliminar ceros iniciales |
+| `date_complaint_filed` | `fecha_queja` | `fecha_queja_sk` | Fecha ISO o `NULL`; E3 genera SK |
+| `date_of_incident` | `fecha_incidente` | `fecha_incidente_sk` | Fecha ISO o `NULL` |
+| `crash`, `fire` | mismos nombres | mismas columnas | `true`, `false` o `NULL`; no inferir `false` desde ausencia |
+| `number_of_injuries`, `number_of_deaths` | mismos nombres | mismas columnas | Enteros no negativos o `NULL`, **sin convertir `NULL` a cero** |
+| Narrativa omitida | No existe en staging | `texto_resumen`, `categoria_genai`, `confianza_genai` | Quedan `NULL` hasta un flujo E1 con texto autorizado; `validado_humano` no se da por verdadero |
+
+**Unicidad y duplicados:** E2 usa `record_id` derivado de tipo + ID externo + vehículo; por tanto, un `odi_number` puede aparecer en más de un vehículo. E3 **no puede cargar duplicados ODI directamente a C1**: el exportador conserva todas las filas y reporta el conflicto. E3 deberá revisar fuente y establecer regla autorizada, sin elegir silenciosamente la primera o última.
+
+### 3.3 Recalls
+
+| E2 | Staging | Tabla `fact_recall` C1 | Regla |
+|---|---|---|---|
+| `external_id` | `campaign_number` | `campaign_number TEXT UNIQUE` | Mantener literal de API; no truncar ni reescribir a número corto de PDF de forma automática |
+| `report_received_date` | `fecha_reporte` | `fecha_reporte_sk` | ISO/NULL; **no equiparar** a `submission_date` del PDF |
+| `units_affected` | `units_affected_source` | `unidades_potenciales` | Solo bajo política E3 que confirme grano de la cifra de API. **No sumar por vehículo** |
+| `park_it`, `park_outside` | mismos nombres | mismas columnas | Booleanos trivalentes |
+| `component` | `nhtsa_component_raw` | dimensión componente | Clasificación validada por P2 |
+| `consecuencia`, `remedio` | No se exportan | C1 los permite | `NULL` provisional: no se dispone de texto revisado/autorizado |
+
+**Incompatibilidad del contrato congelado (INT-05):** C1 solo tiene `campaign_number UNIQUE` y un `vehiculo_sk` por recall. La API y los PDF pueden asociar una campaña a múltiples vehículos/modelos. La solución duradera requeriría revisar una tabla puente `campaña_vehículo` o una granularidad alternativa mediante **ADR aprobado por P1**; **este contrato no la implementa ni presume aprobada**. Si E3 opta por conservar C1, debe documentar explícitamente qué vínculo se retiene y qué asociaciones quedan fuera; no duplicar `unidades_potenciales`.
+
+### 3.4 PDFs contextuales
+
+- `campaign_number` de PDF como `24V911` / `25V059` puede no coincidir textualmente con número de campaña de API (p. ej. sufijos `000`). E3 valida reglas de normalización **con ejemplos reales**, sin eliminar sufijos de forma unilateral.
+- Los 70 y 40.922 vehículos potencialmente involucrados son valores **de campaña completa**, no por modelo; no agregarlos a `fact_recall` como si fueran eventos nuevos.
+- Lexus aparece en los documentos oficiales, pero la muestra de API E2 se solicitó con `make=Toyota`; no integrar Lexus a las métricas de Toyota sin decisión de alcance.
+- `component_keyword_clues_unvalidated` no se usa como clasificación P2. Un término como `steering knuckle` no implica un segundo defecto distinto de frenos.
+- La fecha de presentación del PDF puede diferir del reporte de la API. E2 no decide cuál debe usar E3 para `fecha_reporte_sk`.
+
+## 4. Nulabilidad, validación y seguridad
+
+- Los registros de staging deben proceder de la **lista blanca E2** (`src/load/mongo_loader.py`) y exigir `source=NHTSA_API`, `schema_version=e2-v1`, `pii_screened=True`; se rechazan columnas extra, narrativas provisionales, IDs vacíos, fechas ISO inválidas, enteros negativos y campos con indicadores de PII.
+- El campo `component` se conserva como texto original redaccionado; **la lista blanca y regex no garantizan anonimización completa**. Realizar inspección muestral por E2 antes de entregar datos reales.
+- No usar `NULL` de lesiones/fallecimientos como `0`: la vista C2 `vw_severidad` puede producir valores incompletos con nulos. P2 define la regla y el SQL se modifica solo mediante revisión del responsable.
+- Quejas NHTSA = **reportes públicos no verificados**. El emparejamiento con recalls por modelo/año/componente en `vw_tiempo_deteccion` es una **proxy**, no causalidad.
+- El denominador de `vw_quejas_por_10k` procede del parque **sintético** de P4; no representa flota o ventas reales de Toyota.
+- Los datos de `fact_garantia` aún carecen de fuente probada, y `vw_copq` puede presentar un cero **no observado**, que debe etiquetarse como indicador parcial.
+- Un archivo puede abrirse en Excel; se rechazan valores textuales con inicios de fórmulas para evitar inyección CSV.
+- Cualquier rechazo de validación debe detener el lote de staging sin presentar la salida como válida. CSV vacíos incluyen encabezados.
+
+## 5. Control de calidad y aceptación (E2 → E3)
+
+1. E2 ejecuta `python -m scripts.export_e2_e3 --source data/interim/e2/nhtsa_clean.jsonl --pdf data/interim/e2/pdf_campaigns.json`, obtiene salida local y revisa `manifest_e2_e3.json`.
+2. Verificar `counts.complaints=200`, `counts.recalls=38` **si se usa el lote de evidencia del 25/11/2026**; si se reextrajo, comparar con el manifiesto nuevo y explicar diferencias. No imponer cifras fijas a nuevos lotes.
+3. Identificar y revisar `stg_conflictos_c1.csv`. Cualquier colisión de clave natural **bloquea carga directa en C1**, aunque puede enviarse a E3 para resolverla.
+4. Contar fechas nulas y campos de lesiones/fallecimientos desconocidos. No inventar fecha, severidad ni claves sustitutas.
+5. Auditar manualmente muestra no sensible y cotejar `source_record_id` de los datos entregados contra el lote de origen, sin publicar los datos en el repositorio.
+6. E3 valida correspondencias en dimensiones, taxonomía P2, granularidad de campaña y compatibilidad de C1/C2; documenta decisiones de carga y eventuales ADR.
+7. E3 confirma aceptación del esquema y la recepción del paquete mediante evidencia en el checklist. **Hasta entonces E2-06 permanece pendiente/parcial.**
+
+### Referencias técnicas exactas
+
+- C1: https://github.com/Tokito04/sig-toyota-calidad/blob/review/p1-c1-c2-p4-integracion/src/contracts/schema.sql
+- C2: https://github.com/Tokito04/sig-toyota-calidad/blob/review/p1-c1-c2-p4-integracion/sql/kpis.sql
+- C3 propuesto: https://github.com/Tokito04/sig-toyota-calidad/blob/review/p1-c1-c2-p4-integracion/docs/contratos/C3_capa_gold_v0_2.md
+- E2 extractor: https://github.com/Tokito04/sig-toyota-calidad/blob/feat/e2-ingesta-calidad/src/clean/nhtsa_clean.py
+
+**Decisión que se solicita a E3:** confirmar la interfaz de staging, las reglas de ODI y campañas, el diccionario de componentes y el tratamiento de nulos. No asumir aprobación ni que C1/C2 ya están desplegados.
