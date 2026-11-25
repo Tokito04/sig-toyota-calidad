@@ -14,6 +14,11 @@ def collect(client, kinds: list[str], models: list[str], years: list[int],
     errors = []
     seen_queries = 0
     received = 0
+    empty_queries = []
+    rejected_without_id = {kind: 0 for kind in kinds}
+    truncated_by_limit = {kind: 0 for kind in kinds}
+    queries_per_kind = {kind: 0 for kind in kinds}
+    received_per_kind = {kind: 0 for kind in kinds}
     by_kind = {kind: [] for kind in kinds}
     for model in models:
         for year in years:
@@ -24,28 +29,43 @@ def collect(client, kinds: list[str], models: list[str], years: list[int],
                     continue
                 vehicle = Vehicle("Toyota", model, year)
                 seen_queries += 1
+                queries_per_kind[kind] += 1
                 try:
                     raw = client.fetch(kind, vehicle)
                 except NHTSAQueryError as exc:
                     errors.append(str(exc))
                     continue
                 received += len(raw)
-                for record in raw:
+                received_per_kind[kind] += len(raw)
+                if not raw:
+                    empty_queries.append({"kind": kind, "model": model, "model_year": year})
+                for index, record in enumerate(raw):
                     safe = clean_record(kind, record, vehicle, include_narrative=include_narratives)
                     if safe:
                         by_kind[kind].append(safe)
+                    else:
+                        rejected_without_id[kind] += 1
                     if len(by_kind[kind]) >= limit:
+                        truncated_by_limit[kind] += len(raw) - index - 1
                         break
             if seen_queries >= max_queries:
                 break
         if seen_queries >= max_queries or all(len(by_kind[k]) >= limit for k in kinds):
             break
-    results = [row for kind in kinds for row in deduplicate(by_kind[kind])]
+    unique_by_kind = {kind: deduplicate(by_kind[kind]) for kind in kinds}
+    results = [row for kind in kinds for row in unique_by_kind[kind]]
     manifest = {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "api_source": "https://www.nhtsa.gov/nhtsa-datasets-and-apis",
         "queries_attempted": seen_queries, "raw_records_read_in_memory": received,
         "clean_records": len(results), "errors": errors, "limit_per_type": limit,
+        "queries_per_kind": queries_per_kind,
+        "raw_records_per_kind": received_per_kind,
+        "unique_records_per_kind": {k: len(unique_by_kind[k]) for k in kinds},
+        "deduplicated_per_kind": {k: len(by_kind[k]) - len(unique_by_kind[k]) for k in kinds},
+        "rejected_missing_id_per_kind": rejected_without_id,
+        "excluded_by_limit_per_kind": truncated_by_limit,
+        "empty_queries": empty_queries, "empty_queries_count": len(empty_queries),
         "narratives_included_provisionally": include_narratives,
         "description": "Complaints son reportes públicos no verificados; queja-recall no implica causalidad.",
     }
@@ -88,6 +108,9 @@ def main():
                              args.max_queries, args.include_narratives)
     write_outputs(rows, manifest, args.out)
     print(json.dumps({k: v for k, v in manifest.items() if k != "errors"}, ensure_ascii=False))
+    print("Por tipo:", json.dumps(manifest["unique_records_per_kind"], ensure_ascii=False))
+    if manifest["empty_queries_count"]:
+        print(f"Consultas sin registros: {manifest['empty_queries_count']}")
     if manifest["errors"]:
         print(f"Aviso: {len(manifest['errors'])} consultas fallidas; revisar manifest.json")
 
