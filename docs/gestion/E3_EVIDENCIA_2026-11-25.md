@@ -23,3 +23,6 @@ Fuente: salida pytest compartida por el usuario a las 16:36 (Panamá). 20 casos 
 
 ## Benchmark comparativo — 25/11/2026
 Resultado reportado por el usuario: 6 passed in 2413.37s (0:40:13), incluyendo los cinco escenarios parametrizados de test_e3_compare.py y test_fast_rollback. Equivalencia funcional y rollback comprobados en los escenarios de la suite según la ejecución reportada. No se recibieron JSON comparativos, número efectivo de repeticiones, versión ni commit exacto; no se puede cuantificar speedup ni afirmar mejora de rendimiento. Duración corresponde a la suite completa, no a un cargador individual. Pendientes: analizar e3-compare-{200,1000,2000,10000,20000}.json, validar Docker/CI, pipeline completo, datos reales y aprobaciones.
+
+## Validación financiera — 25/11/2026
+El usuario reportó test_campaign_cost PASSED y test_synthetic_warranty PASSED en PostgreSQL local. Se acumulan 28 casos distintos aprobados en las suites reportadas (20 regresión + 6 comparación + 2 finanzas). No se recibió XML, duración ni SHA exacto; no constituye ejecución independiente ni cobertura total. Las estimaciones de campaña siguen condicionadas a semántica de unidades E2 y las garantías son ficticias. Pendientes: pipeline integral, CI/Docker, métricas individuales y aceptación operativa E2/E4.
