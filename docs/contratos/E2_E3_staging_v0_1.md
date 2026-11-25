@@ -117,3 +117,15 @@ E3 crea `vehiculo_sk`, `componente_sk` y `fecha_sk` mediante búsquedas contra d
 - E2 extractor: https://github.com/Tokito04/sig-toyota-calidad/blob/feat/e2-ingesta-calidad/src/clean/nhtsa_clean.py
 
 **Decisión que se solicita a E3:** confirmar la interfaz de staging, las reglas de ODI y campañas, el diccionario de componentes y el tratamiento de nulos. No asumir aprobación ni que C1/C2 ya están desplegados.
+
+## 6. Ejecución real del paquete y hallazgos (2026-11-25)
+
+La persona encargada de E2 ejecutó la exportación real desde `nhtsa_clean.jsonl` y `pdf_campaigns.json` y comunicó:
+- `counts = {"complaints": 200, "recalls": 38}`
+- `conflicting_natural_keys = 8`
+- `pdf_campaigns = 2`, `pdf_vehicle_entries = 9`
+- `ready_for_direct_c1_load = false` (control por diseño)
+
+Se confirma el funcionamiento operativo del exportador con el lote real. **Las 8 claves naturales en conflicto requieren clasificación; no se ha informado `conflicts_per_type` ni el número total de filas afectadas.** El archivo `stg_conflictos_c1.csv` conserva `record_type`, `record_count`, `distinct_vehicles` y `distinct_components` para análisis. La consulta segura y sin identificadores se encuentra en `ops/evidencias/E2_STAGING_REAL_2026-11-25.md`.
+
+**E2-06 todavía requiere aceptación de E3.** Ni el indicador `ready_for_direct_c1_load=false` ni los ocho conflictos significan un error de extracción; ambos señalan que no corresponde cargar directamente las tablas `fact_queja`/`fact_recall` de C1 sin revisar los IDs naturales. No completar o repartir unidades de recalls sin regla aprobada.
