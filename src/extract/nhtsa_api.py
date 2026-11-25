@@ -36,8 +36,27 @@ class NHTSAClient:
             raise ValueError(f"Tipo no permitido: {kind}")
         params = {"make": vehicle.make, "model": vehicle.model, "modelYear": vehicle.model_year}
         response = self.session.get(BASE_URL + ENDPOINTS[kind], params=params, timeout=(8, 30))
+        # La API de NHTSA puede devolver HTTP 400 CON una respuesta de
+        # consulta vacía correcta: Count=0, results=[], Message de éxito.
+        # Nunca interpretar TODO 400 como ausencia de recalls.
         if response.status_code == 400:
-            raise NHTSAQueryError(f"NHTSA HTTP 400: {kind}/{vehicle.model}/{vehicle.model_year}; revisar catálogo")
+            try:
+                empty = response.json()
+            except ValueError as exc:
+                raise NHTSAQueryError(
+                    f"NHTSA HTTP 400 sin JSON válido: {kind}/{vehicle.model}/{vehicle.model_year}"
+                ) from exc
+            if isinstance(empty, dict):
+                count = empty.get("Count", empty.get("count"))
+                results = empty.get("results", empty.get("Results"))
+                message = empty.get("Message", empty.get("message"))
+                if (str(count) == "0" and results == []
+                        and isinstance(message, str)
+                        and message.strip().lower() == "results returned successfully"):
+                    return []
+            raise NHTSAQueryError(
+                f"NHTSA HTTP 400 no reconocido: {kind}/{vehicle.model}/{vehicle.model_year}; revisar catálogo"
+            )
         try:
             response.raise_for_status()
             body = response.json()
