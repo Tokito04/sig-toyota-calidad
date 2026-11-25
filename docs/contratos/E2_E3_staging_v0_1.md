@@ -179,3 +179,17 @@ El archivo `recall_campaign_units_summary.json` lleva las métricas agregadas, f
 **Verificaciones de aceptación de E3:** 16 claves únicas con `status=present`, correspondencia 1:1 con las 16 campañas distintas del staging de recalls, valores no negativos y **sin asociar ni sumar 16 totales a 38 filas de vehículo**. Cualquier diseño de `fact_recall`, tabla puente o vista COPQ requiere decisión de E3/P1 y revisión de P2/P3. **No se ha hecho carga a PostgreSQL ni cambio de C1**.
 
 Evidencia: `ops/evidencias/E2_COBERTURA_UNIDADES_CAMPANAS_2026-11-25.md`. **E2-06: paquete ampliado para revisión; aceptación E3 aún pendiente.**
+
+## 10. Auditoría de los CSV reales E2 recibidos (2026-11-25)
+
+Se inspeccionaron directamente 200 filas de `complaints_clean.csv` y 38 de `recalls_clean.csv` aportados por el operador. **238 record_id únicos/recalculados correctamente**, 200 ODI distintos y 16 identificadores de campañas en 38 relaciones. No hay columnas de narrativas ni coincidencias con patrones EMAIL/PHONE/VIN/ADDRESS del limpiador; **esta comprobación automática no certifica anonimización absoluta**.
+
+**Nuevos puntos a resolver antes de cargar C1:**
+- **1 fecha no plausible:** queja Camry 2023 con incidente `1969-12-31`, presentada el `2026-01-27`. ISO válido, pero probable centinela; no usar en KPI hasta verificar fuente y definir `NULL`/exclusión documentada con E3.
+- **38/38 recalls sin componente** en CSV. Verificación del JSON oficial demuestra clave `Component` (C mayúscula); E2 buscaba `component`/`components`. Se corrigió el limpiador y añadió prueba de regresión, **pero los CSV/Mongo/staging previos no se modificaron**; E2 debe regenerar y comparar antes de transferir.
+- `38/38 units_affected` siguen `NULL` en CSV de vehicle endpoint; **16/16 campañas** tienen su cantidad en `recall_campaign_units_review.csv` independiente, nunca replicar por vehículo.
+- Las 200 quejas pertenecen a **Corolla 2023=75, Corolla 2024=66, Corolla 2025=34 y Camry 2023=25**, muestra técnica sesgada; no extrapolar.
+
+**Condición adicional de aceptación E3:** recibir staging corregido/versionado de componentes + plan de fecha centinela, validar taxonomía P2 y aprobar relación de 16 campañas con 38 vehículos y su tabla de totales de campaña. **No se aprueba C1 aún.**
+
+Evidencia completa y hashes de los CSV aportados: `ops/evidencias/E2_AUDITORIA_CSV_ESTRUCTURADOS_2026-11-25.md`.
