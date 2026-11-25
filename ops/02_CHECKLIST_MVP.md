@@ -190,3 +190,10 @@ La verificación anterior que registraba las 21 pruebas como «pendientes» qued
 - [ ] Revisar muestra de salida por privacidad E2-04; **no subir CSV reales ni narrativas a GitHub**.
 - [ ] E3 acepta formalmente el mapeo, la unicidad por ODI/campaña y reglas de taxonomía/dimensión/fechas/NULL; cambios de C1 requieren ADR de P1.
 **E2-06 permanece PENDIENTE DE ENTREGA Y ACEPTACIÓN**, aunque el contrato y el exportador ya están disponibles. El staging no se considera apto para INSERT directo en C1.
+
+## CI E2→E3 confirmado después de incorporar el contrato — 2026-11-25
+- [x] GitHub Actions workflow `E2 - tests offline` (run `45707995477`), **completed/success** sobre HEAD `c74a403e446b8c5be518847a421293acd258e367`.
+- [x] Comando ejecutado en CI: `python -m pytest -q tests/test_e2_pipeline.py tests/test_pdf_recalls_e2.py tests/test_e2_e3_contract.py`.
+- [x] Evidencia de log GitHub Actions: **`28 passed in 0.51s`**. Las 7 pruebas nuevas del contrato están incluidas.
+- [ ] El exportador E2→E3 **todavía no se ha ejecutado sobre el lote real** de 238 documentos del usuario; verificar `manifest_e2_e3.json` y posibles colisiones de ODI/campaña.
+- [ ] Recepción/aceptación formal de E3. Los 28 tests no prueban el mapeo a C1 ni la carga real a PostgreSQL.
