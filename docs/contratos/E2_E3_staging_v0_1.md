@@ -161,3 +161,21 @@ python -m scripts.probe_recall_units_e2
 Compartir únicamente `campaigns_queried` y `status_counts` de la terminal; nunca URI de base, textos crudos ni archivos completos del lote. Salida local ignorada por Git.
 
 **Estado:** auxiliar preparado con pruebas offline; **no se ha ejecutado aún contra las 16 campañas reales del usuario**. La aceptación E3-06 y las decisiones de modelo SQL continúan pendientes.
+
+## 9. Enriquecimiento por campaña realmente verificado (2026-11-25)
+
+El operador ejecutó el auxiliar `python -m scripts.probe_recall_units_e2` contra las campañas del lote real. **Resultado:** `campaigns_queried=16`, `status_counts.present=16`, y `missing=no_record=inconsistent=unexpected_campaign=api_error=0`; `not_loaded_to_c1=true`. Esto confirma cobertura estructural **16/16** en `/recalls/campaignNumber` para las campañas del staging original. La primera exportación permanece inalterada: `units_affected_source` sigue nulo en sus 38 filas.
+
+**Nuevo archivo auxiliar para entrega opcional a E3:** `data/interim/e2/handoff_e3/recall_campaign_units_review.csv`, **grano 1 fila por campaña API**:
+| Columna | Tipo/ejemplo lógico | Regla E3 |
+|---|---|---|
+| `campaign_number` | TEXT, identificador completo de NHTSA | Igualar exactamente al `stg_recalls_nhtsa.campaign_number`; no truncar sin política aprobada |
+| `campaign_total_units` | entero no negativo | Total de **campaña**, no de vehículo; no sumar repetido por relaciones vehículo–campaña |
+| `status` | `present` | Otras etiquetas indican cobertura no utilizable sin revisión |
+| `source_endpoint` | `NHTSA_CAMPAIGN_NUMBER` | Procedencia auditada; no confundir con `recallsByVehicle` o PDF |
+
+El archivo `recall_campaign_units_summary.json` lleva las métricas agregadas, fecha de consulta y `not_loaded_to_c1=true`. **Ambos archivos se mantienen locales y fuera de Git**. El resumen no incluye valores individuales de unidades; el revisor no los ha inspeccionado ni verificado contra los PDF.
+
+**Verificaciones de aceptación de E3:** 16 claves únicas con `status=present`, correspondencia 1:1 con las 16 campañas distintas del staging de recalls, valores no negativos y **sin asociar ni sumar 16 totales a 38 filas de vehículo**. Cualquier diseño de `fact_recall`, tabla puente o vista COPQ requiere decisión de E3/P1 y revisión de P2/P3. **No se ha hecho carga a PostgreSQL ni cambio de C1**.
+
+Evidencia: `ops/evidencias/E2_COBERTURA_UNIDADES_CAMPANAS_2026-11-25.md`. **E2-06: paquete ampliado para revisión; aceptación E3 aún pendiente.**
