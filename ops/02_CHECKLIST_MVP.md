@@ -293,3 +293,9 @@ Se volvieron a inspeccionar los 80 valores distintos de componente en el CSV ori
 - [ ] Confirmar ejecución real de la derivación (200 quejas, 38 recalls, 16 campañas, 1 NULL analítico de incidente; originales conservados).
 - [ ] Verificación postactualización de Atlas (actualización comunicada por operador; conteos/valores remotos no inspeccionados).
 - [ ] Aceptación formal E3/P1 de DQ-FECHA-01, taxonomía y granularidad campaña–vehículo. No se modifica C1/C2 ni se fusiona el PR.
+
+## E2-01 — ficha técnica de API completada (2026-11-25)
+- [x] `docs/fuentes/E2_fuente_api_nhtsa.md`: cuatro endpoints y parámetros, mapeo de campos, versión local, límites propios, errores/vacíos, trazabilidad, privacidad y reservas de cobertura. Contrastada con código, documentación oficial y evidencia del operador. E2-01 queda completa en su alcance MVP.
+- [x] CI del ajuste DQ-FECHA-01 (run 45716187989) detectó `ModuleNotFoundError: No module named 'dotenv'` al importar el cargador Mongo. Se declaró `python-dotenv>=1,<2` en requirements-e2.txt (commit 555064bc); no se modificó el comportamiento del cargador ni se publicaron secretos.
+- [ ] Confirmar CI tras corregir dependencia y ejecución real de la derivación v3 con el operador.
+- [ ] Aceptación E3/P1 del paquete y del modelo; verificación de conteos/valores Atlas posterior a actualización.
