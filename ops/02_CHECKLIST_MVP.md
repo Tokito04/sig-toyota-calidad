@@ -123,3 +123,13 @@ La comprobación de los conteos es evidencia aportada por el operador, no una co
 - [ ] Coordinar narrativas y privacidad con E1, y compatibilidad de IDs/totales con E3.
 - [ ] Resolver posible divergencia/conflicto de archivos `ops/` con `main` antes de fusionar.
 **PR #2 en draft; la revisión no implica aprobación de fusión.**
+
+## Evidencia 21/21 tests E2 — 2026-11-25
+
+- [x] **Regresión local completa:** `python -m pytest -q tests/test_e2_pipeline.py tests/test_pdf_recalls_e2.py` en Python 3.13.15, salida proporcionada por operador: `21 passed in 0.18s`.
+- [x] Tests de manejo de errores HTTP/timeout y CSV obsoletos incluidos en las pruebas ejecutadas.
+- [ ] Confirmación de corrida remota GitHub Actions para ese commit (no encontrada al consultar HEAD).
+- [ ] Reconciliar rama E2 divergente de `main` y el conflicto de documentación operativa antes de fusionar.
+- [ ] Auditoría manual de `vehicles`/PII de PDF e interfaz con E1/E3.
+
+La verificación anterior que registraba las 21 pruebas como «pendientes» queda **superada por esta evidencia**. No confundir las pruebas locales completadas con aprobaciones del contrato de datos o CI.
