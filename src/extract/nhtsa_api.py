@@ -35,7 +35,16 @@ class NHTSAClient:
         if kind not in ENDPOINTS:
             raise ValueError(f"Tipo no permitido: {kind}")
         params = {"make": vehicle.make, "model": vehicle.model, "modelYear": vehicle.model_year}
-        response = self.session.get(BASE_URL + ENDPOINTS[kind], params=params, timeout=(8, 30))
+        try:
+            response = self.session.get(
+                BASE_URL + ENDPOINTS[kind], params=params, timeout=(8, 30)
+            )
+        except requests.RequestException as exc:
+            # Un fallo de red de un modelo/año no debe detener toda la extracción.
+            raise NHTSAQueryError(
+                f"NHTSA fallo de conexión: {kind}/{vehicle.model}/{vehicle.model_year} "
+                f"({type(exc).__name__})"
+            ) from exc
         # La API de NHTSA puede devolver HTTP 400 CON una respuesta de
         # consulta vacía correcta: Count=0, results=[], Message de éxito.
         # Nunca interpretar TODO 400 como ausencia de recalls.
