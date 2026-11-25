@@ -85,3 +85,10 @@ Salida exacta proporcionada:
 
 ## Seguimiento de privacidad — 2026-11-25
 El operador confirma explícitamente que los datos extraídos de los PDF oficiales **no poseen datos personales**. Se considera atendido el control de privacidad de esta salida **con evidencia declarada por operador**, no con inspección directa del asistente. El criterio #5 de aceptación queda **parcialmente resuelto**: aún se requiere validar el contenido y la correspondencia modelo/año del arreglo `vehicles` (2 entradas en 24V911, 7 en 25V059), además de las integraciones E1/E3. La privacidad de la colección NHTSA de MongoDB no se declara auditada a partir de esta confirmación. El PR permanece borrador.
+
+## Cierre de la comprobación de vehículos PDF — 2026-11-25
+El usuario facilitó las entradas `vehicles` de ambos PDF y se compararon con los informes oficiales, página a página. Coincidencia **9/9** en marca/modelo/años, con 2/2 para `24V911` (RAV4 2024, Lexus NX 2025) y 7/7 para `25V059` (Camry Hybrid 2025, Lexus NX250/NX350/NX350h 2025 y Lexus RX350/RX350h/RX500h 2024–2025). No aparecen datos personales en el JSON aportado; el operador ya corroboró privacidad. Se satisfacen la verificación de modelo/año y el control de privacidad del criterio de aceptación #5 **para estos dos PDF**.
+
+**Detalle de evidencia:** `ops/evidencias/E2_VALIDACION_VEHICULOS_PDF_2026-11-25.md`. Las palabras clave `brakes,steering` para 24V911 no indican dos defectos independientes: `steering knuckle` es parte de la descripción mecánica de esta campaña. La clasificación gerencial debe validarse con P2/E3.
+
+**Pendientes que no se resuelven por el cotejo:** compatibilidad de IDs de campañas con C1/API, política de narrativas para E1 y GenAI, sincronización y resolución de conflictos con `main`, estado CI. PR #2 continúa draft sin fusionar.
