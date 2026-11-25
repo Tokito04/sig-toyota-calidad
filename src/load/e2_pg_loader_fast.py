@@ -60,13 +60,13 @@ def load_e2(conn,path,taxonomy):
           WHERE q.vehiculo_sk IS DISTINCT FROM s.vehicle LIMIT 1""")
         if cur.fetchone(): raise ValueError("ODI asociado a varios vehículos")
         cur.execute("""INSERT INTO fact_queja(odi_number,vehiculo_sk,componente_sk,fecha_queja_sk,fecha_incidente_sk,crash,fire,number_of_injuries,number_of_deaths)
-          SELECT * FROM e3_st_q ON CONFLICT(odi_number) DO UPDATE SET
+          SELECT * FROM e3_st_q WHERE true ON CONFLICT(odi_number) DO UPDATE SET
           componente_sk=EXCLUDED.componente_sk,fecha_queja_sk=EXCLUDED.fecha_queja_sk,
           fecha_incidente_sk=EXCLUDED.fecha_incidente_sk,crash=EXCLUDED.crash,fire=EXCLUDED.fire,
           number_of_injuries=EXCLUDED.number_of_injuries,number_of_deaths=EXCLUDED.number_of_deaths""")
         stage(cur,"e3_st_r","campaign text, vehicle int, component int, reported int, units int, park_it boolean, park_outside boolean",recalls)
         cur.execute("""INSERT INTO fact_recall(campaign_number,vehiculo_sk,componente_sk,fecha_reporte_sk,unidades_potenciales,park_it,park_outside)
-          SELECT * FROM e3_st_r ON CONFLICT(campaign_number,vehiculo_sk) DO UPDATE SET
+          SELECT * FROM e3_st_r WHERE true ON CONFLICT(campaign_number,vehiculo_sk) DO UPDATE SET
           componente_sk=EXCLUDED.componente_sk,fecha_reporte_sk=EXCLUDED.fecha_reporte_sk,
           unidades_potenciales=EXCLUDED.unidades_potenciales,park_it=EXCLUDED.park_it,park_outside=EXCLUDED.park_outside""")
     return counts
