@@ -66,7 +66,7 @@ def clean_record(kind: str, source: dict[str, Any], vehicle: Vehicle,
     fields: dict[str, Any] = {
         "record_id": record_id, "record_type": kind, "external_id": external_id,
         "make": vehicle.make, "model": vehicle.model, "model_year": vehicle.model_year,
-        "component": redact(source.get("components") or source.get("component") or ""),
+        "component": redact(source.get("components") or source.get("component") or source.get("Component") or ""),
         "source": "NHTSA_API",
         "data_nature": "public_report_unverified" if kind == "complaints" else "public_recall",
         "schema_version": "e2-v1", "pii_screened": True,
