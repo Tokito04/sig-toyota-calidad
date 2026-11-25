@@ -15,3 +15,11 @@ Usar exclusivamente una base PostgreSQL vacía y dedicada al proyecto; la carga 
 Carga P4 y exportación de las cuatro vistas C2. Sin E2 cargado, las vistas de quejas/recalls estarán vacías; no presentar como resultados reales. Las columnas tipo_dato y advertencia son metadatos adicionales propuestos para E4.
 Pendiente: validar PostgreSQL, aprobar model_year, integrar CSV E2 con mapeo de taxonomía y claves, resolver campañas multivehículo mediante ADR, política NULL severidad/garantía, generar mock BI y pruebas de integración.
 No se han ejecutado pruebas ni conexión PostgreSQL en esta sesión. No incluir exports o secretos en commits. La carga es incremental por claves, no elimina claves ausentes de nuevos archivos.
+
+## Segunda etapa: modo propuesto
+Generar mock sin BD: `python -m scripts.mock_gold_e3`. Entregar a E4 el directorio indicado por LATEST de data/mock_gold. No es dato real.
+Tras aprobación ADR-0006 y P4, generar sintéticos y ejecutar en BD vacía dedicada:
+```
+python -m scripts.run_e3_proposed --approve-proposal --init --e2 data/interim/e2/nhtsa_clean.jsonl --taxonomy taxonomy_aprobada.json
+``
+Para BD C1 existente respaldada usar --migrate una sola vez en lugar de --init; siguientes ejecuciones sin ambos. La taxonomía es JSON componente NHTSA exacto en mayúsculas a categoría aprobada P2; no se inventan categorías oficiales. Gold v0.3 está en data/gold_v3, con LATEST y manifest. Ejecutar pytest -q tests/test_e3_validation.py tests/test_e3_proposed.py; configurar E3_TEST_POSTGRES_DSN para prueba de integración en BD de pruebas con permiso de crear esquema. Pendiente ejecución real, aprobación y evidencia; no se afirma cierre E3. El modo anterior usa C2 sin correcciones y no debe servir para conclusiones gerenciales.
