@@ -126,3 +126,14 @@ python -m pip install -r requirements-e2.txt
 python -m pytest -q tests/test_e2_pipeline.py tests/test_pdf_recalls_e2.py
 ```
 Deben reportarse los resultados reales; **no están confirmados todavía** después de los nuevos commits. Se revisará también el arreglo `vehicles` en `data/interim/e2/pdf_campaigns.json`, sin subir archivos con datos de contacto. Informe `docs/gestion/E2_REVISION_PR2_2026-11-25.md`. **PR no fusionado**.
+
+## Paquete de staging para E3 — contrato propuesto v0.1 (2026-11-25)
+Referencia: `docs/contratos/E2_E3_staging_v0_1.md`, elaborado contrastando columnas efectivas E2 con C1/C2 en PR #1. **No equivale a una carga SQL ni modifica contratos congelados.**
+
+```bash
+python -m pip install -r requirements-e2.txt
+python -m pytest -q tests/test_e2_pipeline.py tests/test_pdf_recalls_e2.py tests/test_e2_e3_contract.py
+python -m scripts.export_e2_e3 --source data/interim/e2/nhtsa_clean.jsonl --pdf data/interim/e2/pdf_campaigns.json
+```
+
+La salida se crea localmente en `data/interim/e2/handoff_e3/` (ignorada por Git). E2 entrega los CSV de staging y el manifiesto por medio seguro; E3 valida claves ODI/campaña, asigna SK de dimensiones y decide cómo tratar duplicados de campañas/vehículos. Las 70 y 40.922 unidades PDF **son totales por campaña**, se dejan en salida de contexto y NO se suman al fact de recalls. El manifiesto indica `ready_for_direct_c1_load=false` hasta aceptación formal y conciliación. Evitar enviar narrativas personales.
