@@ -14,7 +14,8 @@ from src.transform.gold_v3 import export_proposed
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("--approve-proposal",action="store_true",required=True)
+    p.add_argument("--approve-proposal",action="store_true",help="Legacy flag; ADR accepted as reported")
+    p.add_argument("--warranty",type=Path,help="Optional synthetic warranty CSV")
     p.add_argument("--loader",choices=("baseline","optimized"),default="baseline")
     p.add_argument("--init",action="store_true")
     p.add_argument("--migrate",action="store_true")
@@ -55,11 +56,16 @@ def main():
                     if a.init or a.migrate:
                         apply_migrations(conn)
                     conn.execute(Path("sql/kpis_e3_propuesta.sql").read_text(encoding="utf-8"))
+                    conn.execute(Path("sql/kpis_e3_campana.sql").read_text(encoding="utf-8"))
             with conn.transaction():
                 with run.stage("load_p4"):
                     synthetic=p4_loader(conn,a.synthetic)
                 with run.stage("load_e2"):
                     e2=e2_loader(conn,a.e2,taxonomy)
+                if a.warranty:
+                    from src.synthetic.garantias_e3 import load as load_warranty
+                    with run.stage("load_warranty"):
+                        run.report("warranty",{"rows":load_warranty(conn,a.warranty),"nature":"synthetic"})
                 with run.stage("quality"):
                     quality=inspect_database(conn)
                     run.report("database_quality",quality)
