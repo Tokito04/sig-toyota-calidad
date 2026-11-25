@@ -86,3 +86,8 @@ Campos publicados en el `pdf_campaigns.csv` comunicado:
 **Controles que aún no se han realizado en esta sesión:** no se recibió el `pdf_campaigns.json` con el listado de modelos, por lo que no se corroboró visualmente cada modelo/año extraído ni ausencia absoluta de PII en todos los metadatos; el asistente no descargó ni abrió el PDF binario del usuario. `provisional_complete` no significa revisión humana aprobada. La verificación de los 14 tests previos de E2 y 5 tests PDF actualizados no fue comunicada después de la extracción. No incluir binarios de terceros ni archivos que contengan narrativa sin revisar en GitHub.
 
 **Estado E2-03:** demostración de procesamiento real de dos fuentes PDF completada; falta validación manual del contenido estructurado y conciliación con E3. Proceder a revisión de PR #2 según acuerdo.
+
+## Confirmación manual de privacidad por operador — 2026-11-25
+Tras procesar los PDF oficiales, **la persona que examinó la salida confirma que no contiene datos personales**. Se registra como **verificación manual declarada por el operador** sobre la salida PDF de E2; el asistente no tuvo acceso directo al contenido completo de `pdf_campaigns.json` ni auditó cada campo de los archivos.
+
+**Control de privacidad de salida PDF:** confirmado por operador. **Separado de este control** queda pendiente corroborar la correspondencia semántica de las 2 y 7 entradas de vehículos/modelos/años extraídas y la conciliación con la API/C1 para evitar dobles conteos. No publicar PDF originales o texto sin revisar.
