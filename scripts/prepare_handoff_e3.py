@@ -61,7 +61,7 @@ def validate_units(path, summary_path, campaigns):
     }
 
 
-def prepare(base: Path, output: Path) -> dict:
+def prepare(base: Path, output: Path, *, apply_dq_fecha_01: bool = False) -> dict:
     if output.exists():
         raise ValueError("La carpeta de entrega existe; elegir otra para preservar la evidencia")
     original = base / "nhtsa_clean.jsonl"
@@ -84,8 +84,31 @@ def prepare(base: Path, output: Path) -> dict:
     campaigns = {row["external_id"] for row in corrected}
     summary = validate_units(units, summary_path, campaigns)
     merged = complaints + corrected
-    # Conservar datos originales; señalar el centinela, no reemplazarlo sin aprobación.
-    suspicious_dates = sum(row.get("date_of_incident") == "1969-12-31" for row in complaints)
+    # El ajuste es optativo y solo cubre el caso concreto comprobado en origen.
+    suspicious = [row for row in complaints if row.get("date_of_incident") == "1969-12-31"]
+    changes = []
+    if apply_dq_fecha_01:
+        if len(suspicious) != 1:
+            raise ValueError("DQ-FECHA-01 requiere exactamente el caso revisado")
+        row = suspicious[0]
+        if (row.get("make"), row.get("model"), row.get("model_year"),
+                row.get("date_complaint_filed")) != ("Toyota", "Camry", 2023, "2026-01-27"):
+            raise ValueError("DQ-FECHA-01: caso distinto del verificado")
+        changes.append({
+            "rule_id": "DQ-FECHA-01",
+            "source_record_id": row["record_id"],
+            "field": "date_of_incident",
+            "original_value": "1969-12-31",
+            "analytical_value": None,
+            "reason": "Fecha incompatible con año-modelo; fuente NHTSA confirmada por operador",
+            "source_date_as_reported": "12/31/1969",
+            "approval_status": "PROPOSED_PENDING_E3",
+        })
+    changed_ids = {change["source_record_id"] for change in changes}
+    analytical = [
+        {**row, "date_of_incident": None} if row["record_id"] in changed_ids else row
+        for row in merged
+    ]
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as temp:
         folder = Path(temp) / "package"
@@ -96,7 +119,24 @@ def prepare(base: Path, output: Path) -> dict:
                     stream.write(json.dumps(row, ensure_ascii=False) + "\n")
         jsonl(folder / "nhtsa_clean_v2.jsonl", merged)
         jsonl(folder / "recalls_clean_v2.jsonl", corrected)
-        manifest = export_package(folder / "nhtsa_clean_v2.jsonl", folder, pdf)
+        stage_source = folder / "nhtsa_clean_v2.jsonl"
+        if changes:
+            stage_source = folder / "nhtsa_analytical_v3.jsonl"
+            jsonl(stage_source, analytical)
+            (folder / "dq_fecha_01_changes.json").write_text(
+                json.dumps(changes, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
+        manifest = export_package(stage_source, folder, pdf)
+        if changes:
+            manifest["analytical_source_file"] = stage_source.name
+            manifest["original_source_sha256"] = hashlib.sha256(
+                (folder / "nhtsa_clean_v2.jsonl").read_bytes()
+            ).hexdigest()
+            manifest["quality_rule"] = "DQ-FECHA-01"
+            manifest["quality_rule_approval"] = "PROPOSED_PENDING_E3"
+            (folder / "manifest_e2_e3.json").write_text(
+                json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
         shutil.copyfile(units, folder / units.name)
         (folder / summary_path.name).write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
         # Solo el manifiesto agregado se imprime; los archivos reales permanecen locales.
@@ -110,7 +150,10 @@ def prepare(base: Path, output: Path) -> dict:
             "conflicts_per_type": manifest["conflicts_per_type"],
             "pdf_campaigns": manifest["pdf_campaigns"],
             "pdf_vehicle_entries": manifest["pdf_vehicle_entries"],
-            "incident_dates_1969_12_31_pending_review": suspicious_dates,
+            "incident_dates_1969_12_31_pending_review": len(suspicious) - len(changes),
+            "dq_fecha_01_analytical_nulls_applied": len(changes),
+            "dq_fecha_01_approval": "PROPOSED_PENDING_E3" if changes else "NOT_APPLIED",
+            "analytical_incident_date_nulls": manifest["null_counts"]["complaints"]["fecha_incidente"],
             "privacy_manual_review_required": True,
             "ready_for_direct_c1_load": False,
             "atlas_write_performed": False,
@@ -136,8 +179,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", type=Path, default=Path("data/interim/e2"))
     parser.add_argument("--out", type=Path, default=Path("data/interim/e2/handoff_e3_review"))
+    parser.add_argument(
+        "--apply-dq-fecha-01", action="store_true",
+        help="Proponer NULL analítico solo para el caso verificado; conserva el original",
+    )
     args = parser.parse_args()
-    report = prepare(args.base, args.out)
+    report = prepare(args.base, args.out, apply_dq_fecha_01=args.apply_dq_fecha_01)
     print(json.dumps({k: v for k, v in report.items() if not k.endswith("sha256")}, ensure_ascii=False, indent=2))
 
 
