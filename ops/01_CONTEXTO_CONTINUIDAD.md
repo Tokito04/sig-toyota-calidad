@@ -58,3 +58,11 @@ Los datos operativos son sintéticos; mercado Toyota EE. UU.; no causalidad quej
 
 ## Para continuar esta conversación
 Se ha pedido preparar la redistribución sin cambiar los documentos académicos de seis roles y conservar en este repositorio el contexto y estado del proyecto. La nueva asignación E1..E4 **es propuesta**, no afirmación de aceptación por los cuatro integrantes.
+
+## Nueva sesión E2 — 2026-11-25
+**Estado:** implementación inicial creada en **PR #2 (borrador)**: https://github.com/Tokito04/sig-toyota-calidad/pull/2
+Rama: `feat/e2-ingesta-calidad`. No está fusionada a `main`; esta entrada en el contexto principal enlaza a la rama con el código, los tests, el checklist actualizado y la guía de ejecución.
+
+Se incluyen extractor requests de complaints/recalls, listas blancas y deduplicación, exportaciones CSV/JSONL intermedias (ignoradas por Git), simulación y cargador explícito MongoDB Atlas, inspección de PDF oficial aún por elegir y guía `docs/gestion/E2_GUIA_EJECUCION.md`.
+**Pruebas realizadas:** 11 tests offline superados y compilación Python local sin errores; no se ha comprobado NHTSA real, las 200 quejas, MongoDB Atlas ni un PDF oficial/licencia.
+**Continuación:** revisar PR #2; probar API real y Mongo en entorno con credenciales; documentar evidencia sin PII; entregar a E3 los CSV saneados y reconciliar claves C1. El PR #1 C1/C2/P4 sigue siendo otra línea de revisión.
