@@ -1,0 +1,13 @@
+**
+!requirements-e3.txt
+!pytest.ini
+!src/
+!src/**
+!scripts/
+!scripts/**
+!sql/
+!sql/**
+!tests/
+!tests/**
+**/__pycache__/
+**/*.pyc
