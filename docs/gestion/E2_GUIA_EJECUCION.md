@@ -87,3 +87,6 @@ Se repitió el comando de extracción tras la corrección. `queries_attempted=25
 El usuario también verificó `python -m scripts.load_mongo_e2` → `{'mode': 'dry-run', 'valid_records': 238}`. **No se escribió en Atlas**. No hay resultado comunicado de pytest actualizado. La muestra de 200 quejas se completó tras 5 consultas, por lo cual está sesgada hacia combinaciones tempranas; no comparar tasas por todos los modelos sin ampliar/corregir muestreo. Véase `ops/evidencias/E2_EXTRACCION_REAL_2026-11-25.md`.
 
 **Siguiente paso:** `python -m pytest -q tests/test_e2_pipeline.py` y, tras revisar las salidas y configurar secretos localmente, `python -m scripts.load_mongo_e2 --write`; confirmar en Atlas conteos e índice único de `record_id`.
+
+## Carga MongoDB reportada — 2026-11-25
+La persona que ejecutó el proyecto informó **que la carga real en MongoDB Atlas funcionó sin problemas**. Aún no entregó la salida de `python -m scripts.load_mongo_e2 --write` ni consulta independiente de la colección; por ello **no se da por comprobada una cifra de documentos escritos**, aunque el dry-run previo validó 238. Para cerrar la verificación de E2, recopilar únicamente `mode`, `submitted`, `matched_by_id`, conteos por tipo, existencia del índice único `record_id` y timestamp, sin credenciales ni narrativas.
