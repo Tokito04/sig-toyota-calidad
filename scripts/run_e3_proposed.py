@@ -4,6 +4,9 @@ import json
 import os
 from pathlib import Path
 import psycopg
+from src.quality.e3_quality import inspect_input, inspect_database
+from src.observability.e3_run import Run
+from src.load.e3_migrations import apply_migrations
 from src.load.pg_loader import load_synthetic
 from src.load.e2_pg_loader import load_e2
 from src.transform.gold_v3 import export_proposed
@@ -18,6 +21,7 @@ def main():
     p.add_argument("--taxonomy",type=Path,required=True)
     p.add_argument("--synthetic",type=Path,default=Path("data/synthetic"))
     p.add_argument("--gold",type=Path,default=Path("data/gold_v3"))
+    p.add_argument("--reports",type=Path,default=Path("data/e3_runs"))
     a=p.parse_args()
     dsn=os.environ.get("POSTGRES_DSN")
     if not dsn: p.error("Falta POSTGRES_DSN")
@@ -28,17 +32,38 @@ def main():
     if a.loader == 'optimized':
         from src.load.pg_loader_fast import load_synthetic as p4_loader
         from src.load.e2_pg_loader_fast import load_e2 as e2_loader
-    with psycopg.connect(dsn,autocommit=True) as conn:
-        with conn.transaction():
-            if a.init:
-                for path in ("src/contracts/schema.sql","sql/kpis.sql"):
-                    conn.execute(Path(path).read_text(encoding="utf-8"))
-            if a.init or a.migrate:
-                conn.execute(Path("sql/migrations/001_e3_propuesta.sql").read_text(encoding="utf-8"))
-            conn.execute(Path("sql/kpis_e3_propuesta.sql").read_text(encoding="utf-8"))
-        synthetic=p4_loader(conn,a.synthetic)
-        e2=e2_loader(conn,a.e2,taxonomy)
-        gold=export_proposed(conn,a.gold)
-    print(json.dumps({"synthetic":synthetic,"e2":e2,"gold":str(gold)},ensure_ascii=False))
+    run=Run(a.reports,a.loader)
+    try:
+        with run.stage("preflight"):
+            report=inspect_input(a.e2,taxonomy)
+            run.report("input_quality",report)
+            if report["blocked"]: raise ValueError("E2 quality gate failed")
+        with psycopg.connect(dsn,autocommit=True) as conn:
+            with run.stage("schema"):
+                with conn.transaction():
+                    if a.init:
+                        for path in ("src/contracts/schema.sql","sql/kpis.sql"):
+                            conn.execute(Path(path).read_text(encoding="utf-8"))
+                    if a.init or a.migrate:
+                        apply_migrations(conn)
+                    conn.execute(Path("sql/kpis_e3_propuesta.sql").read_text(encoding="utf-8"))
+            with conn.transaction():
+                with run.stage("load_p4"):
+                    synthetic=p4_loader(conn,a.synthetic)
+                with run.stage("load_e2"):
+                    e2=e2_loader(conn,a.e2,taxonomy)
+                with run.stage("quality"):
+                    quality=inspect_database(conn)
+                    run.report("database_quality",quality)
+                    if quality["blockers"]: raise ValueError("Database quality gate failed")
+            with run.stage("gold"):
+                gold=export_proposed(conn,a.gold)
+        result={"run_id":run.id,"synthetic":synthetic,"e2":e2,"gold":str(gold)}
+        run.report("summary",result)
+        run.event("run_finished")
+        print(json.dumps(result,ensure_ascii=False))
+    except Exception as e:
+        run.event("run_failed",error_type=type(e).__name__)
+        raise SystemExit("E3 failed; see aggregate run reports: "+run.id) from None
 if __name__=="__main__":
     main()
