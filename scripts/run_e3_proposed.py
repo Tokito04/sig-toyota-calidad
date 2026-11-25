@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import psycopg
 from src.quality.e3_quality import inspect_input, inspect_database
+from src.quality.e2_handoff import check_handoff
 from src.observability.e3_run import Run
 from src.load.e3_migrations import apply_migrations
 from src.load.pg_loader import load_synthetic
@@ -18,6 +19,7 @@ def main():
     p.add_argument("--init",action="store_true")
     p.add_argument("--migrate",action="store_true")
     p.add_argument("--e2",type=Path,required=True)
+    p.add_argument("--e2-manifest",type=Path,help="Validate official E2 handoff manifest when available")
     p.add_argument("--taxonomy",type=Path,required=True)
     p.add_argument("--synthetic",type=Path,default=Path("data/synthetic"))
     p.add_argument("--gold",type=Path,default=Path("data/gold_v3"))
@@ -38,6 +40,12 @@ def main():
             report=inspect_input(a.e2,taxonomy)
             run.report("input_quality",report)
             if report["blocked"]: raise ValueError("E2 quality gate failed")
+            if a.e2_manifest:
+                handoff=check_handoff(a.e2,a.e2_manifest,taxonomy)
+                run.report("handoff",handoff)
+                if handoff["blocked"]: raise ValueError("E2 handoff quality gate failed")
+            else:
+                run.event("handoff_manifest_missing")
         with psycopg.connect(dsn,autocommit=True) as conn:
             with run.stage("schema"):
                 with conn.transaction():
