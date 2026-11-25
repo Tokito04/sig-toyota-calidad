@@ -126,3 +126,12 @@ GitHub Actions run `45710411808`, commit `f7090786779c82a6e6778b791aa59f75060a6e
 La ejecución real de `scripts.probe_recall_units_e2` comunicada por el operador dio **`16/16 present`**, con **cero** missing/no_record/inconsistent/unexpected_campaign/api_error y `not_loaded_to_c1=true`. Se confirma la disponibilidad del campo `PotentialNumberofUnitsAffected` a grano de campaña en el endpoint adicional, eliminando la **incertidumbre de disponibilidad de fuente**, pero **no** corrigiendo de manera automática los 38 nulos del staging `recallsByVehicle`. El CSV auxiliar `recall_campaign_units_review.csv` conserva 16 filas independientes de las 38 asociaciones vehículo–campaña. Sin valores individuales aportados, no se afirma que fueron cotejados manualmente contra PDF ni que todos sean positivos (solo no negativos según validador).
 
 **Bloqueos restantes:** E3/P1 debe aceptar la granularidad y reglas de 1 campaña:N vehículos y evaluar cambio de C1/C2 mediante ADR; E2 debe revisar privacidad muestral y entregar archivos por canal seguro, sin commit de CSV reales. Ver `ops/evidencias/E2_COBERTURA_UNIDADES_CAMPANAS_2026-11-25.md`.
+
+## Nuevos hallazgos de auditoría directa de 238 CSV (2026-11-25)
+Se revisaron directamente los CSV aportados por operador: 200 quejas, 38 recalls, 238/238 `record_id` válidos/únicos, 200 ODI, 16 campañas. Sin coincidencias de patrones EMAIL/PHONE/VIN/ADDRESS ni narrativas; **no se afirma auditoría total de la colección MongoDB**. Anomalías:
+- **38/38 recalls sin `component`** por diferencia de mayúsculas: API devuelve `Component`, limpiador anterior solo aceptaba `component`/`components`. Cambio de código y test agregados. **Se necesita nueva extracción y conciliación**, no basta con fusionar el PR.
+- **1 fecha `1969-12-31` de incidente** en Camry 2023 (fecha de presentación `2026-01-27`), potencial centinela; pendiente corroboración del origen y política `NULL`.
+- **38/38 unidades vacías en el CSV original** aunque el script de campañas encontró cantidades para 16/16 campañas; los totales deben mantenerse separados por campaña.
+- Sesgo: 175/200 quejas Corolla 2023–2025, 25/200 Camry 2023; no generalizar por todos los modelos.
+Evidencia: `ops/evidencias/E2_AUDITORIA_CSV_ESTRUCTURADOS_2026-11-25.md`.
+**Pendiente:** completar validación CI del parche, regenerar recalls en salida paralela, revisar corrección de fecha y aprobar contrato/relación con E3/P1.
