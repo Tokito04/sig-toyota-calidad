@@ -81,3 +81,10 @@ No subir CSV reales a GitHub. Tras repetir prueba con rama actualizada, registra
 | 2026-11-25 | E2-05 | `python -m scripts.load_mongo_e2` → `{'mode': 'dry-run', 'valid_records': 238}` | **Prevalidación comprobada**; carga y consulta real en Atlas pendientes |
 
 Registro de evidencia detallado: `ops/evidencias/E2_EXTRACCION_REAL_2026-11-25.md`. El resultado de pytest después de los tres tests nuevos **no fue proporcionado**, por lo que no declararlo superado.
+
+## Confirmación operativa Mongo — 2026-11-25
+| Fecha | ID | Evidencia | Estado |
+|---|---|---|---|
+| 2026-11-25 | E2-05 | Usuario comunica que carga real a MongoDB Atlas terminó sin problemas; lote anterior dry-run 238 | **Carga reportada exitosa**, aún sin salida `submitted/matched_by_id` ni conteo verificado en Atlas |
+
+Antes de cerrar E2-05, obtener evidencia no sensible del resultado `mode=write`, `submitted`, `matched_by_id`; verificar en MongoDB Atlas la colección `sig_toyota.nhtsa_clean`, conteos por `record_type` y el índice único `record_id`. No copiar cadena de conexión ni documentos enteros.
