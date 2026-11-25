@@ -1,0 +1,61 @@
+# Revisión técnica del Pull Request #2 — E2
+
+**Fecha:** 2026-11-25. **Autoría de revisión:** asistencia técnica; validaciones de infraestructura y extracciones oficiales ejecutadas por el operador del proyecto.
+
+**PR:** https://github.com/Tokito04/sig-toyota-calidad/pull/2  
+**Rama:** `feat/e2-ingesta-calidad`  
+**Estado recomendado:** mantener **borrador**, no fusionar todavía.
+
+## Evidencia operativa recibida
+
+| Subsistema | Evidencia | Conclusión |
+|---|---|---|
+| API NHTSA | 25 consultas, 200 complaints + 38 recalls estructurados, 6 consultas vacías, `errors=[]` | Extracción de lote real **comprobada por operador** |
+| MongoDB Atlas | `dry-run=238`, operador confirma 238 documentos almacenados, 38 recalls y 200 complaints por diferencia | **Carga inicial comprobada por operador**, no inspeccionada directamente por el revisor |
+| PDF Part 573 | 24V911, 25V059, `processed=2`, `failures=[]`; 2 y 7 entradas de vehículos; 4 y 7 páginas; hashes en evidencia | Tercer formato **procesado con PDFs reales** |
+| Pruebas automatizadas | 11 pruebas iniciales de E2 y 5 pruebas PDF ejecutadas previamente en entorno local; tres tests HTTP 400 añadidos y dos tests adicionales de robustez | Ejecutar suite **actualizada** antes de aprobar; no confundir tests anteriores con el estado actual |
+| CI | `.github/workflows/e2-tests.yml` programado para pytest Python 3.13 sin servicios | **Configurado, ejecución no confirmada** |
+
+## Problemas técnicos identificados y correcciones incorporadas en este PR
+
+### R-01 — Alta (corregido, falta regresión): interrupción ante fallos de red
+**Antes:** `NHTSAClient.fetch()` llamaba `requests.Session.get()` fuera del bloque de manejo de excepciones, por lo que un `Timeout` o `ConnectionError` tras reintentos abortaba la extracción completa en vez de registrar la consulta fallida.
+
+**Cambio:** envolver llamada GET en `try/except requests.RequestException` y elevar `NHTSAQueryError` con tipo de fallo, para que `scripts/run_e2.py` anote el error sin colapsar todo el lote. Nueva prueba `test_network_timeout_does_not_crash_collect`. **No reejecutada aún en la rama**.
+
+### R-02 — Media (corregido, falta regresión): archivos CSV obsoletos
+**Antes:** al ejecutar `run_e2.py --kind complaints` en la misma carpeta, podía permanecer un `recalls_clean.csv` de la corrida anterior. Esto podía engañar a E3 sobre el lote actual.
+
+**Cambio:** eliminar **solo** el CSV de nombre controlado del tipo ausente al escribir una nueva salida. Nueva prueba `test_rerun_removes_old_csv_not_in_current_lot`. **No reejecutada aún en la rama**.
+
+### R-03 — Alta (pendiente): revisión de datos y modelos en PDF
+El parser indica `provisional_complete`, no verificación de cada modelo. Solo recibimos resumen por campaña, no el `vehicles` detallado de `pdf_campaigns.json`. Es necesario verificar manualmente qué vehículos se reconocen en los 2 y 7 bloques; `model_as_reported` puede no coincidir con la taxonomía de C1. La cifra de población es **TOTAL DE CAMPAÑA** y no se asigna a cada vehículo.
+
+### R-04 — Alta (pendiente, integración E1): ausencia de narrativas validadas para GenAI
+Por seguridad E2 **omite narrativas** en el flujo normal y MongoDB rechaza `summary_sanitized_provisional`. La IA de E1 requiere texto de entrada, pero no puede asumirse que una simple regex garantiza anonimización. Antes de unirse con E1 debe definirse una muestra de textos con revisión humana, tratamiento conforme a la política PII y acceso controlado. **No habilitar la carga de narrativas provisionales a Atlas**.
+
+### R-05 — Media (pendiente, integración E3): claves y deduplicación
+`record_id` está identificado por tipo + ID público + vehículo, útil para upsert en MongoDB; en cambio C1 tiene `fact_queja.odi_number UNIQUE` y `fact_recall.campaign_number UNIQUE`. E3 debe acordar reglas de agregación/selección por ID, enlazar dimensiones y evitar duplicar unidades de PDF al añadir recalls de API. No cambiar contrato congelado sin ADR.
+
+### R-06 — Media (pendiente): muestra sesgada
+Las 200 quejas se alcanzaron tras cinco consultas por el orden de modelos/años. La muestra de 200 **no representa de forma equilibrada** los cinco modelos ni los años 2023-2026. Se puede usar como demostración técnica, no para inferencias comparativas generales, salvo reconfiguración/muestreo documentado.
+
+### R-07 — Alta (pendiente): seguridad, confidencialidad y pruebas
+- Confirmar que la lista blanca de `component`, `external_id` y `model_as_reported` contiene solo datos apropiados, mediante inspección humana de una muestra; los filtros regex no certifican anonimato.
+- El resultado de `pytest` después de las correcciones es **desconocido**. Se añadieron dos tests, de modo que la suite E2 actual tiene **16** funciones de prueba; la suite PDF tiene **5**, total previsto **21**, sujeto a confirmación mediante ejecución.
+- Revisar índice único `record_id` en Atlas y permisos de usuario de base de datos; nunca publicar `.env`, cadenas de conexión, raw PDFs o textos personales.
+- El flujo CI en GitHub Actions está definido sin secretos, pero **no se han observado ejecuciones asociadas a la última modificación**.
+- Al fusionar, revisar divergencia entre los documentos operativos modificados tanto en `main` como en la rama E2. El estado de merge en GitHub puede exigir resolver conflictos; no forzar escritura en `main`.
+
+## Criterios de aceptación del PR
+
+1. [ ] `python -m pip install -r requirements-e2.txt` y `python -m pytest -q tests/test_e2_pipeline.py tests/test_pdf_recalls_e2.py` ejecutan con todos los tests aprobados.
+2. [x] Evidencia real de 200 quejas + 38 recalls desde NHTSA.
+3. [x] Confirmación del operador de 238 documentos en Atlas, incluidos 38 recalls.
+4. [x] Dos PDF oficiales procesados con `failures=[]`, hashes, fechas y total de campaña.
+5. [ ] Verificación humana de la lista `vehicles` del JSON de PDF y controles PII sobre salidas estructuradas.
+6. [ ] Decisión E1/E2 para narrativas permitidas a GenAI sin divulgar datos personales.
+7. [ ] Criterios E3 de `odi_number`, `campaign_number` y reconciliación de C1/C2.
+8. [ ] Resolver cualquier conflicto con `main` y comprobar CI antes de pasar de draft a ready.
+
+**Conclusión de revisión:** la prueba de concepto E2 **funciona con fuentes reales y persistencia**. Los bloqueos restantes son principalmente validación de datos, integración/seguridad y regresiones; el PR debe permanecer en borrador. No equivale a afirmar que toda E2 esté concluida.
