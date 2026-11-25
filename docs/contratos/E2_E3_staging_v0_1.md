@@ -129,3 +129,19 @@ La persona encargada de E2 ejecutó la exportación real desde `nhtsa_clean.json
 Se confirma el funcionamiento operativo del exportador con el lote real. **Las 8 claves naturales en conflicto requieren clasificación; no se ha informado `conflicts_per_type` ni el número total de filas afectadas.** El archivo `stg_conflictos_c1.csv` conserva `record_type`, `record_count`, `distinct_vehicles` y `distinct_components` para análisis. La consulta segura y sin identificadores se encuentra en `ops/evidencias/E2_STAGING_REAL_2026-11-25.md`.
 
 **E2-06 todavía requiere aceptación de E3.** Ni el indicador `ready_for_direct_c1_load=false` ni los ocho conflictos significan un error de extracción; ambos señalan que no corresponde cargar directamente las tablas `fact_queja`/`fact_recall` de C1 sin revisar los IDs naturales. No completar o repartir unidades de recalls sin regla aprobada.
+
+## 7. Resultados reales de la auditoría de claves y nulos (2026-11-25)
+
+El operador analizó `manifest_e2_e3.json` y la salida de `stg_conflictos_c1.csv` de su lote real:
+
+- **Quejas:** 200 filas, **0 conflictos ODI**, 0 nulos reportados en fecha de queja, fecha de incidente, número de lesiones y fallecimientos del staging.
+- **Recalls:** 38 filas de asociaciones campaña–vehículo, **8 identificadores de campaña repetidos** que agrupan **30 filas**, con tamaños de grupo `2,2,5,2,3,3,9,4`. Las restantes 8 filas tienen clave de campaña sin repetir. Resultado: **16 identificadores de campaña distintos** en este lote, **38 asociaciones**, **22 filas adicionales** si se redujera erróneamente a una por campaña. Todos los 8 grupos repetidos tienen `distinct_components=1`.
+- **Recalls sin fecha de reporte:** 0. **Recalls sin cantidad de unidades:** **38 de 38**, por `units_affected_source=NULL`.
+
+**Clasificación del problema:** la unicidad de `record_id` en MongoDB es correcta, pero el modelo C1 `fact_recall.campaign_number UNIQUE` no representa todas las asociaciones de una campaña con varios vehículos. E3 no debe deduplicar los 22 vínculos adicionales eliminándolos ni convertir el número de asociaciones en un número de campañas.
+
+**Unidades potenciales:** el cliente E2 usa `/recalls/recallsByVehicle`. El ejemplo oficial de ese endpoint no devuelve `PotentialNumberofUnitsAffected`. La respuesta de ejemplo del endpoint NHTSA `/recalls/campaignNumber` sí contiene `PotentialNumberofUnitsAffected` (grafía y capitalización distintas de `potentialNumberOfUnitsAffected`, actualmente buscada en `src/clean/nhtsa_clean.py`). Esta diferencia **explica plausiblemente** los 38 nulos; falta consultar los 16 identificadores reales antes de afirmar disponibilidad de los valores. Las cantidades procedentes de cualquier nuevo endpoint deben permanecer a **nivel campaña**, separadas de relaciones vehículo/campaña.
+
+**E3/P1 debe decidir** cómo mantener una fila por campaña y todas sus asociaciones vehiculares (propuesta: entidad/fact campaña y tabla puente campaña–vehículo mediante ADR, revisando KPI `vw_tiempo_deteccion`/`vw_copq`), y cómo tratar costo de recall sin información completa. No modificar C1 unilateralmente.
+
+Evidencia detallada, derivaciones y fuentes oficiales: `ops/evidencias/E2_ANALISIS_CONFLICTOS_RECALLS_2026-11-25.md`. **Estado E2-06:** staging generado; diagnóstico real completado; aceptación de E3 y enriquecimiento controlado de unidades pendientes.
