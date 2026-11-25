@@ -53,3 +53,30 @@ Este flujo **no obtiene** el PDF: el operador debe elegir uno verificable, desca
 - **Verificado localmente:** 11 tests offline mediante `pytest`, y `compileall` de src/scripts.
 - **NO verificado:** llamadas efectivas a NHTSA, 200 quejas reales, disponibilidad de PDF oficial/licencia, conexión Atlas, integración PostgreSQL.
 - Para cerrar E2 se requieren logs reales sin PII, manifest de conteos, muestra saneada revisada, captura de Mongo y aceptación E3.
+
+## Evidencia de extracción real del usuario — 2026-11-25 19:19:50 UTC
+Comando: `python -m scripts.run_e2 --models Corolla,Camry,RAV4,Prius,bZ4X --years 2023,2024,2025,2026 --limit 200 --max-queries 40`.
+
+Manifiesto **aportado por quien ejecutó el comando** (no replicado desde ChatGPT):
+- `queries_attempted=25`; `raw_records_read_in_memory=282`; `clean_records=238`.
+- Cinco HTTP 400 de `recalls`: Corolla/2025, Camry/2025, Camry/2026, RAV4/2026, bZ4X/2026.
+- No se incluyeron narrativas: `narratives_included_provisionally=false`.
+- Los 238 registros **no se desglosan por tipo** en el primer manifiesto. No afirmar aún que haya al menos 200 quejas.
+- La diferencia 282→238 NO prueba 44 duplicados: pueden intervenir límite por tipo, deduplicación y descartes sin ID.
+
+### Corrección posterior al primer lote
+Se modificó `src/extract/nhtsa_api.py` para reconocer específicamente un HTTP 400 con cuerpo `Count: 0`, `results: []`, `Message: "Results returned successfully"` (y variantes de mayúsculas). Otros HTTP 400 permanecen como errores. **No se inspeccionaron los cuerpos reales de los cinco errores del usuario**, así que sigue siendo una explicación probable, no confirmada individualmente.
+
+`scripts/run_e2.py` ahora registra `queries_per_kind`, `raw_records_per_kind`, `unique_records_per_kind`, `deduplicated_per_kind`, `rejected_missing_id_per_kind`, `excluded_by_limit_per_kind`, `empty_queries_count` y `empty_queries` en el manifiesto.
+
+Se agregaron tres casos de prueba para respuestas 400 vacías/no reconocidas y para el desglose de métricas. **Estas tres pruebas nuevas aún deben ejecutarse localmente**. Las 11 originales fueron la evidencia previa.
+
+### Repetir prueba tras actualizar rama
+```bash
+git switch feat/e2-ingesta-calidad
+git pull origin feat/e2-ingesta-calidad
+python -m pytest -q tests/test_e2_pipeline.py
+python -m scripts.run_e2 --models Corolla,Camry,RAV4,Prius,bZ4X --years 2023,2024,2025,2026 --limit 200 --max-queries 40
+python -m scripts.load_mongo_e2
+```
+Confirmar que `manifest.json` distingue **consultas sin resultados** de **errores**, que `unique_records_per_kind["complaints"]` cumple la muestra requerida o documentar cifra real, y verificar `--write` solo después de revisar columnas y datos no personales.
