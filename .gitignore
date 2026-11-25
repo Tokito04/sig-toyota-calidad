@@ -32,3 +32,6 @@ Thumbs.db
 
 /data/gold_v3/
 /data/mock_gold/
+
+/test-results/
+/e3-test-results.xml
