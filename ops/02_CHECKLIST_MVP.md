@@ -181,3 +181,12 @@ La verificación anterior que registraba las 21 pruebas como «pendientes» qued
 - [x] **Carga y conteos:** 238 documentos persistidos, 38 recalls (200 complaints por diferencia), ver evidencia previa.
 - [ ] **Opcional para completar la documentación:** guardar solo `size`/`storageSize`, fecha y definición del índice o roles, sin publicar URI ni usuarios/secretos.
 **Alcance de la evidencia:** constatación del usuario, no comprobación directa mediante acceso del asistente al clúster. E2-05 está operativamente completo; su ficha de evidencias puede ampliarse.
+
+## E2-06 — contrato de entrega y exportador staging v0.1 (2026-11-25)
+- [x] Contrato **propuesto** `docs/contratos/E2_E3_staging_v0_1.md`, contrastado con C1/C2 en PR #1 y salidas E2 en PR #2. No modifica el C1 congelado.
+- [x] Exportador `python -m scripts.export_e2_e3 --source data/interim/e2/nhtsa_clean.jsonl --pdf data/interim/e2/pdf_campaigns.json` implementado. Genera staging de quejas/recalls, conflictos de claves C1, PDF de contexto y manifiesto con hashes, dentro de `data/interim/e2/handoff_e3/` ignorada por Git.
+- [x] Se agregaron **7 tests offline nuevos** `tests/test_e2_e3_contract.py` y se amplió workflow de GitHub Actions para incluirlos.
+- [ ] Ejecutar suite nueva y exportación sobre el lote **real** de 238 documentos, verificar conteos/colisiones/NULL del manifiesto; no afirmar prueba real del staging antes de realizarla.
+- [ ] Revisar muestra de salida por privacidad E2-04; **no subir CSV reales ni narrativas a GitHub**.
+- [ ] E3 acepta formalmente el mapeo, la unicidad por ODI/campaña y reglas de taxonomía/dimensión/fechas/NULL; cambios de C1 requieren ADR de P1.
+**E2-06 permanece PENDIENTE DE ENTREGA Y ACEPTACIÓN**, aunque el contrato y el exportador ya están disponibles. El staging no se considera apto para INSERT directo en C1.
