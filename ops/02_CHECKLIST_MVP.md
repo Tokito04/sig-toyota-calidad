@@ -1,0 +1,52 @@
+# Checklist de ejecución rápida — Sistema + Power BI
+**Fecha:** 2026-11-25. Marcar casillas solo con evidencia (enlace a commit/log/captura). Estado inicial: no validado, salvo los borradores registrados.
+
+## E1 — Integración, Prefect, IA y automatización
+- [ ] E1-01 Crear flujo mínimo en Prefect que coordine extract/clean/load, con reintentos y logs.
+- [ ] E1-02 Implementar clasificador GenAI realmente invocado sobre narrativa saneada, JSON y `OTRO`.
+- [ ] E1-03 Baseline determinista y prueba pequeña manual; conservar evaluación de 150 como pendiente si no se hace.
+- [ ] E1-04 Automatizar alerta verificable por umbral (no solo descripción).
+- [ ] E1-05 Ejecutar prueba end-to-end; documentar errores, resultados, timestamps y capturas.
+- [ ] E1-06 Actualizar README/ADRs/registro de evidencia **solo después de pruebas** y redactar limitaciones.
+
+## E2 — Ingesta y privacidad
+- [ ] E2-01 Probar API NHTSA (complaints y recalls) y documentar versión/campos.
+- [ ] E2-02 Extraer lote pequeño reproducible de al menos 200 quejas si los datos están disponibles.
+- [ ] E2-03 Definir tercera estructura y **formato** distinto e implementarlo (p. ej. PDF oficial y extracción textual), verificando licencias.
+- [ ] E2-04 Aplicar normalización, deduplicación, eliminación de PII y pruebas de saneamiento.
+- [ ] E2-05 Cargar documentos saneados a MongoDB Atlas; registrar conteos, consulta y tamaño.
+- [ ] E2-06 Entregar a E3 datasets saneados y claves para cargas SQL.
+
+## E3 — PostgreSQL, sintéticos y Gold
+- [ ] E3-01 Revisar PR #1; aceptar o reemplazar el supuesto de `model_year` con prueba.
+- [ ] E3-02 Ejecutar C1 (`schema.sql`) en PostgreSQL y construir dimensiones.
+- [ ] E3-03 Ejecutar generador P4 y cargar parque, retrabajo y parámetros.
+- [ ] E3-04 Cargar quejas/recalls saneados, comprobar claves y deduplicación.
+- [ ] E3-05 Ejecutar C2 y validar cuatro vistas; marcar métricas híbridas/sintéticas.
+- [ ] E3-06 Tratar ausencia de garantías y severidad NULL sin convertir ausencia en 0 real.
+- [ ] E3-07 Exportar tablas/CSV Gold con esquema estable y muestra para BI.
+
+## E4 — Power BI (dedicación exclusiva)
+- [ ] E4-01 Acordar esquema de entrada con E3 y construir mockup.
+- [ ] E4-02 Página 1: visión ejecutiva con los KPI disponibles.
+- [ ] E4-03 Página 2: quejas, severidad, modelo/componente, segmentadores.
+- [ ] E4-04 Página 3: COPQ/retrabajo y priorización, con advertencias de alcance.
+- [ ] E4-05 Medidas DAX, drill-through si datos lo permiten, refresh y prueba con Gold real.
+- [ ] E4-06 Entregar PBIX, instrucciones y capturas de navegación/demostración.
+
+## Criterios de listo conjuntos
+- [ ] Requisito de 3 estructuras y formatos **demostrado**, no solo descrito.
+- [ ] MongoDB Atlas consulta demostrada sin PII.
+- [ ] PostgreSQL C1/C2 y KPIs mostrados en ejecución.
+- [ ] Flow Prefect con logs y recuperación de fallos.
+- [ ] IA generativa realmente ejecutada y salida validada; error/limitación explicado.
+- [ ] Alerta automática visible.
+- [ ] Power BI con 3 páginas, 4 KPI (o limitación documentada), filtros y datos.
+- [ ] Evidencia y limitaciones de la propuesta para presentación.
+
+## Registro de avance
+| Fecha | ID | Ejecutor real | Evidencia (commit / captura / log) | Resultado |
+|---|---|---|---|---|
+| — | — | — | — | Pendiente |
+
+> No incluir secretos, rutas privadas, datos personales ni narrativas sin saneamiento en este registro. Los seis roles del proyecto permanecen en los documentos académicos originales; este seguimiento refleja trabajo operativo real.
