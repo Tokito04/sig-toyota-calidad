@@ -78,3 +78,6 @@ La persona que ejecutó el proceso confirmó haber consultado MongoDB Atlas: **2
 Esta confirmación sustituye el estado previo de «pendiente de verificación del conteo» **para el total y reparto por tipo**. La evidencia es una observación comunicada por el operador, **no una consulta directa de Atlas por el asistente**; todavía no se han recibido registros `submitted/matched_by_id`, ni se verificó documentalmente el índice único.
 
 **Estado E2-05:** carga inicial confirmada; quedan controles técnicos y de seguridad. Mantener abiertos pytest, auditoría PII, tercera fuente PDF y aceptación E3.
+
+## Controles de base de datos verificados por operador (2026-11-25)
+El usuario comunica expresamente: (a) cuenta de MongoDB con **únicamente los permisos necesarios**; (b) campo `record_id` **único**. En conjunto con 238 documentos existentes y 38 recalls confirmados, se considera verificado el cierre operativo de carga E2-05. **Evidencia:** declaración directa del operador; no se publican datos de cuentas, credenciales ni nombres de roles y no se ha consultado Atlas independientemente desde esta sesión. Para una ficha más completa puede anotarse tamaño de colección e instante del recuento, sin divulgar documentos completos.
