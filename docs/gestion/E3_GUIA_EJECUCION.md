@@ -35,3 +35,10 @@ La revisión del código E2 (feat/e2-ingesta-calidad) confirma compatibilidad es
 
 ## Cierre Pn (25/11/2026)
 Aprobación de diseño reportada por el usuario. Ver E3_CIERRE_PN.md. --approve-proposal se conserva por compatibilidad y ya no es obligatorio. Para garantías ficticias opcionales: python -m scripts.generate_garantias_e3 y añadir --warranty data/synthetic/garantias.csv al runner. No mezclar escenarios en una BD sin controlar las cargas incrementales. e3_copq_campana disponible en SQL; no sumar a COPQ por vehículo ni asumir unidades confirmadas. Pruebas: python -m pytest -v tests/test_e3_finance.py. E2/E4 aún pendientes de validación operativa.
+
+## Handoff E2 v3
+Recibir por canal autorizado el directorio completo generado por E2 con prepare_handoff_e3 --apply-dq-fecha-01. Guardar en data/interim/e2/handoff_e3_review (ignorado por Git). Conservar todos los archivos originales, incluido handoff_validation.json. No usar --e2-manifest (formato legado) con --e2-package. Usar una BD dedicada nueva para evitar mezclar fixtures o datos previos. Generar P4 y, opcionalmente, garantías antes de ejecutar. Ejemplo:
+```powershell
+python -m scripts.run_e3_proposed --init --e2-package data/interim/e2/handoff_e3_review --taxonomy taxonomy_aprobada.json --loader baseline
+```
+En una BD E3 existente respaldada, --migrate en lugar de --init; no mezclar modos legacy/v3. La migración 003 se aplica al seleccionar paquete v3 con --init/--migrate. La vista e3_copq_campana usa cantidades de campaña independientes; C3 mantiene sus cuatro CSV y no agrega la vista nueva al dashboard sin acuerdo E4. DQ-FECHA-01 aceptada para el caso documentado, no regla universal. Los PDF permanecen contextuales. Hashes no autentican al remitente; confirmar transferencia y revisión PII. Taxonomía aprobada P2 sigue necesaria, no se inventa; componentes no mapeados quedan OTRO y se reportan agregados. Pruebas: python -m pytest -v tests/test_e3_package_v3.py. No se ha recibido paquete real ni ejecutado nueva suite.
