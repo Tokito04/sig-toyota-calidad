@@ -146,3 +146,27 @@ def test_manifest_diagnostics_with_duplicate_and_empty_result():
     assert manifest["deduplicated_per_kind"]["complaints"] == 1
     assert manifest["empty_queries_count"] == 1
     assert manifest["errors"] == []
+
+def test_network_timeout_does_not_crash_collect():
+    import requests
+    client = NHTSAClient(session=Mock(), pause=0)
+    client.session.get.side_effect = requests.Timeout("connection timed out")
+    with pytest.raises(NHTSAQueryError, match="fallo de conexión"):
+        client.fetch("complaints", VEHICLE)
+    rows, manifest = collect(
+        client, ["complaints"], ["Corolla"], [2026], limit=20, max_queries=1
+    )
+    assert rows == []
+    assert len(manifest["errors"]) == 1
+    assert manifest["queries_attempted"] == 1
+
+
+def test_rerun_removes_old_csv_not_in_current_lot(tmp_path):
+    complaint = clean_record("complaints", COMPLAINT, VEHICLE)
+    recall = clean_record("recalls", RECALL, VEHICLE)
+    write_outputs([complaint, recall], {"test": True}, tmp_path)
+    assert (tmp_path / "complaints_clean.csv").exists()
+    assert (tmp_path / "recalls_clean.csv").exists()
+    write_outputs([complaint], {"test": True}, tmp_path)
+    assert (tmp_path / "complaints_clean.csv").exists()
+    assert not (tmp_path / "recalls_clean.csv").exists()
