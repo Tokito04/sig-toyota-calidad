@@ -235,3 +235,13 @@ La verificación anterior que registraba las 21 pruebas como «pendientes» qued
 - [ ] E3 verifica los 16 valores individuales, rango/correspondencia y adopta la relación campaña–vehículo sin duplicar unidades. No hay aprobación de modelo PostgreSQL/C1 ni de un ADR todavía.
 - [ ] E2 realiza inspección muestral de privacidad de staging/Atlas y registra recepción/aceptación formal del paquete por E3.
 **Evidencia:** `ops/evidencias/E2_COBERTURA_UNIDADES_CAMPANAS_2026-11-25.md`. Las secciones anteriores de este checklist que describen la consulta real como pendiente son notas históricas y quedan reemplazadas por esta validación.
+
+## E2-04/E2-06 — auditoría de CSV reales aportados (2026-11-25)
+- [x] Se analizaron directamente `complaints_clean.csv` (200 filas) y `recalls_clean.csv` (38 filas) proporcionados por operador; encabezados conformes, **238/238 record_id únicos y hashes consistentes**; 200 ODI y 16 campañas naturales.
+- [x] Inspección programática de las **238 filas**: sin coincidencias de regex EMAIL, PHONE, VIN o ADDRESS, sin columnas de narrativa, marcadores E2 y tipos esperados; **privacidad sintáctica del lote verificada**, no anonimización absoluta.
+- [!] Calidad **fecha centinela**: 1 queja Camry 2023 con `date_of_incident=1969-12-31` y presentación `2026-01-27`; verificar en NHTSA antes de usar en KPI de tiempos o decidir `NULL` documentado.
+- [!] Calidad **componentes recall**: `38/38` vacíos; la API oficial usa `Component` PascalCase; el limpiador E2 ahora acepta esa clave y se añadió test de regresión. Requiere **nueva extracción de recalls** para corregir datos ya exportados.
+- [!] `units_affected` vacío en `38/38` filas de recall, con totales por campaña disponibles en CSV auxiliar local, **no** por vehículo.
+- [ ] Regenerar recalls en carpeta separada, comprobar `component` y comparar `record_id`/campañas antes de actualizar Mongo/staging; no sobrescribir lote histórico sin evidencias.
+- [ ] Completar aceptación de E3/P2 de componente y fecha centinela, más política campaña↔vehículos.
+**Evidencia:** `ops/evidencias/E2_AUDITORIA_CSV_ESTRUCTURADOS_2026-11-25.md`. CSV originales no versionados.
