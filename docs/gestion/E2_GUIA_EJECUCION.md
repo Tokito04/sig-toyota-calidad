@@ -90,3 +90,6 @@ El usuario también verificó `python -m scripts.load_mongo_e2` → `{'mode': 'd
 
 ## Carga MongoDB reportada — 2026-11-25
 La persona que ejecutó el proyecto informó **que la carga real en MongoDB Atlas funcionó sin problemas**. Aún no entregó la salida de `python -m scripts.load_mongo_e2 --write` ni consulta independiente de la colección; por ello **no se da por comprobada una cifra de documentos escritos**, aunque el dry-run previo validó 238. Para cerrar la verificación de E2, recopilar únicamente `mode`, `submitted`, `matched_by_id`, conteos por tipo, existencia del índice único `record_id` y timestamp, sin credenciales ni narrativas.
+
+## Verificación de cantidad cargada en Atlas — 2026-11-25
+Posteriormente, el usuario confirmó mediante revisión de MongoDB Atlas un total de **238 documentos, incluidos 38 recalls**. Se infieren **200 quejas**, en concordancia con el manifiesto `unique_records_per_kind = {"complaints": 200, "recalls": 38}`. Con ello, **la carga inicial de E2 está confirmada operacionalmente**. Aún no se dispone de la salida textual `mode=write` ni del estado del índice único `record_id`; no atribuirlos como verificados. Próximos pasos: pytest actualizado, auditoría PII, tercera fuente documental, y enlace con E3. No reenviar documentos originales ni datos personales al repositorio.
