@@ -131,3 +131,15 @@ El operador comunicó el resultado de comparar `recalls_refresh_v2/recalls_clean
 - [ ] Confirmar ejecución real de la derivación (200 quejas, 38 recalls, 16 campañas, 1 NULL analítico de incidente; originales conservados).
 - [ ] Verificación postactualización de Atlas (actualización comunicada por operador; conteos/valores remotos no inspeccionados).
 - [ ] Aceptación formal E3/P1 de DQ-FECHA-01, taxonomía y granularidad campaña–vehículo. No se modifica C1/C2 ni se fusiona el PR.
+
+## Validación real de v3 y estado vigente de entrega E2 — 2026-11-25
+
+El operador confirmó la ejecución de `python -m scripts.prepare_handoff_e3 --apply-dq-fecha-01 --out data/interim/e2/handoff_e3_review_v3`. Salida: 200 quejas, 38 asociaciones de recall, 16 campañas, 14 componentes distintos sin vacíos, 38 IDs conservados, 16 campañas con unidades, 0 conflictos ODI y 8 de recall, 2 campañas PDF y 9 entradas vehiculares. `incident_dates_1969_12_31_pending_review=0`, `dq_fecha_01_analytical_nulls_applied=1`, `analytical_incident_date_nulls=1`, `dq_fecha_01_approval=PROPOSED_PENDING_E3`. El original queda preservado por el preparador; el CSV analítico tiene un NULL trazable. Evidencia comunicada por operador, no inspección independiente de los archivos v3.
+
+- [x] E2-01 a E2-04: documentación API, extracción, PDF y privacidad del lote evaluado completadas.
+- [x] E2-05: actualización Atlas confirmada por operador; verificación posterior de conteos y valores remotos sigue pendiente.
+- [x] E2-06: preparación y validación técnica del paquete v3 completadas; revisión manual de los 14 componentes realizada anteriormente; 42 pruebas offline aprobadas (run 45716401278).
+- [ ] Entrega y aceptación formal por E3/P1: validar manifiestos/hashes, DQ-FECHA-01, granularidad de campañas y mapeo de componentes con P2. C1/C2 siguen sin modificación; el PR #2 permanece borrador.
+- Los booleanos `privacy_manual_review_required=true` y `atlas_write_performed=false` son salvaguardas/estado de la ejecución del preparador; no desmienten las confirmaciones externas. `ready_for_direct_c1_load=false` sigue siendo obligatorio.
+
+**Paquete para revisión:** compartir por canal seguro los CSV de staging, conflictos, contexto PDF, CSV/resumen de cantidades de campaña, manifiestos y registro DQ; conservar JSONL originales/analíticos como evidencia local y facilitarlos solo si E3 los necesita por canal autorizado. Si se transfiere un subconjunto, declarar qué archivos se omiten y verificar los hashes de los recibidos según handoff_validation.json; no afirmar verificación de todos los archivos ausentes. Mantener una fila de cantidad por campaña, nunca por vehículo; los 8 conflictos no son duplicados técnicos. No publicar datos reales en GitHub ni realizar INSERT directo.
