@@ -205,3 +205,13 @@ La verificación anterior que registraba las 21 pruebas como «pendientes» qued
 - [ ] Registrar `conflicts_per_type`, `null_counts` y resumen anónimo por grupo (sin `natural_key`); revisar conteos y privacidad del staging.
 - [ ] E3 revisa y acepta el paquete/propuesta de contrato, decide sobre claves naturales y granularidad; C1 sin modificación.
 **E2-06: paquete staging generado y probado con datos reales; pendiente evaluación de 8 conflictos y aceptación formal E3.** Evidencia: `ops/evidencias/E2_STAGING_REAL_2026-11-25.md`.
+
+## E2-06 — diagnóstico de 8 conflictos concluido (2026-11-25)
+- [x] Clasificados los 8 conflictos: **0 de complaints y 8 de recalls**.
+- [x] Las 8 campañas repetidas agrupan **30 filas** (`2+2+5+2+3+3+9+4`), todas con un único componente por grupo; 8 filas con identificador sin repetir. **16 IDs naturales únicos de campaña, 38 asociaciones con vehículos**.
+- [x] Diagnóstico de valores faltantes: `0` nulos en fechas/lesiones/fallecimientos de quejas según staging; `0` en fecha de recall; **38/38 `units_affected_source=NULL`**.
+- [x] Diferencia de endpoint/campo documentada: `recallsByVehicle` no publica unidades en ejemplo oficial, `campaignNumber` incluye `PotentialNumberofUnitsAffected` con grafía distinta. **Hipótesis pendiente de verificar en Toyota real**.
+- [ ] Consultar de forma controlada las 16 campañas reales al endpoint `campaignNumber` (sin persistir narrativas), confirmar coberturas de cantidades y conservarlas a nivel campaña.
+- [ ] E3/P1 decide representación de campaña con varios vehículos y eventual ADR; sin deduplicación destructiva ni carga C1 directa.
+- [ ] E3 revisa/acepta entrega, tras auditoría muestral de PII.
+**Evidencia:** `ops/evidencias/E2_ANALISIS_CONFLICTOS_RECALLS_2026-11-25.md`. **E2-06 aún no está aceptado**, pese a que ya se ejecutó staging real y se conocen los conflictos.
