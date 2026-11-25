@@ -3,7 +3,9 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+from dotenv import load_dotenv
 
+load_dotenv()  # Carga variables de entorno desde .env si existe
 SAFE_FIELDS = {
     "record_id", "record_type", "external_id", "make", "model", "model_year", "component",
     "source", "data_nature", "schema_version", "pii_screened", "date_complaint_filed",
