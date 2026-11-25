@@ -29,3 +29,11 @@ Desde PowerShell, con E3_TEST_POSTGRES_DSN ya configurado:
 .\.venv\Scripts\python.exe -m pytest -v -s tests/test_e3_volume.py --junitxml=test-results/e3-volume.xml
 ```
 Modo sintético por defecto: 330 parque, 4575 retrabajo, 2 parámetros, 200 quejas y 200 registros campaña-vehículo ficticios. Para aumentar carga: $env:E3_VOLUME_RECORDS_PER_TYPE="2000". Para modo real opcional configurar E3_REAL_E2_JSONL y E3_REAL_TAXONOMY_JSON con rutas locales autorizadas. Sin ambas, el caso real se omite. Resultados JSON en test-results/e3-volume-synthetic.json y e3-volume-real_e2.json. Métricas: duración por etapa con perf_counter, pico de asignaciones Python trazadas (no RAM total), conteos, tamaño Gold, versiones. La generación P4 en subproceso solo mide tiempo de pared; la memoria del hijo no se mide. No hay umbrales arbitrarios de rendimiento; comparar en el mismo equipo. Los archivos de evidencia generados se ignoran en Git. No publicar entradas E2 ni exportaciones de prueba como datos reales.
+
+## Comparación baseline vs optimized
+Los cargadores originales siguen intactos. Con E3_TEST_POSTGRES_DSN configurado, ejecutar:
+```powershell
+$env:E3_BENCHMARK_REPEATS="1"
+.\.venv\Scripts\python.exe -m pytest -v -s tests/test_e3_compare.py --junitxml=test-results/e3-compare.xml
+```
+Para tres repeticiones cambiar E3_BENCHMARK_REPEATS a 3. Para un escenario específico añadir -k 200 (usar selector de nodo exacto test_e3_compare.py::test_compare_loaders[200] para evitar coincidencias adicionales). Se alterna el orden entre repeticiones, se reinician tablas solo en el esquema temporal y se comparan filas y KPI. Informes test-results/e3-compare-{n}.json. Medianas de carga, recarga y exportación con trazado Python; no equivalen a tiempos totales históricos de pytest. No se han ejecutado estas pruebas todavía. Para ejecución del pipeline propuesto elegir --loader optimized; requiere migración 001 y aprobaciones. Por defecto --loader baseline.
