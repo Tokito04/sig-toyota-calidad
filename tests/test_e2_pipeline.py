@@ -170,3 +170,17 @@ def test_rerun_removes_old_csv_not_in_current_lot(tmp_path):
     write_outputs([complaint], {"test": True}, tmp_path)
     assert (tmp_path / "complaints_clean.csv").exists()
     assert not (tmp_path / "recalls_clean.csv").exists()
+
+
+def test_official_nhtsa_component_pascalcase():
+    """Los recalls oficiales usan Component (mayúscula), no component."""
+    official_recall = {
+        "NHTSACampaignNumber": "25V059000",
+        "Component": "SEAT BELTS",
+        "ReportReceivedDate": "06/02/2025",
+    }
+    row = clean_record("recalls", official_recall, Vehicle("Toyota", "Camry", 2025))
+    assert row is not None
+    assert row["component"] == "SEAT BELTS"
+    assert row["report_received_date"] == "2025-02-06"
+    assert "Summary" not in row
