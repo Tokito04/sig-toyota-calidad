@@ -95,3 +95,14 @@ Antes de cerrar E2-05, obtener evidencia no sensible del resultado `mode=write`,
 - **[ ]** Auditoría de campos personales, pytest actualizado, tercera fuente PDF y aceptación del esquema por E3.
 
 La comprobación de los conteos es evidencia aportada por el operador, no una consulta a Atlas desde esta sesión. **E2-05: carga completada; controles de cierre pendientes.**
+
+## E2-03 — avance procesamiento de documentos PDF (2026-11-25)
+
+- [x] Identificadas y documentadas dos fuentes PDF oficiales Part 573 (24V911 y 25V059) relevantes para el estudio Toyota; ver `docs/fuentes/E2_fuentes_pdf_nhtsa.md`.
+- [x] Implementado extractor de metadatos PDF Part 573, descargador limitado a NHTSA y exportación segura JSON/CSV.
+- [x] Cinco pruebas locales `tests/test_pdf_recalls_e2.py` exitosas con PDF **sintéticos**; ejecución de CLI sobre ambos fixtures exitosa. Ver `ops/evidencias/E2_PDF_PRUEBAS_2026-11-25.md`.
+- [ ] Descargar y procesar los dos PDF **oficiales** con `python -m scripts.run_pdf_e2 --download --rights-reviewed`, guardar salida no sensible.
+- [ ] Revisar exactitud de campañas, fechas, modelos, población **a nivel de campaña** e integridad del saneamiento; registrar hashes.
+- [ ] Validar junto a E3 unión opcional con los registros API, sin contar una campaña dos veces.
+
+**E2-03 sigue PARCIAL**: construir un parser con tests sintéticos no prueba el tercer formato real. El usuario solicitó iniciar por PDF y **después revisar PR #2**.
