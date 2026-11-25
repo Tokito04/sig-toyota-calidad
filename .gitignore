@@ -35,3 +35,5 @@ Thumbs.db
 
 /test-results/
 /e3-test-results.xml
+
+/data/e3_runs/
