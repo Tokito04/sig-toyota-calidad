@@ -299,3 +299,6 @@ Se volvieron a inspeccionar los 80 valores distintos de componente en el CSV ori
 - [x] CI del ajuste DQ-FECHA-01 (run 45716187989) detectó `ModuleNotFoundError: No module named 'dotenv'` al importar el cargador Mongo. Se declaró `python-dotenv>=1,<2` en requirements-e2.txt (commit 555064bc); no se modificó el comportamiento del cargador ni se publicaron secretos.
 - [ ] Confirmar CI tras corregir dependencia y ejecución real de la derivación v3 con el operador.
 - [ ] Aceptación E3/P1 del paquete y del modelo; verificación de conteos/valores Atlas posterior a actualización.
+
+## CI posterior a declarar python-dotenv (2026-11-25)
+- [x] Run 45716401278, commit 555064bcb4db1c7652834d8fba7cfb37c0e13987: completed/success, **42 passed in 0.73s**. Las dos pruebas de DQ-FECHA-01 quedan incluidas. La ejecución local real de v3 sigue pendiente de confirmación; CI no demuestra ejecución del lote ni aprobación E3.
