@@ -106,3 +106,10 @@ La comprobación de los conteos es evidencia aportada por el operador, no una co
 - [ ] Validar junto a E3 unión opcional con los registros API, sin contar una campaña dos veces.
 
 **E2-03 sigue PARCIAL**: construir un parser con tests sintéticos no prueba el tercer formato real. El usuario solicitó iniciar por PDF y **después revisar PR #2**.
+
+## E2-03 — validación real PDF confirmada por operador (2026-11-25)
+- [x] Ejecutado `python -m scripts.run_pdf_e2 --download --rights-reviewed`: 2 informes NHTSA Part 573 procesados con `failures=[]` (24V911 y 25V059).
+- [x] Verificados mediante CSV compartido: fechas, fabricante, 70 y 40.922 como **población total por campaña**, 2 y 7 entradas de vehículos, 4 y 7 páginas y hashes SHA-256 de origen.
+- [ ] Revisar manualmente `pdf_campaigns.json` para aprobar el significado de cada modelo/año y confirmar ausencia de campos personales; no subir su texto completo ni los PDF.
+- [ ] Conciliar campañas PDF ↔ API con E3 para impedir doble conteo.
+**E2-03: procesamiento del tercer formato REAL demostrado; validación analítica/PII y unión con E3 pendientes.** Documentar en `ops/evidencias/E2_PDF_PRUEBAS_2026-11-25.md`.
