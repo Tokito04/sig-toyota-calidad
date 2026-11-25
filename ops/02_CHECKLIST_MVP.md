@@ -157,3 +157,20 @@ La verificación anterior que registraba las 21 pruebas como «pendientes» qued
 - [ ] Comprobación de CI GitHub Actions y revisión final de permisos/índice de Atlas.
 
 **La sincronización resuelve conflictos Git, pero no es aprobación para fusionar.** PR #2 se mantiene sin fusionar.
+
+## Estado consolidado de E2 y CI — 2026-11-25
+**Esta sección prevalece sobre marcadores históricos anteriores del checklist cuando difieren.**
+
+| ID / requisito | Estado verificado | Siguiente acción |
+|---|---|---|
+| E2-01 | **PARCIAL**: API NHTSA real probada; respuestas vacías y límites documentados | Completar ficha del contrato de campos y límites de API, versión o fecha de consulta |
+| E2-02 | **COMPLETADO**: 200 complaints + 38 recalls; manifiesto real | Documentar sesgo de las 200 primeras quejas; no presentarlas como muestra representativa |
+| E2-03 | **COMPLETADO**: 2 PDF oficiales Part 573, 9/9 vehículos cotejados y privacidad del JSON revisada | No duplicar unidades de una campaña por vehículo; integración analítica pertenece a E3 |
+| E2-04 | **PARCIAL**: lista blanca, limpieza y pruebas aprobadas | Auditoría manual por muestreo de campos autorizados de API/Mongo, sin publicar datos personales |
+| E2-05 | **PARCIAL (CARGA REAL COMPLETADA)**: operador confirmó 238 documentos Atlas, 38 recalls | Registrar índice `record_id` único, roles/permisos mínimos, consulta/conteos y tamaño/fecha de colección |
+| E2-06 | **PENDIENTE**: contrato de columnas E2 descrito | Entregar y hacer aceptar por E3 datasets seguros, reglas `record_id` vs `odi_number`/`campaign_number`, claves sustitutas y granularidad |
+| Interfaz E1 | **PENDIENTE COMPARTIDO** | Definir tratamiento de narrativa para GenAI con revisión humana. No cargar a Atlas texto provisional sin autorización y saneamiento |
+| Pruebas/CI | **COMPLETADO** | Operador: `21 passed in 0.18s` con Python 3.13.15. GitHub Actions `E2 - tests offline` **completed/success** para HEAD consultado del PR #2 |
+| PR #2 | **DRAFT; TÉCNICAMENTE FUSIONABLE, NO FUSIONADO** | Revisión de privacidad, contrato de E1/E3 y aceptación; resolver cualquier cambio posterior antes del merge |
+
+**Nota:** la validación de ausencia de PII del JSON PDF aportado no equivale a auditoría completa de los registros NHTSA/MongoDB. El éxito de las pruebas no elimina los acuerdos de claves con E3. No mover el PR a ready ni fusionar solo por CI verde.
