@@ -60,15 +60,15 @@ def load_synthetic(conn, folder):
                 found=[cur.fetchone()]
             plant_ids[name]=found[0][0]
         stage(cur,"e3_st_date","fecha_sk int, fecha date, anio int, mes int, semana int, trimestre int",((k,*v) for k,v in dates.items()))
-        cur.execute("INSERT INTO dim_fecha SELECT * FROM e3_st_date ON CONFLICT(fecha_sk) DO NOTHING")
+        cur.execute("INSERT INTO dim_fecha SELECT * FROM e3_st_date WHERE true ON CONFLICT(fecha_sk) DO NOTHING")
         stage(cur,"e3_st_park","vehiculo_sk int, anio int, unidades int",((ids[(m,y)],a,v) for (m,y,a),v in park.items()))
-        cur.execute("INSERT INTO fact_parque SELECT * FROM e3_st_park ON CONFLICT(vehiculo_sk,anio) DO UPDATE SET unidades_en_circulacion=EXCLUDED.unidades_en_circulacion")
+        cur.execute("INSERT INTO fact_parque SELECT * FROM e3_st_park WHERE true ON CONFLICT(vehiculo_sk,anio) DO UPDATE SET unidades_en_circulacion=EXCLUDED.unidades_en_circulacion")
         stage(cur,"e3_st_repair","fecha_sk int, planta_sk int, vehiculo_sk int, prod int, retr int, horas numeric, minutos int",((d,plant_ids[p],ids[(m,y)],*v) for (d,p,m,y),v in repairs.items()))
-        cur.execute("""INSERT INTO fact_retrabajo SELECT * FROM e3_st_repair
+        cur.execute("""INSERT INTO fact_retrabajo SELECT * FROM e3_st_repair WHERE true
           ON CONFLICT(fecha_sk,planta_sk,vehiculo_sk) DO UPDATE SET
           unidades_producidas=EXCLUDED.unidades_producidas,unidades_retrabajadas=EXCLUDED.unidades_retrabajadas,
           horas_retrabajo=EXCLUDED.horas_retrabajo,minutos_parada_linea=EXCLUDED.minutos_parada_linea""")
         stage(cur,"e3_st_cost","clave text, valor numeric, unidad text, fuente text, supuesto boolean",((k,*v) for k,v in params.items()))
-        cur.execute("""INSERT INTO param_costos SELECT * FROM e3_st_cost ON CONFLICT(clave) DO UPDATE SET
+        cur.execute("""INSERT INTO param_costos SELECT * FROM e3_st_cost WHERE true ON CONFLICT(clave) DO UPDATE SET
           valor=EXCLUDED.valor,unidad=EXCLUDED.unidad,fuente=EXCLUDED.fuente,es_supuesto=EXCLUDED.es_supuesto""")
     return {"parque":len(parque),"retrabajo":len(retrabajo),"param_costos":len(costos)}
