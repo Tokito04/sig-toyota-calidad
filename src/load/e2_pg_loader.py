@@ -27,6 +27,12 @@ def validate(r):
     for k in ("number_of_injuries","number_of_deaths","units_affected"):
         if r.get(k) is not None and (type(r[k]) is not int or r[k]<0):
             raise ValueError("Cantidad inválida")
+    if not isinstance(r.get("component",""),str):
+        raise ValueError("Componente inválido")
+    for k in ("date_complaint_filed","date_of_incident","report_received_date"):
+        if r.get(k) is not None:
+            if not isinstance(r[k],str): raise ValueError("Fecha inválida")
+            if date.fromisoformat(r[k]).isoformat()!=r[k]: raise ValueError("Fecha no canónica")
     return r
 
 def load_e2(conn,path,taxonomy):
