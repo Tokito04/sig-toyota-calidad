@@ -15,3 +15,11 @@ CREATE TABLE e3_dq_fecha (
 CREATE TABLE e3_pdf_context (
  package_sha256 text PRIMARY KEY, campaigns jsonb NOT NULL, vehicles jsonb NOT NULL
 );
+
+-- Preserve legacy loaders without inferring campaign totals.
+CREATE FUNCTION e3_ensure_campaign() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+ INSERT INTO fact_recall_campana(campaign_number) VALUES (NEW.campaign_number) ON CONFLICT DO NOTHING;
+ RETURN NEW;
+END; $$;
+CREATE TRIGGER e3_recall_parent BEFORE INSERT OR UPDATE OF campaign_number ON fact_recall FOR EACH ROW EXECUTE FUNCTION e3_ensure_campaign();
