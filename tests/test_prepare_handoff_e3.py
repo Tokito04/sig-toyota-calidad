@@ -96,3 +96,52 @@ def test_changed_recall_identity_and_unreviewable_component_refused(tmp_path):
     with pytest.raises(ValueError, match="posible dato personal"):
         prepare(base, out)
     assert not out.exists()
+
+
+def test_dq_fecha_01_preserves_original_and_derives_null(tmp_path):
+    import hashlib
+    base = tmp_path / "e2"
+    _, recalls, _ = fixture(base)
+    complaint = clean_record("complaints", {
+        "odiNumber": "12345678", "components": "ENGINE",
+        "dateComplaintFiled": "01/27/2026", "dateOfIncident": "12/31/1969",
+    }, Vehicle("Toyota", "Camry", 2023))
+    original = base / "nhtsa_clean.jsonl"
+    original.write_text("".join(json.dumps(row) + "\n" for row in [complaint, *recalls]),
+                        encoding="utf-8")
+    before = original.read_bytes()
+    out = base / "analytical"
+    report = prepare(base, out, apply_dq_fecha_01=True)
+    assert report["counts"] == {"complaints": 1, "recalls": 2}
+    assert report["dq_fecha_01_analytical_nulls_applied"] == 1
+    assert report["dq_fecha_01_approval"] == "PROPOSED_PENDING_E3"
+    assert report["analytical_incident_date_nulls"] == 1
+    assert report["incident_dates_1969_12_31_pending_review"] == 0
+    assert report["ready_for_direct_c1_load"] is False
+    assert original.read_bytes() == before
+    preserved = json.loads((out / "nhtsa_clean_v2.jsonl").read_text().splitlines()[0])
+    analytical = json.loads((out / "nhtsa_analytical_v3.jsonl").read_text().splitlines()[0])
+    assert preserved == complaint
+    assert analytical == {**complaint, "date_of_incident": None}
+    with (out / "stg_quejas_nhtsa.csv").open(newline="", encoding="utf-8") as handle:
+        row = next(csv.DictReader(handle))
+    assert row["fecha_incidente"] == ""
+    assert row["fecha_queja"] == "2026-01-27"
+    manifest = json.loads((out / "manifest_e2_e3.json").read_text())
+    assert manifest["null_counts"]["complaints"]["fecha_incidente"] == 1
+    assert manifest["source_sha256"] == hashlib.sha256(
+        (out / "nhtsa_analytical_v3.jsonl").read_bytes()).hexdigest()
+    assert manifest["quality_rule_approval"] == "PROPOSED_PENDING_E3"
+    changes = json.loads((out / "dq_fecha_01_changes.json").read_text())
+    assert changes[0]["source_record_id"] == complaint["record_id"]
+    assert changes[0]["original_value"] == "1969-12-31"
+    assert changes[0]["analytical_value"] is None
+
+
+def test_dq_fecha_01_refuses_different_case(tmp_path):
+    base = tmp_path / "e2"
+    fixture(base)
+    out = base / "analytical"
+    with pytest.raises(ValueError, match="caso distinto"):
+        prepare(base, out, apply_dq_fecha_01=True)
+    assert not out.exists()
