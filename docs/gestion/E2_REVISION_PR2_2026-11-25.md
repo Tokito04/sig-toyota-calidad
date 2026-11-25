@@ -82,3 +82,6 @@ Salida exacta proporcionada:
 **CI remoto:** la consulta de ejecuciones asociadas al HEAD del PR no devolvió corridas confirmadas; la validación de GitHub Actions sigue separada de los 21 tests locales ya comprobados.
 
 **Bloqueos restantes de fusión:** lectura manual del arreglo `vehicles` extraído de PDF y auditoría de PII, acuerdo con E1 sobre texto de GenAI, conciliación de identificadores/campañas con E3, CI y sincronización de rama. No cambiar el estado de `draft` ni fusionar sin resolver estos puntos.
+
+## Seguimiento de privacidad — 2026-11-25
+El operador confirma explícitamente que los datos extraídos de los PDF oficiales **no poseen datos personales**. Se considera atendido el control de privacidad de esta salida **con evidencia declarada por operador**, no con inspección directa del asistente. El criterio #5 de aceptación queda **parcialmente resuelto**: aún se requiere validar el contenido y la correspondencia modelo/año del arreglo `vehicles` (2 entradas en 24V911, 7 en 25V059), además de las integraciones E1/E3. La privacidad de la colección NHTSA de MongoDB no se declara auditada a partir de esta confirmación. El PR permanece borrador.
