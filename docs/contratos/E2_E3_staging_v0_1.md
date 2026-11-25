@@ -145,3 +145,19 @@ El operador analizó `manifest_e2_e3.json` y la salida de `stg_conflictos_c1.csv
 **E3/P1 debe decidir** cómo mantener una fila por campaña y todas sus asociaciones vehiculares (propuesta: entidad/fact campaña y tabla puente campaña–vehículo mediante ADR, revisando KPI `vw_tiempo_deteccion`/`vw_copq`), y cómo tratar costo de recall sin información completa. No modificar C1 unilateralmente.
 
 Evidencia detallada, derivaciones y fuentes oficiales: `ops/evidencias/E2_ANALISIS_CONFLICTOS_RECALLS_2026-11-25.md`. **Estado E2-06:** staging generado; diagnóstico real completado; aceptación de E3 y enriquecimiento controlado de unidades pendientes.
+
+## 8. Consulta auxiliar por campaña para cantidades faltantes (2026-11-25)
+
+Se añadió el diagnóstico **opcional** `python -m scripts.probe_recall_units_e2` (módulo `src/extract/recall_campaign_units.py`), porque los 38 registros de `recallsByVehicle` carecen de `units_affected_source`. El script:
+- Lee `data/interim/e2/handoff_e3/stg_recalls_nhtsa.csv` y consulta el endpoint oficial `/recalls/campaignNumber` **una vez por identificador natural distinto** (16 en el lote comunicado), con ID validado, límite máximo de consultas y reintentos de red.
+- Solo extrae `NHTSACampaignNumber` y `PotentialNumberofUnitsAffected` (grafía oficial). Si existen cantidades diferentes dentro de una misma respuesta, marca `inconsistent`; si la campaña no corresponde al ID solicitado, marca `unexpected_campaign`.
+- Genera localmente `recall_campaign_units_review.csv` y `recall_campaign_units_summary.json` con totales de campaña y categorías de cobertura. **No exporta textos narrativos, contactos, Summary, Remedy, Notes, ni escribe Mongo/SQL.**
+- **No cambia ni rellena `units_affected_source` del staging original**, ni distribuye totales entre vehículos. E3/P1 debe aceptar la procedencia y la unión antes de emplearlos en C1/C2.
+
+Ejecutar:
+```bash
+python -m scripts.probe_recall_units_e2
+```
+Compartir únicamente `campaigns_queried` y `status_counts` de la terminal; nunca URI de base, textos crudos ni archivos completos del lote. Salida local ignorada por Git.
+
+**Estado:** auxiliar preparado con pruebas offline; **no se ha ejecutado aún contra las 16 campañas reales del usuario**. La aceptación E3-06 y las decisiones de modelo SQL continúan pendientes.
