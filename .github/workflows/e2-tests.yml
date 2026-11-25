@@ -13,11 +13,13 @@ on:
       - "scripts/load_mongo_e2.py"
       - "scripts/run_pdf_e2.py"
       - "scripts/export_e2_e3.py"
+      - "scripts/prepare_handoff_e3.py"
       - "scripts/probe_recall_units_e2.py"
       - "scripts/diagnose_recall_component_e2.py"
       - "tests/test_e2_pipeline.py"
       - "tests/test_pdf_recalls_e2.py"
       - "tests/test_e2_e3_contract.py"
+      - "tests/test_prepare_handoff_e3.py"
       - "tests/test_recall_campaign_units_e2.py"
       - "tests/test_recall_component_diagnostic_e2.py"
       - "requirements-e2.txt"
@@ -36,4 +38,4 @@ jobs:
       - name: Install E2 dependencies
         run: python -m pip install -r requirements-e2.txt
       - name: Run offline tests (no API or database secrets)
-        run: python -m pytest -q tests/test_e2_pipeline.py tests/test_pdf_recalls_e2.py tests/test_e2_e3_contract.py tests/test_recall_campaign_units_e2.py tests/test_recall_component_diagnostic_e2.py
+        run: python -m pytest -q tests/test_e2_pipeline.py tests/test_pdf_recalls_e2.py tests/test_e2_e3_contract.py tests/test_recall_campaign_units_e2.py tests/test_recall_component_diagnostic_e2.py tests/test_prepare_handoff_e3.py
