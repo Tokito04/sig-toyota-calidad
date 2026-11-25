@@ -62,3 +62,12 @@
 | 2026-11-25 | E2-06 | E2 (desarrollo asistido) | `docs/gestion/E2_GUIA_EJECUCION.md` | Contrato de salida documentado; **E3 debe aceptar con datos reales** |
 
 Ninguna casilla E2-01...E2-06 se marca completamente finalizada porque todas requieren validación externa adicional. No confundir un test unitario exitoso con extracción, conexión o integración real.
+
+## Evidencia E2 adicional — 2026-11-25 (extracción real)
+| Fecha | ID | Ejecutor real | Evidencia | Resultado |
+|---|---|---|---|---|
+| 2026-11-25 | E2-01 | E2 (ejecución local por usuario) | Manifiesto copiado en conversación; comando de NHTSA con 25 consultas | **Conexión real comprobada**, pero 5 HTTP 400 de recalls requieren clasificación; se implementó corrección pendiente de reejecución |
+| 2026-11-25 | E2-02 | E2 (ejecución local por usuario) | `raw_records_read_in_memory=282`, `clean_records=238` | Lote real generado; **todavía desconocido el desglose de las quejas y recalls**; no afirmar que hay 200 quejas |
+| 2026-11-25 | E2-04 | E2 (desarrollo asistido) | `src/extract/nhtsa_api.py`, `scripts/run_e2.py`, `tests/test_e2_pipeline.py` | Respuestas 400 vacías reconocidas y diagnóstico añadido; **3 pruebas nuevas pendientes de ejecutar** |
+
+No subir CSV reales a GitHub. Tras repetir prueba con rama actualizada, registrar `unique_records_per_kind`, `empty_queries_count`, `errors` y resultado del dry-run sin exponer narrativas.
