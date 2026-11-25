@@ -50,3 +50,15 @@
 | — | — | — | — | Pendiente |
 
 > No incluir secretos, rutas privadas, datos personales ni narrativas sin saneamiento en este registro. Los seis roles del proyecto permanecen en los documentos académicos originales; este seguimiento refleja trabajo operativo real.
+
+## Registro de avance E2 — 2026-11-25
+| Fecha | ID | Ejecutor real | Evidencia | Resultado |
+|---|---|---|---|---|
+| 2026-11-25 | E2-01 | E2 (desarrollo asistido) | `src/extract/nhtsa_api.py`, `tests/test_e2_pipeline.py` | Cliente API programado, respuestas simuladas probadas; **API real pendiente** |
+| 2026-11-25 | E2-02 | E2 (desarrollo asistido) | `scripts/run_e2.py` | Exportación y límites preparados; **200 quejas reales pendientes** |
+| 2026-11-25 | E2-03 | E2 (desarrollo asistido) | `src/extract/pdf_context.py` | Inspección PDF probada con PDF de prueba; **fuente oficial pendiente** |
+| 2026-11-25 | E2-04 | E2 (desarrollo asistido) | `src/clean/nhtsa_clean.py`, 11 pruebas offline | Lista blanca/deduplicación funcional en pruebas; **auditoría de PII real pendiente** |
+| 2026-11-25 | E2-05 | E2 (desarrollo asistido) | `src/load/mongo_loader.py` | Validación y modo dry-run probados; **Atlas real pendiente** |
+| 2026-11-25 | E2-06 | E2 (desarrollo asistido) | `docs/gestion/E2_GUIA_EJECUCION.md` | Contrato de salida documentado; **E3 debe aceptar con datos reales** |
+
+Ninguna casilla E2-01...E2-06 se marca completamente finalizada porque todas requieren validación externa adicional. No confundir un test unitario exitoso con extracción, conexión o integración real.
