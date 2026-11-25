@@ -97,3 +97,8 @@ El usuario facilitó las entradas `vehicles` de ambos PDF y se compararon con lo
 Consulta del HEAD `896b2405bf7e9b5623130de7e09bc2f9458729d9` mediante GitHub Actions: workflow `E2 - tests offline` con **`status=completed`, `conclusion=success`**. Esto cierra el pendiente de ejecución remota de pruebas para ese HEAD, además de la evidencia de 21 pruebas locales exitosas. Para commits posteriores, el estado debe volver a verificarse.
 
 **Pendientes reales de aprobación E2:** auditoría muestral de campos NHTSA/Mongo, evidencia de índice y permisos Atlas, entrega formal del contrato/mapeo a E3, decisión compartida E1 sobre narrativas de GenAI y aceptación del PR. Sin cambios funcionales adicionales requeridos por el resultado CI.
+
+## Controles de MongoDB Atlas confirmados por operador — 2026-11-25
+El operador confirma que **el usuario de base de datos tiene únicamente los permisos necesarios** y que `record_id` **es único**. Ya había confirmado 238 registros persistidos (38 recalls). Estos dos controles técnicos se consideran satisfechos **según verificación del operador**; no se recibieron la definición completa de índice, nombres de roles ni los resultados de comandos administrativos, por lo cual no afirmar auditoría independiente de Atlas. Nunca registrar cadena de conexión ni secretos.
+
+**Pendientes del PR actualizados:** auditar muestra estructurada NHTSA/Mongo en privacidad; completar ficha técnica de API si se considera criterio de E2-01; entregar a E3 esquema y política de IDs/granularidad; acordar con E1 política para narrativas GenAI. La carga y controles básicos Atlas ya no deben figurar como bloqueantes en resúmenes vigentes.
