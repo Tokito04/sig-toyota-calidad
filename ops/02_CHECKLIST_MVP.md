@@ -88,3 +88,10 @@ Registro de evidencia detallado: `ops/evidencias/E2_EXTRACCION_REAL_2026-11-25.m
 | 2026-11-25 | E2-05 | Usuario comunica que carga real a MongoDB Atlas terminó sin problemas; lote anterior dry-run 238 | **Carga reportada exitosa**, aún sin salida `submitted/matched_by_id` ni conteo verificado en Atlas |
 
 Antes de cerrar E2-05, obtener evidencia no sensible del resultado `mode=write`, `submitted`, `matched_by_id`; verificar en MongoDB Atlas la colección `sig_toyota.nhtsa_clean`, conteos por `record_type` y el índice único `record_id`. No copiar cadena de conexión ni documentos enteros.
+
+## E2-05 — Hito de persistencia confirmado (2026-11-25)
+- **[x]** Carga inicial de documentos estructurados a MongoDB Atlas: **238 documentos** en total, **38 recalls y 200 quejas** (quejas inferidas por diferencia), confirmado por quien operó el clúster.
+- **[ ]** Verificar documentalmente existencia y unicidad del índice `record_id`, y compartir salida no sensible de `submitted/matched_by_id` si se conserva.
+- **[ ]** Auditoría de campos personales, pytest actualizado, tercera fuente PDF y aceptación del esquema por E3.
+
+La comprobación de los conteos es evidencia aportada por el operador, no una consulta a Atlas desde esta sesión. **E2-05: carga completada; controles de cierre pendientes.**
