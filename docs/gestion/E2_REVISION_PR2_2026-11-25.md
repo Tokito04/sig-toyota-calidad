@@ -109,3 +109,7 @@ Se redactó `docs/contratos/E2_E3_staging_v0_1.md` a partir de C1/C2 reales y sa
 
 ## Validación CI del contrato E2→E3 — 2026-11-25
 GitHub Actions `E2 - tests offline` run `45707995477`, commit `c74a403e446b8c5be518847a421293acd258e367`: estado `completed` y conclusión `success`; log del paso `Run offline tests`: **`28 passed in 0.51s`**. Incluye 7 pruebas nuevas para el contrato de staging. No se han ejecutado los datos **reales** de 238 registros contra `scripts.export_e2_e3`; E2-06 no está aceptado aún. No equiparar éxito de CI a un `INSERT` SQL o aprobación de P1/E3.
+
+## E2→E3 — exportador ejecutado con datos reales (2026-11-25)
+El usuario confirmó ejecución del staging: **200 quejas + 38 recalls**, **2 campañas y 9 vehículos PDF**, con **8 claves naturales en conflicto**. La herramienta reportó `ready_for_direct_c1_load=false`, **intencional por contrato**; no falló la exportación. Evidencia `ops/evidencias/E2_STAGING_REAL_2026-11-25.md`.
+Para concluir E2-06 deben inspeccionarse `conflicts_per_type`, `null_counts` y los 8 grupos sin publicar los IDs, definir solución C1 junto a E3 y obtener aceptación del paquete. No alterar C1 ni fusionar PR #2 automáticamente.
