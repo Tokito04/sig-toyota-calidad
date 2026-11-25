@@ -139,3 +139,11 @@ La verificación anterior que registraba las 21 pruebas como «pendientes» qued
 - [ ] **Todavía pendiente** revisar la exactitud de los modelos y años en el arreglo `vehicles` de `pdf_campaigns.json`; ausencia de PII no demuestra exactitud de la extracción.
 - [ ] Validar la unión y alcance de campañas contra C1/C2 con E3 y la política de texto libre con E1.
 **Alcance:** esta confirmación es del archivo de salida PDF mencionado en la conversación, no una auditoría global de todos los documentos de MongoDB o de otras fuentes.
+
+## E2-03 — cotejo PDF oficial terminado (2026-11-25)
+- [x] **9/9 vehículos** en el JSON cotejados con PDFs oficiales: 24V911 2/2, 25V059 7/7, sin discrepancias de modelo ni año/rango.
+- [x] Fechas, fabricante, 4/7 páginas y cifras totales de campaña contrastadas.
+- [x] Privacidad del JSON: sin datos personales observados en el JSON aportado y revisión manual confirmada por operador.
+- [ ] Integración conceptual con E3: campaña, reglas de deduplicación, modelos fuera del alcance Toyota, clasificación de componentes y C1/C2.
+- [ ] Política de acceso a narrativas para GenAI de E1, sin incorporar textos personales a Mongo.
+**E2-03 — COMPLETADA** como fuente PDF no estructurada, con extracción real, cotejo de sus 9 entradas y evidencia. Ver `ops/evidencias/E2_VALIDACION_VEHICULOS_PDF_2026-11-25.md`. No implica cierre de todo E2 ni fusión de PR #2.
