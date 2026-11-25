@@ -11,8 +11,8 @@
 
 ## E2 — Ingesta y privacidad
 - [ ] E2-01 Probar API NHTSA (complaints y recalls) y documentar versión/campos.
-- [ ] E2-02 Extraer lote pequeño reproducible de al menos 200 quejas si los datos están disponibles.
-- [ ] E2-03 Definir tercera estructura y **formato** distinto e implementarlo (p. ej. PDF oficial y extracción textual), verificando licencias.
+- [x] E2-02 Extraer lote pequeño reproducible de al menos 200 quejas si los datos están disponibles. **Evidencia:** 200 quejas y 38 recalls procesados en 2026-11-25; muestreo no representativo.
+- [x] E2-03 Definir tercera estructura y **formato** distinto e implementarlo (p. ej. PDF oficial y extracción textual), verificando licencias. **Evidencia:** dos PDF Part 573 reales, nueve entradas cotejadas y privacidad de la salida revisada.
 - [ ] E2-04 Aplicar normalización, deduplicación, eliminación de PII y pruebas de saneamiento.
 - [ ] E2-05 Cargar documentos saneados a MongoDB Atlas; registrar conteos, consulta y tamaño.
 - [ ] E2-06 Entregar a E3 datasets saneados y claves para cargas SQL.
