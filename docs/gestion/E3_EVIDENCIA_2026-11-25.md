@@ -17,3 +17,6 @@ E3-05: cuatro KPI validados con fixtures.
 E3-06: tratamiento técnico de NULL validado; aprobación P2/P3 pendiente.
 E3-07: exportación y contrato comprobados con fixtures; aceptación E4 pendiente.
 No implica aprobación de ADR, pruebas con API real, rendimiento ni funcionamiento Power BI. Mantener PR #3 en borrador.
+
+## Segunda ejecución local — 25/11/2026
+Fuente: salida pytest compartida por el usuario a las 16:36 (Panamá). 20 casos PASSED, ningún fallo observado. Se mantienen los 14 casos anteriores y se añaden 6: quality_preflight, run_error_no_secret, migration_repeat, database_quality, e2_manifest, delivery. Suite validation 5/5, proposed 2/2, postgres_local 7/7, hardening 4/4, handoff 2/2. No se recibió XML, duración ni commit exacto. No constituye reproducción independiente. Confirma regresión y nuevos controles en fixtures, no ejecución del pipeline completo, Docker, CI, benchmark optimizado, datos reales E2 ni aprobación de contratos.
