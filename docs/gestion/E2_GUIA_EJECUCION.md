@@ -93,3 +93,23 @@ La persona que ejecutó el proyecto informó **que la carga real en MongoDB Atla
 
 ## Verificación de cantidad cargada en Atlas — 2026-11-25
 Posteriormente, el usuario confirmó mediante revisión de MongoDB Atlas un total de **238 documentos, incluidos 38 recalls**. Se infieren **200 quejas**, en concordancia con el manifiesto `unique_records_per_kind = {"complaints": 200, "recalls": 38}`. Con ello, **la carga inicial de E2 está confirmada operacionalmente**. Aún no se dispone de la salida textual `mode=write` ni del estado del índice único `record_id`; no atribuirlos como verificados. Próximos pasos: pytest actualizado, auditoría PII, tercera fuente documental, y enlace con E3. No reenviar documentos originales ni datos personales al repositorio.
+
+## PDFs oficiales Part 573 — implementación adicional (2026-11-25)
+
+Se añadió `src/extract/pdf_recalls.py` y `scripts/run_pdf_e2.py` para procesar **dos PDF reales seleccionados del sitio oficial de NHTSA**:
+- `24V911`: RAV4 2024, campaña también incluye Lexus NX; **70 unidades en campaña total**.
+- `25V059`: Camry Hybrid 2025 y varios Lexus; **40.922 unidades en campaña total**.
+
+Consultar `docs/fuentes/E2_fuentes_pdf_nhtsa.md` para enlaces oficiales, revisión de términos de uso y advertencias de granularidad.
+
+```bash
+python -m pip install -r requirements-e2.txt
+python -m pytest -q tests/test_pdf_recalls_e2.py
+python -m scripts.run_pdf_e2 --download --rights-reviewed
+```
+
+Entrada: PDF en `data/raw/pdf/`, sin versionar. Salida: `data/interim/e2/pdf_campaigns.json` y `pdf_campaigns.csv`, con campos permitidos (número de campaña, fechas, fabricante, modelos mencionados, totales de campaña, hash, páginas, pistas de componentes por validar). Nunca exporta cuerpo completo, texto libre ni detalles personales.
+
+**Evidencia real actual:** 5 pruebas offline y ejecución CLI integrada con dos PDF sintéticos **superadas en entorno local del asistente**. La descarga de los dos PDF **originales** no pudo hacerse desde ese entorno por un fallo de resolución de red. `E2-03` sigue **PARCIAL** hasta que el operador ejecute el comando con `--download` y valide los metadatos.
+
+No sumar poblaciones del PDF a las de NHTSA API ni dividir entre vehículos sin conciliar campañas con E3. Después de verificar los PDFs originales, proceder a la revisión final del PR #2, sin fusionarlo automáticamente.
