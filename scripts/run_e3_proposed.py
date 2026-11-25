@@ -6,6 +6,8 @@ from pathlib import Path
 import psycopg
 from src.quality.e3_quality import inspect_input, inspect_database
 from src.quality.e2_handoff import check_handoff
+from src.quality.e2_package_v3 import verify_package
+from src.load.e2_package_v3 import load_verified
 from src.observability.e3_run import Run
 from src.load.e3_migrations import apply_migrations
 from src.load.pg_loader import load_synthetic
@@ -19,7 +21,9 @@ def main():
     p.add_argument("--loader",choices=("baseline","optimized"),default="baseline")
     p.add_argument("--init",action="store_true")
     p.add_argument("--migrate",action="store_true")
-    p.add_argument("--e2",type=Path,required=True)
+    source=p.add_mutually_exclusive_group(required=True)
+    source.add_argument("--e2",type=Path)
+    source.add_argument("--e2-package",type=Path,help="Verified E2 v3 handoff directory")
     p.add_argument("--e2-manifest",type=Path,help="Validate official E2 handoff manifest when available")
     p.add_argument("--taxonomy",type=Path,required=True)
     p.add_argument("--synthetic",type=Path,default=Path("data/synthetic"))
@@ -38,6 +42,10 @@ def main():
     run=Run(a.reports,a.loader)
     try:
         with run.stage("preflight"):
+            package=verify_package(a.e2_package,taxonomy) if a.e2_package else None
+            if package:
+                a.e2=package["path"]
+                run.report("package_quality",{"counts":package["counts"],"campaigns":len(package["units"]),"unmapped_rows":sum(package["unmapped"].values()),"dq_changes":1,"pdf_campaigns":len(package["pdf"]),"package_sha256":package["digest"]})
             report=inspect_input(a.e2,taxonomy)
             run.report("input_quality",report)
             if report["blocked"]: raise ValueError("E2 quality gate failed")
@@ -45,7 +53,7 @@ def main():
                 handoff=check_handoff(a.e2,a.e2_manifest,taxonomy)
                 run.report("handoff",handoff)
                 if handoff["blocked"]: raise ValueError("E2 handoff quality gate failed")
-            else:
+            elif not package:
                 run.event("handoff_manifest_missing")
         with psycopg.connect(dsn,autocommit=True) as conn:
             with run.stage("schema"):
@@ -54,14 +62,17 @@ def main():
                         for path in ("src/contracts/schema.sql","sql/kpis.sql"):
                             conn.execute(Path(path).read_text(encoding="utf-8"))
                     if a.init or a.migrate:
-                        apply_migrations(conn)
+                        apply_migrations(conn,include_campaign=bool(package))
                     conn.execute(Path("sql/kpis_e3_propuesta.sql").read_text(encoding="utf-8"))
-                    conn.execute(Path("sql/kpis_e3_campana.sql").read_text(encoding="utf-8"))
+                    has_campaign=conn.execute("SELECT to_regclass('fact_recall_campana')").fetchone()[0]
+                    if package and not has_campaign: raise ValueError("Run with --migrate for v3")
+                    if has_campaign and not package: raise ValueError("Use v3 package in migrated database")
+                    conn.execute(Path("sql/kpis_e3_campana_v3.sql" if has_campaign else "sql/kpis_e3_campana.sql").read_text(encoding="utf-8"))
             with conn.transaction():
                 with run.stage("load_p4"):
                     synthetic=p4_loader(conn,a.synthetic)
                 with run.stage("load_e2"):
-                    e2=e2_loader(conn,a.e2,taxonomy)
+                    e2=load_verified(conn,package,taxonomy,e2_loader) if package else e2_loader(conn,a.e2,taxonomy)
                 if a.warranty:
                     from src.synthetic.garantias_e3 import load as load_warranty
                     with run.stage("load_warranty"):
