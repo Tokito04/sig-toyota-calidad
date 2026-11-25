@@ -91,3 +91,6 @@ Campos publicados en el `pdf_campaigns.csv` comunicado:
 Tras procesar los PDF oficiales, **la persona que examinó la salida confirma que no contiene datos personales**. Se registra como **verificación manual declarada por el operador** sobre la salida PDF de E2; el asistente no tuvo acceso directo al contenido completo de `pdf_campaigns.json` ni auditó cada campo de los archivos.
 
 **Control de privacidad de salida PDF:** confirmado por operador. **Separado de este control** queda pendiente corroborar la correspondencia semántica de las 2 y 7 entradas de vehículos/modelos/años extraídas y la conciliación con la API/C1 para evitar dobles conteos. No publicar PDF originales o texto sin revisar.
+
+## Validación definitiva de correspondencia modelo/año — 2026-11-25
+El operador compartió `pdf_campaigns.json` completo para los dos informes. Se cotejaron los **9 vehículos** contra las páginas de los PDF oficiales NHTSA: **2/2** de 24V911 y **7/7** de 25V059 coinciden exactamente en marca, modelo y año/rango; fechas, cifras totales de campaña y páginas también son concordantes. No hay datos personales en el JSON compartido. **Evidencia pormenorizada:** `ops/evidencias/E2_VALIDACION_VEHICULOS_PDF_2026-11-25.md`. E2-03 (formato PDF y correspondencia de vehículos) validado. La reconciliación de campañas con E3 sigue pendiente.
