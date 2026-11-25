@@ -116,3 +116,13 @@ No sumar poblaciones del PDF a las de NHTSA API ni dividir entre vehículos sin 
 
 ## Ejecución de PDF oficiales completada en equipo del operador (2026-11-25)
 Se recibió salida `24V911: provisional_complete, 2 vehículos`, `25V059: provisional_complete, 7 vehículos`, `{"processed":2,"failures":[]}`. Los CSV indican **4 y 7 páginas**, respectivamente, fechas `2024-12-05` y `2025-02-06`, y cantidades `70` y `40922`, ambas `CAMPAIGN_TOTAL_NOT_PER_MODEL`. Se registraron hashes en `ops/evidencias/E2_PDF_PRUEBAS_2026-11-25.md`. **La ejecución real de los dos PDF oficiales sí está demostrada ahora**; las pruebas sintéticas anteriores no se confunden con esta nueva evidencia. El estado `provisional_complete` solo refleja extracción de campos mínimos, no auditoría de cada vehículo ni aprobación humana. La revisión global de PR #2 sigue a esta etapa.
+
+## Revisión del PR #2 y regresión (2026-11-25)
+Después de confirmar los PDF oficiales se revisó el PR y se incorporaron correcciones de red y exportaciones obsoletas, dos nuevos tests y CI (`.github/workflows/e2-tests.yml`). En la raíz del repo:
+```bash
+git switch feat/e2-ingesta-calidad
+git pull origin feat/e2-ingesta-calidad
+python -m pip install -r requirements-e2.txt
+python -m pytest -q tests/test_e2_pipeline.py tests/test_pdf_recalls_e2.py
+```
+Deben reportarse los resultados reales; **no están confirmados todavía** después de los nuevos commits. Se revisará también el arreglo `vehicles` en `data/interim/e2/pdf_campaigns.json`, sin subir archivos con datos de contacto. Informe `docs/gestion/E2_REVISION_PR2_2026-11-25.md`. **PR no fusionado**.
