@@ -92,3 +92,8 @@ El usuario facilitó las entradas `vehicles` de ambos PDF y se compararon con lo
 **Detalle de evidencia:** `ops/evidencias/E2_VALIDACION_VEHICULOS_PDF_2026-11-25.md`. Las palabras clave `brakes,steering` para 24V911 no indican dos defectos independientes: `steering knuckle` es parte de la descripción mecánica de esta campaña. La clasificación gerencial debe validarse con P2/E3.
 
 **Pendientes que no se resuelven por el cotejo:** compatibilidad de IDs de campañas con C1/API, política de narrativas para E1 y GenAI, sincronización y resolución de conflictos con `main`, estado CI. PR #2 continúa draft sin fusionar.
+
+## Confirmación de CI remoto (actualización)
+Consulta del HEAD `896b2405bf7e9b5623130de7e09bc2f9458729d9` mediante GitHub Actions: workflow `E2 - tests offline` con **`status=completed`, `conclusion=success`**. Esto cierra el pendiente de ejecución remota de pruebas para ese HEAD, además de la evidencia de 21 pruebas locales exitosas. Para commits posteriores, el estado debe volver a verificarse.
+
+**Pendientes reales de aprobación E2:** auditoría muestral de campos NHTSA/Mongo, evidencia de índice y permisos Atlas, entrega formal del contrato/mapeo a E3, decisión compartida E1 sobre narrativas de GenAI y aceptación del PR. Sin cambios funcionales adicionales requeridos por el resultado CI.
