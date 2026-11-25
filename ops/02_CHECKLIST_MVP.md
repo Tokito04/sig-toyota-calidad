@@ -133,3 +133,9 @@ La comprobación de los conteos es evidencia aportada por el operador, no una co
 - [ ] Auditoría manual de `vehicles`/PII de PDF e interfaz con E1/E3.
 
 La verificación anterior que registraba las 21 pruebas como «pendientes» queda **superada por esta evidencia**. No confundir las pruebas locales completadas con aprobaciones del contrato de datos o CI.
+
+## Confirmación adicional de privacidad PDF — 2026-11-25
+- [x] **Salida PDF sin datos personales según revisión manual declarada por el operador**; se registra en `ops/evidencias/E2_PDF_PRUEBAS_2026-11-25.md`.
+- [ ] **Todavía pendiente** revisar la exactitud de los modelos y años en el arreglo `vehicles` de `pdf_campaigns.json`; ausencia de PII no demuestra exactitud de la extracción.
+- [ ] Validar la unión y alcance de campañas contra C1/C2 con E3 y la política de texto libre con E1.
+**Alcance:** esta confirmación es del archivo de salida PDF mencionado en la conversación, no una auditoría global de todos los documentos de MongoDB o de otras fuentes.
