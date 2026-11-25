@@ -180,3 +180,21 @@ PY
 ```
 
 No sobrescribe `data/interim/e2/nhtsa_clean.jsonl` inicial ni la colección Atlas. Verificar conteos, `record_id`, campañas y componente antes de fusionar el lote para E3; si NHTSA cambió los resultados, documentar diferencias. **En `complaints_clean.csv` aparece un incidente de fecha `1969-12-31` para Camry 2023**: comprobar origen y excluir del KPI temporal o tratarlo como `NULL` después de aprobación, no convertir automáticamente.
+
+## Diagnosticar salida `component` vacía tras nueva extracción (2026-11-25)
+El operador repitió el lote de recalls y obtuvo de nuevo **38 registros, 16 campañas, 38 componentes vacíos**. El parche anterior (manejar `Component`) **no puede considerarse verificado con datos reales**. El ejemplo oficial NHTSA `recallsByVehicle` sí contiene la clave `Component`.
+
+Ejecutar desde raíz del repositorio:
+```bash
+git switch feat/e2-ingesta-calidad
+git pull origin feat/e2-ingesta-calidad
+python -m scripts.diagnose_recall_component_e2
+```
+
+La salida no incluye `Summary`, `Remedy`, identificadores de campañas ni textos libres. Informa `source_module`, `local_code_recognizes_Component`, `component_field_names_in_raw`, `raw_nonempty_recognized_component` y `clean_nonempty_component`.
+- `local_code_recognizes_Component=false`: la ejecución importó una versión anterior del limpiador; verificar checkout/archivo local.
+- Origen con valores y salida `clean` vacía: investigar parser/selección de campos.
+- Origen sin valores: inspeccionar el contrato concreto de respuesta, consultar alternativamente `campaignNumber` por campaña y normalizar sin textos libres.
+- Origen y salida con valores: revisar generación/ubicación del CSV y reproducibilidad; no borrar el lote previo.
+
+**No volver a escribir Mongo ni modificar C1 hasta resolver y comparar registros.**
