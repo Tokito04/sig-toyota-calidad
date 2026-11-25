@@ -121,3 +121,8 @@ La ejecución de staging real determinó **8 identificadores de recalls repetido
 
 ## CI de diagnóstico por campaña — 2026-11-25
 GitHub Actions run `45710411808`, commit `f7090786779c82a6e6778b791aa59f75060a6e4d`: **`34 passed in 0.51s`**, `completed/success`. Se agregaron seis pruebas de lectura controlada `campaignNumber`, sin guardar narrativas ni texto libre. **Todavía no se ha probado el endpoint con las 16 campañas Toyota del usuario** ni se han recuperado cifras reales de unidades; el resto de reglas de integración y ADR sigue pendiente.
+
+## Resolución de cobertura en campañas reales (2026-11-25)
+La ejecución real de `scripts.probe_recall_units_e2` comunicada por el operador dio **`16/16 present`**, con **cero** missing/no_record/inconsistent/unexpected_campaign/api_error y `not_loaded_to_c1=true`. Se confirma la disponibilidad del campo `PotentialNumberofUnitsAffected` a grano de campaña en el endpoint adicional, eliminando la **incertidumbre de disponibilidad de fuente**, pero **no** corrigiendo de manera automática los 38 nulos del staging `recallsByVehicle`. El CSV auxiliar `recall_campaign_units_review.csv` conserva 16 filas independientes de las 38 asociaciones vehículo–campaña. Sin valores individuales aportados, no se afirma que fueron cotejados manualmente contra PDF ni que todos sean positivos (solo no negativos según validador).
+
+**Bloqueos restantes:** E3/P1 debe aceptar la granularidad y reglas de 1 campaña:N vehículos y evaluar cambio de C1/C2 mediante ADR; E2 debe revisar privacidad muestral y entregar archivos por canal seguro, sin commit de CSV reales. Ver `ops/evidencias/E2_COBERTURA_UNIDADES_CAMPANAS_2026-11-25.md`.
