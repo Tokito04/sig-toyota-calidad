@@ -83,3 +83,6 @@ Los datos operativos son sintéticos; mercado Toyota EE. UU.; no causalidad quej
 
 ## Para continuar esta conversación
 Se ha pedido preparar la redistribución sin cambiar los documentos académicos de seis roles y conservar en este repositorio el contexto y estado del proyecto. La nueva asignación E1..E4 **es propuesta**, no afirmación de aceptación por los cuatro integrantes.
+
+## E2 — comprobación final de CI y pendientes de cierre (2026-11-25)
+Se verificó el workflow `E2 - tests offline` de GitHub Actions asociado al HEAD `896b2405bf7e9b5623130de7e09bc2f9458729d9`: **`completed / success`**. Por tanto, se supera el pendiente de CI del PR #2 en ese HEAD. E2-02 y E2-03 completadas, con 200 quejas + 38 recalls, 238 documentos en Mongo confirmados, dos PDF reales y 9/9 vehículos cotejados; 21 tests locales pasados. Restan **E2-01** documentación técnica de campos/API; **E2-04** auditoría muestral de datos NHTSA/Mongo; **E2-05** registrar índices únicos, permisos y métricas en Atlas (carga ya completa); **E2-06** entrega aceptada a E3 y reglas de IDs/campañas/clave sustituta. Pendiente compartido E1: tratamiento seguro de narrativas para GenAI. PR #2 técnicamente fusionable tras reconciliar main pero permanece borrador y no fusionado, hasta aceptación funcional/seguridad. Detalle en `ops/02_CHECKLIST_MVP.md` y `docs/gestion/E2_REVISION_PR2_2026-11-25.md`.
