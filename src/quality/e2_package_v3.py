@@ -25,6 +25,7 @@ def records(path):
 
 def verify_package(folder,taxonomy):
     folder=Path(folder)
+    if (folder/"handoff_validation.json").is_symlink(): raise ValueError("Symlink not allowed")
     report=read_json(folder/"handoff_validation.json")
     hashes=report["file_sha256"]
     if not REQUIRED<=set(hashes): raise ValueError("Incomplete v3 package")
@@ -62,7 +63,7 @@ def verify_package(folder,taxonomy):
         units[key]=int(row["campaign_total_units"])
         if units[key]>2147483647: raise ValueError("Campaign total outside supported range")
     summary=read_json(folder/"recall_campaign_units_summary.json")
-    if units.keys()!=campaigns or summary.get("campaigns_queried")!=len(units) or summary.get("source")!="NHTSA_CAMPAIGN_NUMBER" or summary.get("status_counts",{}).get("present")!=len(units) or any(v for k,v in summary["status_counts"].items() if k!="present"):
+    if summary.get("not_loaded_to_c1") is not True or units.keys()!=campaigns or summary.get("campaigns_queried")!=len(units) or summary.get("source")!="NHTSA_CAMPAIGN_NUMBER" or summary.get("status_counts",{}).get("present")!=len(units) or any(v for k,v in summary["status_counts"].items() if k!="present"):
         raise ValueError("Campaign coverage mismatch")
     pdf=csv_rows(folder/"stg_pdf_campanas_contexto.csv")
     vehicles=csv_rows(folder/"stg_pdf_vehiculos_contexto.csv")
@@ -70,5 +71,6 @@ def verify_package(folder,taxonomy):
     for p in pdf:
         if p["affected_count_scope"]!="CAMPAIGN_TOTAL_NOT_PER_MODEL" or not re.fullmatch("[0-9]+",p["potentially_affected_campaign_total"]) or not p["source_url"].startswith("https://static.nhtsa.gov/"): raise ValueError("PDF context invalid")
     if any(v["campaign_number"] not in {p["campaign_number"] for p in pdf} for v in vehicles): raise ValueError("PDF association invalid")
+    if records(folder/"recalls_clean_v2.jsonl")!={r["record_id"]:r for r in recalls}: raise ValueError("Corrected recalls mismatch")
     components=Counter(r.get("component","").strip().upper() for r in analytical.values())
     return {"path":folder/"nhtsa_analytical_v3.jsonl","units":units,"dq":(rid,r["external_id"]),"pdf":pdf,"pdf_vehicles":vehicles,"digest":digest(folder/"handoff_validation.json"),"counts":dict(counts),"unmapped":{k:v for k,v in components.items() if k not in taxonomy}}
