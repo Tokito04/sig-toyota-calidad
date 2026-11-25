@@ -108,3 +108,41 @@ def test_query_budget_reaches_both_kinds():
     client.fetch.side_effect = lambda kind, _: [COMPLAINT] if kind == "complaints" else [RECALL]
     rows, manifest = collect(client, ["complaints", "recalls"], ["Corolla"], [2026], 200, 2)
     assert len(rows) == 2 and manifest["queries_attempted"] == 2
+
+def test_http_400_with_confirmed_empty_results():
+    """NHTSA returns HTTP 400 for some valid, empty recalls/complaints queries."""
+    response = Mock(status_code=400)
+    response.json.return_value = {
+        "Count": 0, "Message": "Results returned successfully", "results": []
+    }
+    client = NHTSAClient(session=Mock(), pause=0)
+    client.session.get.return_value = response
+    assert client.fetch("recalls", VEHICLE) == []
+    response.json.return_value = {
+        "count": 0, "message": "Results returned successfully", "Results": []
+    }
+    assert client.fetch("complaints", VEHICLE) == []
+
+def test_http_400_other_error_still_raises():
+    response = Mock(status_code=400)
+    response.json.return_value = {"message": "Bad query", "results": []}
+    client = NHTSAClient(session=Mock(), pause=0)
+    client.session.get.return_value = response
+    with pytest.raises(NHTSAQueryError, match="HTTP 400"):
+        client.fetch("recalls", VEHICLE)
+
+def test_manifest_diagnostics_with_duplicate_and_empty_result():
+    client = Mock()
+    client.fetch.side_effect = lambda kind, vehicle: (
+        [COMPLAINT, COMPLAINT] if kind == "complaints" else []
+    )
+    rows, manifest = collect(
+        client, ["complaints", "recalls"], ["Corolla"], [2026],
+        limit=200, max_queries=2
+    )
+    assert len(rows) == 1
+    assert manifest["unique_records_per_kind"] == {"complaints": 1, "recalls": 0}
+    assert manifest["raw_records_per_kind"] == {"complaints": 2, "recalls": 0}
+    assert manifest["deduplicated_per_kind"]["complaints"] == 1
+    assert manifest["empty_queries_count"] == 1
+    assert manifest["errors"] == []
