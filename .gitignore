@@ -29,3 +29,6 @@ Thumbs.db
 /data/synthetic/
 /data/interim/
 /data/gold/
+
+/data/gold_v3/
+/data/mock_gold/
