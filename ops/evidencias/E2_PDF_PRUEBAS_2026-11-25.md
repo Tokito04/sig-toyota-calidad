@@ -54,3 +54,35 @@ python -m scripts.run_pdf_e2 --download --rights-reviewed
 ```
 
 Guardar en este registro los resultados finales (conteos, hashes y estado) después de la prueba real, sin publicar documentos de terceros.
+
+## Validación con los PDF oficiales ejecutada por el operador — 2026-11-25
+
+Tras la implementación y las pruebas sintéticas anteriores, el usuario ejecutó:
+```bash
+python -m scripts.run_pdf_e2 --download --rights-reviewed
+```
+Resultado de terminal **aportado por el usuario**:
+```text
+24V911: provisional_complete, 2 vehículos
+25V059: provisional_complete, 7 vehículos
+{"processed": 2, "failures": [], "outputs": ["pdf_campaigns.json", "pdf_campaigns.csv"]}
+```
+
+Campos publicados en el `pdf_campaigns.csv` comunicado:
+
+| Campo | 24V911 | 25V059 |
+|---|---|---|
+| `submission_date` | 2024-12-05 | 2025-02-06 |
+| `manufacturer` | Toyota Motor Engineering & Manufacturing | Toyota Motor Engineering & Manufacturing |
+| `potentially_affected_campaign_total` | **70** | **40922** |
+| `affected_count_scope` | `CAMPAIGN_TOTAL_NOT_PER_MODEL` | `CAMPAIGN_TOTAL_NOT_PER_MODEL` |
+| `vehicle_entries_found` | 2 | 7 |
+| `pdf_pages` | 4 | 7 |
+| `extraction_status` | `provisional_complete` | `provisional_complete` |
+| `sha256` | `3520d84e3ce0db53d1e540a854e577c23b48a7ee9a773c080bdc2f74bcc3ed1f` | `11cbfe90a178559f421c1974ad5886efe7bb5a38a95e944f4fe80574bb838851` |
+
+**Interpretación:** lectura real de ambos PDF **completada operativamente**, sin errores, y se confirma que el parser extrae metadatos delimitados de tercera fuente. Las 2 y 7 entradas reflejan líneas de vehículos reportadas en cada informe, no campañas distintas. Los totales afectados **corresponden a cada campaña completa** y no deben sumarse a cada modelo.
+
+**Controles que aún no se han realizado en esta sesión:** no se recibió el `pdf_campaigns.json` con el listado de modelos, por lo que no se corroboró visualmente cada modelo/año extraído ni ausencia absoluta de PII en todos los metadatos; el asistente no descargó ni abrió el PDF binario del usuario. `provisional_complete` no significa revisión humana aprobada. La verificación de los 14 tests previos de E2 y 5 tests PDF actualizados no fue comunicada después de la extracción. No incluir binarios de terceros ni archivos que contengan narrativa sin revisar en GitHub.
+
+**Estado E2-03:** demostración de procesamiento real de dos fuentes PDF completada; falta validación manual del contenido estructurado y conciliación con E3. Proceder a revisión de PR #2 según acuerdo.
