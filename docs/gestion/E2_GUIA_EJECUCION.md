@@ -146,3 +146,16 @@ git pull origin feat/e2-ingesta-calidad
 python -m scripts.export_e2_e3 --source data/interim/e2/nhtsa_clean.jsonl --pdf data/interim/e2/pdf_campaigns.json
 ```
 Esperar, si se usa exactamente el lote previo, 200 complaints, 38 recalls, 2 campañas PDF y 9 entradas de vehículos PDF. **Los conflictos de IDs naturales no se conocen hasta ejecutar** y no deben inventarse. Revisar `data/interim/e2/handoff_e3/manifest_e2_e3.json` y `stg_conflictos_c1.csv`; envío seguro a E3 solo después de auditoría muestral.
+
+## Diagnosticar la ausencia de unidades en recalls sin tocar Mongo ni PostgreSQL (2026-11-25)
+
+Luego de exportar el paquete E2→E3 real, ejecutar:
+
+```bash
+git switch feat/e2-ingesta-calidad
+git pull origin feat/e2-ingesta-calidad
+python -m pytest -q tests/test_e2_pipeline.py tests/test_pdf_recalls_e2.py tests/test_e2_e3_contract.py tests/test_recall_campaign_units_e2.py
+python -m scripts.probe_recall_units_e2
+```
+
+El segundo comando consulta el endpoint público NHTSA `/recalls/campaignNumber` **una vez por campaña** a partir de `data/interim/e2/handoff_e3/stg_recalls_nhtsa.csv` (16 campañas distintas según resumen), sin exportar textos libres. Emite `campaigns_queried` y `status_counts` sin identificadores; archivos de diagnóstico `recall_campaign_units_review.csv` y `recall_campaign_units_summary.json` quedan locales y fuera de Git. **No modifica el lote original, MongoDB Atlas, las tablas finales ni C1/C2.** Compartir solamente resultado agregado, no narrativas, archivos raw o credenciales.
