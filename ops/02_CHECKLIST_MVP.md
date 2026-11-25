@@ -258,3 +258,8 @@ La verificación anterior que registraba las 21 pruebas como «pendientes» qued
 - [ ] Ejecutar diagnóstico con rama actualizada, comprobar si se importó el código correcto o si la respuesta real viene vacía. No repetir extracción completa hasta identificar la causa.
 - [ ] Regenerar recalls con componentes y comparar 38 asociaciones/16 campañas con el lote original antes de entregar a E3; preservar archivos anteriores y no alterar MongoDB.
 **Estado E2-04/E2-06:** bloqueado en asignación de componente recall, pendiente de diagnóstico real. No cargar a C1 ni inventar componentes. Fuente del campo: ejemplo oficial NHTSA `https://api.nhtsa.gov/recalls/recallsByVehicle?make=acura&model=rdx&modelYear=2012`.
+
+## Diagnóstico real de componente satisfactorio (2026-11-25)
+- [x] Operador ejecutó `python -m scripts.diagnose_recall_component_e2`: RAV4 2024, `local_code_recognizes_Component=true`, `raw_count=3`, `component_field_names_in_raw=["Component"]`, `raw_nonempty_recognized_component=3`, `clean_nonempty_component=3`. Se confirma el mapeo en esa combinación real; no se registra ruta privada del equipo.
+- [ ] Repetir extracción de recalls en **carpeta nueva** y comparar identificadores y valores poblados de JSONL/CSV con el lote original. La causa del CSV previo con 38 vacíos sigue sin determinarse; una salida anterior al parche es una hipótesis, no hecho comprobado.
+- [ ] No actualizar MongoDB, staging definitivo ni C1 hasta verificar la nueva salida y preservar los 38 vínculos originales o documentar cambios de fuente.
