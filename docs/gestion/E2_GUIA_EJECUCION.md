@@ -137,3 +137,12 @@ python -m scripts.export_e2_e3 --source data/interim/e2/nhtsa_clean.jsonl --pdf 
 ```
 
 La salida se crea localmente en `data/interim/e2/handoff_e3/` (ignorada por Git). E2 entrega los CSV de staging y el manifiesto por medio seguro; E3 valida claves ODI/campaña, asigna SK de dimensiones y decide cómo tratar duplicados de campañas/vehículos. Las 70 y 40.922 unidades PDF **son totales por campaña**, se dejan en salida de contexto y NO se suman al fact de recalls. El manifiesto indica `ready_for_direct_c1_load=false` hasta aceptación formal y conciliación. Evitar enviar narrativas personales.
+
+## Verificación del exportador de staging en CI — 2026-11-25
+El run `45707995477` de GitHub Actions aprobó 28 pruebas offline de E2, PDF y contrato E2→E3 (`28 passed in 0.51s`). Para verificar el paquete real sobre el equipo del operador:
+```bash
+git switch feat/e2-ingesta-calidad
+git pull origin feat/e2-ingesta-calidad
+python -m scripts.export_e2_e3 --source data/interim/e2/nhtsa_clean.jsonl --pdf data/interim/e2/pdf_campaigns.json
+```
+Esperar, si se usa exactamente el lote previo, 200 complaints, 38 recalls, 2 campañas PDF y 9 entradas de vehículos PDF. **Los conflictos de IDs naturales no se conocen hasta ejecutar** y no deben inventarse. Revisar `data/interim/e2/handoff_e3/manifest_e2_e3.json` y `stg_conflictos_c1.csv`; envío seguro a E3 solo después de auditoría muestral.
