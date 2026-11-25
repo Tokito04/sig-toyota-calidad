@@ -167,10 +167,17 @@ La verificación anterior que registraba las 21 pruebas como «pendientes» qued
 | E2-02 | **COMPLETADO**: 200 complaints + 38 recalls; manifiesto real | Documentar sesgo de las 200 primeras quejas; no presentarlas como muestra representativa |
 | E2-03 | **COMPLETADO**: 2 PDF oficiales Part 573, 9/9 vehículos cotejados y privacidad del JSON revisada | No duplicar unidades de una campaña por vehículo; integración analítica pertenece a E3 |
 | E2-04 | **PARCIAL**: lista blanca, limpieza y pruebas aprobadas | Auditoría manual por muestreo de campos autorizados de API/Mongo, sin publicar datos personales |
-| E2-05 | **PARCIAL (CARGA REAL COMPLETADA)**: operador confirmó 238 documentos Atlas, 38 recalls | Registrar índice `record_id` único, roles/permisos mínimos, consulta/conteos y tamaño/fecha de colección |
+| E2-05 | **CARGA E ÍNDICE/PERMISOS CONFIRMADOS POR OPERADOR**: 238 documentos Atlas, 38 recalls; `record_id` único y usuario de mínimos privilegios | Solo documentar tamaño/fecha de la colección como evidencia de cierre; no se recibieron detalles técnicos de roles ni índice para auditoría independiente |
 | E2-06 | **PENDIENTE**: contrato de columnas E2 descrito | Entregar y hacer aceptar por E3 datasets seguros, reglas `record_id` vs `odi_number`/`campaign_number`, claves sustitutas y granularidad |
 | Interfaz E1 | **PENDIENTE COMPARTIDO** | Definir tratamiento de narrativa para GenAI con revisión humana. No cargar a Atlas texto provisional sin autorización y saneamiento |
 | Pruebas/CI | **COMPLETADO** | Operador: `21 passed in 0.18s` con Python 3.13.15. GitHub Actions `E2 - tests offline` **completed/success** para HEAD consultado del PR #2 |
 | PR #2 | **DRAFT; TÉCNICAMENTE FUSIONABLE, NO FUSIONADO** | Revisión de privacidad, contrato de E1/E3 y aceptación; resolver cualquier cambio posterior antes del merge |
 
 **Nota:** la validación de ausencia de PII del JSON PDF aportado no equivale a auditoría completa de los registros NHTSA/MongoDB. El éxito de las pruebas no elimina los acuerdos de claves con E3. No mover el PR a ready ni fusionar solo por CI verde.
+
+## Confirmación de controles Atlas por operador — 2026-11-25
+- [x] **Permisos:** el operador declara que la cuenta usada para MongoDB dispone únicamente de los permisos necesarios.
+- [x] **Unicidad:** el operador confirma que `record_id` es único en la colección. El cargador crea además el índice con `create_index("record_id", unique=True)`.
+- [x] **Carga y conteos:** 238 documentos persistidos, 38 recalls (200 complaints por diferencia), ver evidencia previa.
+- [ ] **Opcional para completar la documentación:** guardar solo `size`/`storageSize`, fecha y definición del índice o roles, sin publicar URI ni usuarios/secretos.
+**Alcance de la evidencia:** constatación del usuario, no comprobación directa mediante acceso del asistente al clúster. E2-05 está operativamente completo; su ficha de evidencias puede ampliarse.
