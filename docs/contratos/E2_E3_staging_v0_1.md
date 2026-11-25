@@ -196,3 +196,15 @@ Evidencia completa y hashes de los CSV aportados: `ops/evidencias/E2_AUDITORIA_C
 
 ## Validación real del lote corregido de recalls — 2026-11-25
 El operador comunicó el resultado de comparar `recalls_refresh_v2/recalls_clean.csv` con el lote original: **38 recalls, 16 campañas, 0 componentes vacíos, 14 valores distintos de componente, 38 record_id conservados, 0 nuevos y 0 ausentes**. Se valida la recuperación de componentes sin pérdida de identificadores en esta ejecución real. Los 14 valores son textos de origen, no categorías taxonómicas aprobadas; no se ha inspeccionado directamente el nuevo CSV ni corroborado otros campos. El diagnóstico anterior de 38 componentes vacíos queda superado para el lote v2. Próximo paso: reconstruir un JSONL versionado con 200 quejas originales y 38 recalls corregidos, cotejar identidad y campos, ejecutar validación de staging y revisar privacidad de los componentes nuevos antes de cargar únicamente los recalls mediante sus record_id existentes. Conservar los 16 totales de campaña en CSV separado y comprobar sus claves contra el nuevo staging; no distribuir totales entre vehículos. Pendientes: fecha de incidente 1969, aceptación E3/P1 de granularidad y taxonomía, verificación de actualización Atlas y aceptación formal de E3. No se han modificado Atlas, C1/C2 ni PostgreSQL.
+
+## Preparación reproducible del paquete de revisión E3 — 2026-11-25
+
+Se añadió `scripts/prepare_handoff_e3.py` y tres pruebas offline en `tests/test_prepare_handoff_e3.py`, incorporadas a CI. Desde la raíz:
+
+```bash
+python -m scripts.prepare_handoff_e3
+```
+
+Lee el JSONL original, el de `recalls_refresh_v2/`, los PDF ya procesados y el CSV/resumen de cantidades de `handoff_e3/`. Valida identidad SHA-256 truncada, unicidad de IDs, igualdad exacta de conjuntos de recalls y correspondencia uno a uno de las campañas con el CSV de unidades. Solo reemplaza `component` en los recalls del lote original, conserva los demás atributos y las quejas. Aplica controles de texto del exportador y genera `handoff_e3_review/` (carpeta nueva, no sobreescribe), con JSONL versionados, CSV de staging, cantidades separadas y `handoff_validation.json` (conteos y hashes de entradas/salidas). Marca la fecha de incidente `1969-12-31` como pendiente; no la convierte a NULL sin política aprobada. No escribe MongoDB ni PostgreSQL, no distribuye los totales por vehículo y no modifica C1/C2. La preparación no sustituye la revisión humana de los componentes recién recuperados. Se espera, para el mismo lote, 200 quejas, 38 asociaciones recall, 16 campañas con totales, 14 valores de componente, 8 colisiones naturales de recall y un incidente centinela; verificar resultado real sin inventar datos. 
+
+**Estado:** herramienta implementada; ejecución real del nuevo procedimiento y CI aún por confirmar. El usuario no ha confirmado actualización de Atlas ni regeneración de staging v2. E2-06 sigue pendiente de validación del paquete, recepción y decisión E3/P1. No publicar los archivos de datos.
