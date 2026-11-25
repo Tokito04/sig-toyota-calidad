@@ -74,3 +74,12 @@ Se inició `feat/e2-ingesta-calidad`. El código incorpora:
 **Interfaz con E3:** CSV `complaints_clean.csv` y `recalls_clean.csv` y JSONL de columnas estructuradas; E3 asigna claves sustitutas `vehiculo_sk`, `componente_sk`, `fecha_sk` y atiende diferencia en granularidad de campañas (INT-05).
 
 Guía: `docs/gestion/E2_GUIA_EJECUCION.md`. El código E2 no sustituye la rama previa PR #1 que contiene C1/C2/P4.
+
+## Resultados NHTSA reales y corrección E2 — 2026-11-25
+El usuario ejecutó exitosamente `python -m scripts.run_e2 --models Corolla,Camry,RAV4,Prius,bZ4X --years 2023,2024,2025,2026 --limit 200 --max-queries 40` y aportó el manifiesto real: `generated_utc=2026-11-25T19:19:50.975348+00:00`, `queries_attempted=25`, `raw_records_read_in_memory=282`, `clean_records=238`, `narratives_included_provisionally=false`. Registró cinco HTTP 400 de recalls: Corolla 2025, Camry 2025 y 2026, RAV4 2026, bZ4X 2026.
+
+Investigación externa indica que NHTSA en ocasiones devuelve HTTP 400 más `Count=0, Message="Results returned successfully", results=[]` cuando no hay resultados. No se inspeccionaron las cinco respuestas concretas, por lo que no se debe afirmar que todas fueran vacías.
+
+Cambios posteriores en la rama E2 PR #2: el cliente reconoce solo esa forma inequívoca de respuesta vacía; 400 desconocidos siguen siendo errores. El manifest ahora desglosa consultas y registros por tipo, duplicados, descartes sin ID y registros excluidos por límites. Se añadieron tres tests nuevos, **sin ejecución confirmada** después del cambio; repetir pytest. El dato de 238 registros finales no demuestra que se haya logrado la muestra de 200 **quejas**; revisar el nuevo `unique_records_per_kind`.
+
+Siguiente paso: `git pull`, `python -m pytest -q tests/test_e2_pipeline.py`, repetir extracción, inspeccionar nuevo `manifest.json`, hacer `python -m scripts.load_mongo_e2` en modo dry-run y solo después conectar MongoDB con credenciales fuera del repositorio. Actualizar checklist con evidencia. No fusionar PR #2 sin esa validación.
