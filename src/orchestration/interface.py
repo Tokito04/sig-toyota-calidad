@@ -18,7 +18,7 @@ class PipelineError(RuntimeError):
                 "error_code":self.code,"stage":self.stage,
                 "message":str(self),"retryable":self.retryable}
 
-def run_pipeline(config_path=None, *, overrides=None, execute_writes=False, target="supabase"):
+def run_pipeline(config_path=None, *, overrides=None, execute_writes=False, target="supabase", progress=None):
     """Validated config, explicit write consent, DSN only from environment."""
     try:
         config=load_config(config_path,overrides=overrides)
@@ -40,7 +40,7 @@ def run_pipeline(config_path=None, *, overrides=None, execute_writes=False, targ
         except Exception:
             raise PipelineError("E3-CONFIG-002","configuration","Target or TLS configuration not authorized") from None
     try:
-        result=e3_pipeline.execute(dsn=dsn,execute_writes=execute_writes,target=target,project_ref=project_ref,**config.arguments())
+        result=e3_pipeline.execute(dsn=dsn,execute_writes=execute_writes,target=target,project_ref=project_ref,**({"progress":progress} if progress is not None else {}),**config.arguments())
     except e3_pipeline.StageError as exc:
         raise PipelineError(exc.code,exc.stage,exc.message,retryable=False) from None
     except Exception:
