@@ -19,12 +19,12 @@ WARNINGS={
 "vw_copq":"Costos estimados; recall y garantía pueden faltar; no sumar como COPQ completo."
 }
 
-def publish(folder, datasets, mock=False):
+def publish(folder, datasets, mock=False, calibrated=False):
     root=Path(folder)
     root.mkdir(parents=True,exist_ok=True)
     run=root / ("run-"+uuid4().hex)
     run.mkdir()
-    manifest={"version":"0.3-propuesta","mock":mock,"generated_utc":datetime.now(timezone.utc).isoformat(),"datasets":{}}
+    manifest={"version":"0.3-propuesta","mock":mock,"calibrated":calibrated,"generated_utc":datetime.now(timezone.utc).isoformat(),"datasets":{}}
     for name,columns in SCHEMAS.items():
         path=run/(name+".csv")
         nature="sintetico" if mock else ("hibrido" if name in ("vw_quejas_por_10k","vw_copq") else "real_proxy")
@@ -34,7 +34,10 @@ def publish(folder, datasets, mock=False):
             w.writerow((*columns,"tipo_dato","advertencia"))
             for row in data:
                 if len(row)!=len(columns): raise ValueError("Contrato Gold incompatible")
-                w.writerow((*row,nature,("MOCK: " if mock else "")+WARNINGS[name]))
+                warning=WARNINGS[name]
+                if calibrated and name=="vw_quejas_por_10k": warning="Muestra NHTSA parcial; denominador externo solo cuando se documenta; no representa incidencia poblacional."
+                if calibrated and name=="vw_copq": warning="Costos internos no observados; escenarios separados de los hechos. NULL no significa cero."
+                w.writerow((*row,nature,("MOCK: " if mock else "")+warning))
         manifest["datasets"][name]={"rows":len(data),"sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"columns":[*columns,"tipo_dato","advertencia"]}
     (run/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
     pointer=root/(".latest-"+uuid4().hex)
@@ -42,11 +45,11 @@ def publish(folder, datasets, mock=False):
     pointer.replace(root/"LATEST")
     return run
 
-def export_proposed(conn,folder):
+def export_proposed(conn,folder,mock=False,calibrated=False):
     datasets={}
     with conn.transaction(),conn.cursor() as cur:
         cur.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
         for name,columns in SCHEMAS.items():
             cur.execute("SELECT "+",".join(columns)+" FROM e3_"+name[3:])
             datasets[name]=cur.fetchall()
-    return publish(folder,datasets)
+    return publish(folder,datasets,mock=mock,calibrated=calibrated)
