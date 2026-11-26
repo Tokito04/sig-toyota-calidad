@@ -23,6 +23,7 @@ from src.load.e2_pg_loader_fast import load_e2 as load_fast
 from src.load.ewr_pg import load_ewr
 from src.load.fleet_pg import load_reference as load_fleet
 from src.load.component_pg import load_components
+from src.load.component_pg_fast import load_components_fast
 from src.quality.e3_quality import inspect_input, inspect_database
 from src.transform.gold_extended import read_snapshot, publish, verify_run
 from scripts.package_gold_extended import package
@@ -98,7 +99,7 @@ def prepare_inputs(work, e2_package, taxonomy, ewr, fleet, finance, catalog=None
 
 def execute(*, dsn, e2_package, taxonomy, ewr, fleet, finance,
             catalog=None, output="data/e3_runs", loader="baseline", execute_writes=False,
-            target="local", project_ref=None):
+            target="local", project_ref=None, progress=None):
     """Return aggregate report. Default preflight is offline and performs no DB writes."""
     if loader not in ("baseline","optimized"):
         raise ValueError("Unknown loader")
@@ -112,6 +113,7 @@ def execute(*, dsn, e2_package, taxonomy, ewr, fleet, finance,
         nonlocal current_stage
         current_stage=name
         start=time.perf_counter()
+        if progress: progress(name,"start",0)
         try:
             return fn()
         except StageError:
@@ -123,6 +125,7 @@ def execute(*, dsn, e2_package, taxonomy, ewr, fleet, finance,
             raise StageError(code,name,"Stage failed; inspect local inputs or database") from None
         finally:
             timings[name]=round(time.perf_counter()-start,6)
+            if progress: progress(name,"end",timings[name])
     with tempfile.TemporaryDirectory(prefix="e3-inputs-") as temp:
         p=stage("preflight",lambda:prepare_inputs(temp,e2_package,taxonomy,ewr,fleet,finance,catalog))
         report={"status":"preflight_ok","loader":loader,"input_hashes":p["hashes"],
@@ -175,7 +178,7 @@ def execute(*, dsn, e2_package, taxonomy, ewr, fleet, finance,
                             raise StageError("E3-DB-002","e2","E2 load count mismatch")
                         report["ewr"]=stage("ewr",lambda:load_ewr(conn,p["paths"]["ewr"],activate=True))
                         report["fleet"]=stage("fleet",lambda:load_fleet(conn,p["paths"]["fleet"],activate=True))
-                        report["components"]=stage("components",lambda:load_components(conn,*p["component"],activate=True))
+                        report["components"]=stage("components",lambda:(load_components_fast if loader=="optimized" else load_components)(conn,*p["component"],activate=True))
                         report["finance"]=stage("finance",lambda:load_finance(conn,p["paths"]["finance"],activate=True))
                         report["database_quality"]=stage("quality",lambda:inspect_database(conn))
                         if report["database_quality"]["blockers"]:
@@ -204,7 +207,7 @@ def execute(*, dsn, e2_package, taxonomy, ewr, fleet, finance,
                         release=str(destination/"gold"/run.name),archive=str(destination/"Gold_E3_Extension_1_portable.zip"))
                     (staging/"report.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
                     staging.rename(destination)
-                except Exception:
+                except BaseException:
                     if created:
                         conn.execute("RESET search_path")
                         conn.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(ident))
