@@ -52,3 +52,6 @@ Thumbs.db
 
 # E1: corridas del pipeline semanal (contienen lotes limpios reales, no publicar)
 /data/e1_runs/
+# E1: clasificaciones GenAI/baseline (pueden contener evidencia textual de narrativas)
+/data/e1_genai/
+*.review.json

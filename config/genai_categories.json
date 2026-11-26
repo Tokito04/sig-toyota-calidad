@@ -1,0 +1,49 @@
+{
+  "version": "genai-categories-0.1-provisional",
+  "status": "PROVISIONAL: propuesta E1, pendiente de aprobación por P2 (dueño de la taxonomía). No equivale a categoria_taxonomia de dim_componente.",
+  "abstain_category": "OTRO",
+  "abstain_max_confidence": 0.4,
+  "review_below_confidence": 0.6,
+  "categories": {
+    "FRENOS": {
+      "description": "Frenado de servicio, ABS, pedal de freno, freno de estacionamiento.",
+      "keywords": ["brake", "brakes", "braking", "abs", "brake pedal", "parking brake"]
+    },
+    "DIRECCION_SUSPENSION": {
+      "description": "Dirección, columna, asistencia de dirección, suspensión y amortiguación.",
+      "keywords": ["steering", "steering wheel", "power steering", "suspension", "strut", "tie rod", "control arm"]
+    },
+    "MOTOR_TRANSMISION": {
+      "description": "Motor, tren motriz, transmisión, pérdida de potencia, apagado.",
+      "keywords": ["engine", "transmission", "stall", "stalled", "stalls", "misfire", "loss of power", "hesitation", "oil", "drivetrain"]
+    },
+    "SISTEMA_ELECTRICO": {
+      "description": "Batería, cableado, cortocircuitos, alternador, carga eléctrica.",
+      "keywords": ["electrical", "battery", "wiring", "short circuit", "fuse", "alternator", "12v"]
+    },
+    "COMBUSTIBLE": {
+      "description": "Sistema de combustible: bomba, tanque, inyección, fuga de combustible.",
+      "keywords": ["fuel", "fuel pump", "gasoline", "fuel leak", "fuel tank", "injector"]
+    },
+    "BOLSAS_AIRE_RETENCION": {
+      "description": "Bolsas de aire, cinturones de seguridad y sistemas de retención.",
+      "keywords": ["airbag", "air bag", "airbags", "seat belt", "seatbelt", "srs"]
+    },
+    "VISIBILIDAD_ILUMINACION": {
+      "description": "Faros, luces, limpiaparabrisas, parabrisas, espejos y cámara de retroceso.",
+      "keywords": ["headlight", "headlights", "taillight", "wiper", "wipers", "windshield", "mirror", "backup camera", "rearview camera"]
+    },
+    "CARROCERIA_ASIENTOS": {
+      "description": "Estructura, puertas, cerraduras, capó, asientos y corrosión.",
+      "keywords": ["door", "latch", "hood", "seat", "frame", "body", "rust", "corrosion", "sunroof"]
+    },
+    "ELECTRONICA_ASISTENCIA": {
+      "description": "Electrónica de a bordo, pantallas, software, sensores y asistencias al conductor.",
+      "keywords": ["infotainment", "display", "screen", "software", "sensor", "cruise control", "lane", "pre-collision", "collision avoidance", "radar"]
+    },
+    "RUEDAS_NEUMATICOS": {
+      "description": "Neumáticos, rines, tuercas y monitoreo de presión.",
+      "keywords": ["tire", "tires", "rim", "lug nut", "tpms", "tire pressure", "flat"]
+    }
+  }
+}
