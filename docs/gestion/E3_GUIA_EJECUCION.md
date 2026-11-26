@@ -45,3 +45,8 @@ En una BD E3 existente respaldada, --migrate en lugar de --init; no mezclar modo
 
 ## Metodología vigente: ADR-0008
 Las instrucciones anteriores de generar P4/garantías para el paquete real quedan sustituidas. No usar generadores legacy en análisis. El runner real genera escenarios a partir de E2 v3 y config/synthetic_assumptions.json; usar BD nueva dedicada. Ver docs/adr/0008-synthetic-calibration.md para comandos y evidencia. Los valores desconocidos quedan NULL; los escenarios separados no son hechos observados. Tests nuevos pendientes de ejecución.
+
+## E2 v4 — 35 cohortes 2020–2026
+Desde E3: python -m scripts.prepare_e2_v4 --root ../sig-toyota-e2/data/interim/e2_full --diagnose
+Tras revisión manual de campos estructurados, privacidad y fechas: python -m scripts.prepare_e2_v4 --root ../sig-toyota-e2/data/interim/e2_full --pdf ../sig-toyota-e2/data/interim/e2/pdf_campaigns.json --privacy-reviewed
+El parámetro PDF es opcional; omitir si no existe, pero no se acredita tercer formato sin él. La preparación consulta NHTSA por campaña distinta y publica atómicamente data/interim/e2/handoff_v4. No sobreescribe paquetes. Usar --e2-package data/interim/e2/handoff_v4 en ambos runners actuales, con taxonomía P2 y BD nueva. Pruebas: python -m pytest -v tests/test_e2_package_v4.py. Ver docs/contratos/E2_E3_v4.md.
