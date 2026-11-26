@@ -14,3 +14,7 @@
 
 !config/
 !config/synthetic_assumptions.json
+
+!config/e3_external_references.json
+!config/fleet_survival_sources.json
+!config/recall_finance_references.json
