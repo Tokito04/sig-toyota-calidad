@@ -1,6 +1,6 @@
 """
 Generador de datos sintéticos de planta · Proyecto SIG / caso Toyota
-ADVERTENCIA: datos 100% sintéticos para fines académicos.
+ADVERTENCIA: FIXTURE de pruebas exclusivamente; prohibido como respaldo analítico de NHTSA.
 No representan datos reales de Toyota Motor Corporation.
 Ejecutar: python src/synthetic/generador_planta.py
 
@@ -137,7 +137,8 @@ if __name__ == "__main__":
         "supuesto_model_year_retrabajo": (
             "Año-modelo igual al año calendario de la semana; validar con P4."
         ),
-        "advertencia": "Sintético. No son datos reales de Toyota.",
+        "advertencia": "Fixture de pruebas. No usar como evidencia analítica.",
+        "fixture_only": True,
         "archivos": {},
     }
     for nombre, df in dfs.items():
