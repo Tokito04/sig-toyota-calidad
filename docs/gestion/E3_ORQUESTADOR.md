@@ -1,0 +1,14 @@
+# E3-01 — reproducción integral local
+El nuevo CLI no realiza descargas ni genera fixtures. Por defecto solo valida una copia temporal de los insumos. Las escrituras requieren --execute y E3_REPRO_POSTGRES_DSN con host local y dbname sig_toyota_repro. No se utiliza POSTGRES_DSN ni E3_TEST_POSTGRES_DSN. Cada ejecución crea un esquema independiente e3_repro_<uuid>, retenido al terminar correctamente para inspección. Las migraciones y cargas se agrupan en una transacción; la lectura Gold usa una transacción posterior de solo lectura. Si falla después del commit, se intenta eliminar únicamente el esquema creado por esa ejecución. Una interrupción abrupta o una pérdida de conexión puede dejar un esquema huérfano; revisar antes de borrar. No se borra ninguna base de datos.
+## Entradas
+Paquete v4 completo, taxonomía utilizada en la entrega, artefacto EWR vinculado al mismo manifiesto E2, referencias de supervivencia y finanzas y catálogo opcional si se utilizó. Usar exactamente los archivos de la entrega previa. No descargar otra versión para reproducir.
+## Preflight
+python -m scripts.run_e3_complete
+Los defaults corresponden a las rutas de los scripts actuales. --help describe alternativas. No necesita DSN. Devuelve hashes y conteos agregados.
+## Reproducción
+Crear una base local nueva sig_toyota_repro mediante el administrador PostgreSQL y un usuario autorizado a crear esquemas en ella. Configurar E3_REPRO_POSTGRES_DSN en la sesión sin publicar credenciales.
+python -m scripts.run_e3_complete --execute
+Salida: data/e3_runs/complete-<uuid>/gold, ZIP portable y report.json. La publicación usa un directorio de staging y rename en el mismo volumen. No modifica el LATEST de la entrega existente. No se persisten copias temporales de entradas. No se afirma equivalencia con la entrega anterior hasta comparar los CSV; IDs sustitutos pueden variar con el orden de carga. Baseline por defecto por decisión conservadora; --loader optimized opcional.
+## Validación
+python -m pytest -v tests/test_e3_pipeline.py
+Pruebas unitarias de protección y preflight; ejecución integral con artefactos reales pendiente. Configuración central E3-02 e integración Prefect E3-03 pendientes. Optimización SQL adicional aplazada para ejecución única; se conserva diagnóstico opt-in. No fusionar.
