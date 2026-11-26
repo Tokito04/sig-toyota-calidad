@@ -1,0 +1,10 @@
+# ADR 0009 — Extensión dimensional EWR
+Estado: propuesta implementada en rama E3, pendiente de aprobación P1 y validación PostgreSQL.
+Fecha: 2026-11-26.
+
+## Decisión
+Migración 004 opt-in, sin cambios destructivos C1/C2/C3 ni v3/v4. Preservar cada segmento acumulado por configuración y reporte; los artefactos son lotes identificados por SHA-256 de bytes. Selección explícita de un lote activo, sin suma entre versiones. Reutilizar dim_vehiculo por marca/modelo/año-modelo exactos sin modificar atributos existentes. No asignar quejas a propulsiones individuales. Regla EWR-HEV-SIF-v1: solo par HEV/SIF, misma plataforma/tipo/cohorte/período, sin otros desgloses; un segmento reconocido se conserva; otros casos quedan NULL. La norma 49 CFR 579.21 (https://www.law.cornell.edu/cfr/text/49/579.21) fundamenta las categorías; la coincidencia del nombre no certifica equivalencia poblacional. BZ 2026 es continuidad comercial documentada (https://pressroom.toyota.com/vehicle/2026-toyota-bz/), sin unión automática con BZ4X. No agregar variantes Prime, PHV, Cross, Hatchback ni GR.
+## Consecuencias
+Producción acumulada no es parque, ventas por año calendario ni producción por planta. Indicador complementario utiliza Q4 del año de presentación; sin Q4, denominador cero o desconocido, resultado NULL. No imputar 2026. No alimentar fact_parque, retrabajo, garantía ni costos. C3 permanece intacto. Las cinco vistas solo usan el lote activo para producción; las quejas provienen de la base E3 actual, por lo que el operador debe garantizar que corresponde al paquete v4 adecuado. Los hashes de origen declarados no autentican las respuestas si no se conservan los bytes originales. Carga y migración por CLI en una transacción; replay verifica valores y metadatos. No se afirma inmutabilidad frente a usuarios SQL privilegiados. Fixtures exclusivamente en schemas desechables.
+## Evidencia
+Operador reportó 827 segmentos, 1050 snapshots, 328 sumas controladas, 171 individuales y 551 ausencias; último período 18/13/4 respectivamente. 76 pruebas históricas reportadas, no regresión única verificada. Nuevas pruebas pendientes de ejecución independiente.
