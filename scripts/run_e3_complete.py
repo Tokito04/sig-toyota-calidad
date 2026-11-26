@@ -10,12 +10,14 @@ def main():
     for name in ("e2-package","taxonomy","ewr","fleet","finance","catalog","output"):
         p.add_argument("--"+name,default=argparse.SUPPRESS)
     p.add_argument("--loader",choices=("baseline","optimized"),default=argparse.SUPPRESS)
-    p.add_argument("--execute",action="store_true",help="Authorize writes to local sig_toyota_repro only")
+    p.add_argument("--target",choices=("supabase","local"),default="supabase")
+    p.add_argument("--execute",action="store_true",help="Authorize writes to selected isolated target")
     a=vars(p.parse_args())
     config=a.pop("config")
     execute=a.pop("execute")
+    target=a.pop("target")
     try:
-        result=run_pipeline(config,overrides=a,execute_writes=execute)
+        result=run_pipeline(config,overrides=a,execute_writes=execute,target=target)
     except PipelineError as exc:
         print(json.dumps(exc.as_dict(),ensure_ascii=False),file=sys.stderr)
         return 1
