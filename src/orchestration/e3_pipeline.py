@@ -33,6 +33,11 @@ PACKAGE_FILES = ("manifest_v4.json", "original.jsonl", "analytical.jsonl",
 VERSIONS = [f"{i:03}" for i in range(1, 8)]
 TARGET = "sig_toyota_repro"
 
+class StageError(ValueError):
+    def __init__(self, code, stage, message):
+        self.code, self.stage, self.message = code, stage, message
+        super().__init__(message)
+
 def validate_dsn(dsn):
     if not dsn:
         raise ValueError("E3_REPRO_POSTGRES_DSN required")
@@ -47,7 +52,7 @@ def validate_dsn(dsn):
 def copy_input(source, target):
     source = Path(source)
     if not source.is_file() or source.is_symlink():
-        raise ValueError("Missing or symlinked input file")
+        raise StageError("E3-INPUT-001","preflight","Missing or symlinked input file")
     shutil.copyfile(source, target)
     return target
 
@@ -68,15 +73,20 @@ def prepare_inputs(work, e2_package, taxonomy, ewr, fleet, finance, catalog=None
         not isinstance(k,str) or not isinstance(v,str) or not k.strip() or not v.strip()
         for k,v in tax.items()):
         raise ValueError("Invalid taxonomy")
-    e2 = verify_v4(folder,tax)
+    try:
+        e2 = verify_v4(folder,tax)
+    except ValueError as exc:
+        if str(exc)=="Package hash mismatch":
+            raise StageError("E3-INPUT-002","preflight","E2 package hash mismatch") from None
+        raise
     e = audit(paths["ewr"])
     if e["package_sha256"] != e2["digest"]:
-        raise ValueError("EWR and E2 package provenance mismatch")
+        raise StageError("E3-INPUT-003","preflight","EWR and E2 package provenance mismatch")
     fh,_,_ = read_registry(paths["fleet"])
     rh,_,_ = registry(paths["finance"])
     ch,cm,cr = plan(folder,paths["taxonomy"],paths.get("catalog"))
     if cm["package_sha256"] != e2["digest"]:
-        raise ValueError("Component provenance mismatch")
+        raise StageError("E3-INPUT-003","preflight","Component provenance mismatch")
     quality = inspect_input(e2["path"],tax)
     if quality["blocked"] or quality["duplicates"]:
         raise ValueError("Input quality gate")
@@ -93,10 +103,20 @@ def execute(*, dsn, e2_package, taxonomy, ewr, fleet, finance,
     if execute_writes:
         validate_dsn(dsn)
     timings={}
+    current_stage="preflight"
     def stage(name, fn):
+        nonlocal current_stage
+        current_stage=name
         start=time.perf_counter()
         try:
             return fn()
+        except StageError:
+            raise
+        except Exception:
+            code = ("E3-INPUT-004" if name=="preflight" else
+                    "E3-GOLD-001" if name in ("snapshot","gold","gold_verify","zip") else
+                    "E3-DB-002")
+            raise StageError(code,name,"Stage failed; inspect local inputs or database") from None
         finally:
             timings[name]=round(time.perf_counter()-start,6)
     with tempfile.TemporaryDirectory(prefix="e3-inputs-") as temp:
@@ -115,9 +135,13 @@ def execute(*, dsn, e2_package, taxonomy, ewr, fleet, finance,
         ident=sql.Identifier(schema)
         created=False
         try:
-            with psycopg.connect(dsn,autocommit=True) as conn:
+            try:
+                connection=psycopg.connect(dsn,autocommit=True)
+            except psycopg.Error:
+                raise StageError("E3-DB-001","connection","Cannot connect to reproduction database") from None
+            with connection as conn:
                 if conn.info.dbname!=TARGET or conn.execute("SELECT current_database(), host(inet_server_addr())").fetchone() not in ((TARGET,"127.0.0.1"),(TARGET,"::1")):
-                    raise ValueError("Unexpected connected database")
+                    raise StageError("E3-CONFIG-002","connection","Unexpected connected database")
                 try:
                     with conn.transaction():
                         conn.execute(sql.SQL("CREATE SCHEMA {}").format(ident))
@@ -136,14 +160,14 @@ def execute(*, dsn, e2_package, taxonomy, ewr, fleet, finance,
                         report["e2"]=stage("e2",lambda:load_verified(conn,p["e2"],p["taxonomy"],
                             load_fast if loader=="optimized" else load_e2))
                         if any(report["e2"][k]!=v for k,v in p["e2"]["counts"].items()):
-                            raise ValueError("E2 load count mismatch")
+                            raise StageError("E3-DB-002","e2","E2 load count mismatch")
                         report["ewr"]=stage("ewr",lambda:load_ewr(conn,p["paths"]["ewr"],activate=True))
                         report["fleet"]=stage("fleet",lambda:load_fleet(conn,p["paths"]["fleet"],activate=True))
                         report["components"]=stage("components",lambda:load_components(conn,*p["component"],activate=True))
                         report["finance"]=stage("finance",lambda:load_finance(conn,p["paths"]["finance"],activate=True))
                         report["database_quality"]=stage("quality",lambda:inspect_database(conn))
                         if report["database_quality"]["blockers"]:
-                            raise ValueError("Database quality gate")
+                            raise StageError("E3-QUALITY-001","quality","Database quality gate")
                     created=True
                     # Separate read-only repeatable-read transaction used by Gold exporter.
                     conn.execute(sql.SQL("SET search_path TO {}, pg_catalog").format(ident))
@@ -152,15 +176,15 @@ def execute(*, dsn, e2_package, taxonomy, ewr, fleet, finance,
                     if (meta["ewr"] != [expected["ewr"],p["e2"]["digest"]] or
                         meta["components"] != [expected["components"],p["e2"]["digest"]] or
                         meta["fleet"] != [expected["fleet"]] or meta["finance"] != [expected["finance"]]):
-                        raise ValueError("Gold provenance mismatch")
+                        raise StageError("E3-GOLD-001","snapshot","Gold provenance mismatch")
                     if (meta["fact_queja"]!=p["e2"]["counts"]["complaints"] or
                         meta["fact_recall"]!=p["e2"]["counts"]["recalls"] or
                         meta["fact_recall_campana"]!=len(p["e2"]["units"])):
-                        raise ValueError("Gold fact count mismatch")
+                        raise StageError("E3-GOLD-001","snapshot","Gold fact count mismatch")
                     run=stage("gold",lambda:publish(staging/"gold",data,meta))
-                    manifest=verify_run(run)
+                    manifest=stage("gold_verify",lambda:verify_run(run))
                     stage("zip",lambda:package(staging/"gold",staging/"Gold_E3_Extension_1_portable.zip"))
-                    report.update(status="success",database=TARGET,schema=schema,provenance=meta,
+                    report.update(status="success",interface_version="e1-e3-1",configuration_version="e3-pipeline-1",database=TARGET,schema=schema,provenance=meta,
                         datasets={k:{"rows":v["rows"],"sha256":v["sha256"]} for k,v in manifest["datasets"].items()},
                         release=str(target/"gold"/run.name),archive=str(target/"Gold_E3_Extension_1_portable.zip"))
                     (staging/"report.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
