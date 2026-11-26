@@ -43,3 +43,36 @@ def test_proxy(tmp_path):
     result=process(batch(100,q=4),[period(2020,4)])
     r=link_complaints(result,{"path":p})[0]
     assert r["reports_per_10k_produced_proxy"]=="100.00" and r["active_fleet_rate"] is None
+
+def test_full_response_despite_next_url():
+    body={"meta":{"status":200,"messages":[],"pagination":{"total":2,"max":1,"offset":0,"nextUrl":"ignored"}},"results":[row(100),row(200)]}
+    assert len(parse_body(body))==2
+
+class FakeResponse:
+    status_code=200
+    def __init__(self,body): self.content=json.dumps(body).encode()
+
+class FakeClient:
+    def __init__(self,paginated=False): self.calls=[];self.paginated=paginated
+    def get(self,url,params=None,**kwargs):
+        self.calls.append((url,params))
+        if url.endswith("/164"):
+            return FakeResponse({"meta":{"status":200,"messages":[],"pagination":{"total":1}},"results":[{"id":164,"name":"Toyota Motor Corporation","productions":[{"year":2025,"quarter":4,"reports":[{"categoryCode":"L","reportId":418,"count":2,"reportUrl":"https://api.nhtsa.gov/ewr/productions?manufacturerId=164&reportId=418&category=L"}]}]}]})
+        assert params["manufacturerId"]==164 and params["reportId"]==418 and params["category"]=="L"
+        offset=params["offset"]
+        rows=[{**row(100),"reportCategory":"L"},{**row(200,model="Corolla"),"reportCategory":"L"}]
+        next_url="https://api.nhtsa.gov/ewr/productions?manufacturerId=164&reportId=418&category=L&offset=1"
+        return FakeResponse({"meta":{"status":200,"messages":[],"pagination":{"total":2,"offset":offset,"nextUrl":next_url if offset==0 else None}},"results":rows[offset:offset+1] if self.paginated else rows})
+
+@pytest.mark.parametrize("paginated",[False,True])
+def test_discovery_and_fetch(paginated):
+    from src.extract.ewr_production import discover,fetch
+    client=FakeClient(paginated); catalog=discover(client); details={}
+    rows,h=fetch(2025,4,client,catalog=catalog,details=details)
+    assert len(rows)==2 and len(h)==64 and details["report_id"]==418
+    assert details["pages"]==(2 if paginated else 1)
+    assert len(client.calls)==(3 if paginated else 2)
+
+def test_catalog_missing_period():
+    from src.extract.ewr_production import fetch
+    with pytest.raises(ValueError,match="not published"): fetch(2026,3,FakeClient(),catalog={})
