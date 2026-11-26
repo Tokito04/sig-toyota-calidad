@@ -54,7 +54,7 @@ def plan(folder,taxonomy_path,catalog_path=None):
         if not isinstance(extra,list) or any(not isinstance(k,str) or canonical(k) not in normalized for k in extra):raise ValueError("Catalog labels must be mapped in taxonomy")
         for k in extra:catalog[canonical(k)]=normalized[canonical(k)]
     # Known atomic labels confirmed by E2; only if individually mapped.
-    for k in ("SERVICE BRAKES,HYDRAULIC","FUEL SYSTEM,GASOLINE"):
+    for k in ("SERVICE BRAKES,HYDRAULIC","FUEL SYSTEM,GASOLINE","SERVICE BRAKES,AIR","FUEL SYSTEM,OTHER"):
         if k in normalized:catalog[k]=normalized[k]
     rows=[]
     for r in parse_lines(Path(folder)/"original.jsonl"):
