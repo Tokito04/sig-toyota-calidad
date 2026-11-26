@@ -59,3 +59,15 @@ def test_optional_key_duplicate_rejected(tmp_path):
     row=list(rows[0]);row[cols.index("frenos")]=""
     data[n]=(cols,types,[tuple(row),tuple(row)],key,w,nature)
     with pytest.raises(ValueError,match="duplicate"):publish(tmp_path,data,{})
+
+def test_portable_package(tmp_path):
+    from scripts.package_gold_extended import package
+    from zipfile import ZipFile
+    root=tmp_path/"gold"
+    run=publish(root,fixture(),{})
+    output=package(root,tmp_path/"release.zip")
+    with ZipFile(output) as z:
+        assert len(z.namelist())==17
+        assert all(n.startswith(run.name+"/") and "\\" not in n for n in z.namelist())
+        assert z.testzip() is None
+    with pytest.raises(FileExistsError):package(root,output)
