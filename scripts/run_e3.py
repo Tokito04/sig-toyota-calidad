@@ -9,9 +9,10 @@ from src.transform.export_gold import export_gold
 
 def main():
     p = argparse.ArgumentParser()
+    p.add_argument("--fixture-mode",action="store_true",required=True,help="Legacy test-only pipeline")
     p.add_argument("--init", action="store_true", help="Crear C1/C2 una sola vez")
     p.add_argument("--synthetic", type=Path, default=Path("data/synthetic"))
-    p.add_argument("--gold", type=Path, default=Path("data/gold"))
+    p.add_argument("--gold", type=Path, default=Path("data/mock_gold_legacy"))
     args = p.parse_args()
     dsn = os.environ.get("POSTGRES_DSN")
     if not dsn:
