@@ -39,7 +39,8 @@ def test_optional_configuration_keys(tmp_path):
     row=list(rows[0])
     for k in ("plataforma_ewr","propulsion_ewr","combustible","frenos"):row[cols.index(k)]=""
     data[n]=(cols,types,[tuple(row)],key,w,nature)
-    assert verify(tmp_path)==publish(tmp_path,data,{})
+    run=publish(tmp_path,data,{})
+    assert verify(tmp_path)==run
 def test_required_configuration_key(tmp_path):
     data=fixture();n="gold_configuracion_ewr"
     cols,types,rows,key,w,nature=data[n]
