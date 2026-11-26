@@ -1,4 +1,7 @@
-# E3 — primera implementación (borrador)
+# E3 — historial de implementación
+
+**Operación vigente (26/11/2026):** la base analítica del operador es `sig_toyota`, con migraciones 001–007 y paquete real v4. Para exportar usar `python -m scripts.export_gold_extended` y `--verify-only`. Ver `../contratos/E3_E4_GOLD_EXTENSION_1.md`. Las instrucciones siguientes son históricas; no ejecutar generadores de fixtures, `--init` ni cargas antiguas sobre la base analítica activa.
+
 Base: PR #1. C1/C2 originales no modificados. No fusionar antes de aprobar el supuesto model_year de P4.
 Usar exclusivamente una base PostgreSQL vacía y dedicada al proyecto; la carga sustituye retrabajo sintético por clave y actualiza parque y parámetros.
 
