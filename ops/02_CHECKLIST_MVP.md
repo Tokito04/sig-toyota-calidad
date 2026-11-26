@@ -325,3 +325,17 @@ El usuario comunica que E3 ya validó la entrega y solicita integrar PR #2. Se r
 ## Integración P1/E3 autorizada — 2026-11-26
 - PR #1 aprobado según usuario y fusionado a main (feb118bea95ae244997b547923d7fdf825febeff); C1/C2 preservados. El generador P4 queda etiquetado como fixture en E3.
 - PR #3 aprobado para fusión por usuario, condicionado a revisión y CI conjunto E2/P4/E3. E3 reporta reproducción Supabase, 3197 quejas, 56 asociaciones recall, 25 campañas, siete migraciones, 16 CSV Gold; CI previo 194 pruebas aprobadas. Ver docs/gestion/E3_ACTA_CIERRE.md y PR #3 para estado final. No se confirma aún aceptación E1/E4 ni despliegue integral. Los pendientes de esquema estable, Prefect, GenAI, dashboard, taxonomía y limitaciones de métricas no son sustituidos por la integración de código.
+
+## Estado E1 — 2026-11-26 (rama `feat/orquestacion-ia`)
+**Esta sección prevalece sobre las casillas E1 iniciales.** Las casillas siguen sin marcar porque ningún criterio E1 tiene aún evidencia completa.
+
+| ID | Estado verificado | Evidencia | Falta para cerrar |
+|---|---|---|---|
+| E1-01 | **PARCIAL**: flow Prefect `pipeline-semanal` con tareas E2→Mongo→E3→alertas, logs, reintentos en la extracción y `retries=0` en E3 por contrato. Ejecutado una vez en modo seguro con API NHTSA real | `b8a9fa0`; `docs/contratos/E1_PIPELINE_SEMANAL.md`; `ops/evidencias/E1_E2E_2026-11-26.md` (238 limpios, Mongo dry-run, E3 `E3-INPUT-001`) | Corrida con entradas E3 disponibles; carga real autorizada; reintento ante fallo real; `--serve` |
+| E1-02 | **IMPLEMENTADO, NO EJECUTADO CON MODELO REAL**: JSON estricto, `OTRO`/abstención, revisión humana, puerta de envío externo con manifiesto de revisión | `b46c6e2`; `docs/contratos/E1_GENAI_CLASIFICADOR.md`; 21 pruebas con proveedor falso | Elegir proveedor y adaptador; ejecución real sobre lote revisado; aprobación P2 de categorías provisionales |
+| E1-03 | **IMPLEMENTADO, SIN EVALUACIÓN REAL**: baseline por palabras clave y `evaluate` (exactitud, abstención, matriz de confusión) | `b46c6e2` | Etiquetado humano de una muestra; la validación de 150 quejas de la ADR-0003 **no se realizó** |
+| E1-04 | **IMPLEMENTADO, SIN RELEASE REAL**: reglas versionadas provisionales, verificación del release con `verify_run` de E3, tickets JSON/CSV/MD con ID determinista | `1e23f0c`; `docs/contratos/E1_ALERTAS.md`; pruebas sobre Gold sintético | Evaluar un release Gold real; calibrar umbrales con P2/P3 |
+| E1-05 | **PARCIAL**: primera ejecución real del flow (E2 completo en modo seguro; E3 sin entradas locales) | `ops/evidencias/E1_E2E_2026-11-26.md` | Corrida con E3 exitoso y alertas sobre ese release; capturas para la demo |
+| E1-06 | **PARCIAL**: contratos E1, evidencia y este estado registrados tras las pruebas | Este registro; README | Actualizar ADR-0001/0003 a "aceptado" solo con evidencia completa |
+
+CI: el workflow `.github/workflows/e1-ci.yml` (pruebas E1 offline con Prefect) se añadió en `1e23f0c`. Su ejecución en GitHub Actions no está confirmada en este registro. Localmente: 247 pruebas offline aprobadas (`-m "not postgres and not volume"`).
