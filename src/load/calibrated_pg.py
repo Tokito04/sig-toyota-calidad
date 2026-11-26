@@ -19,6 +19,9 @@ def load_calibrated(conn,result):
             cur.execute("SELECT result FROM e3_calibrated_run WHERE package_sha256=%s",(result["package_sha256"],))
             previous=cur.fetchone()[0]
             if previous!=result: raise ValueError("Use fresh database for changed scenario assumptions")
+        for table,expected in (("fact_queja",sum(r["complaints"] for r in result["cohorts"])),("fact_recall",sum(r["recall_associations"] for r in result["cohorts"])),("fact_recall_campana",len({r["campaign_number"] for r in result["campaign_labor_scenarios"]}))):
+            cur.execute("SELECT count(*) FROM "+table)
+            if cur.fetchone()[0]!=expected: raise ValueError("Analytical database contains a different population")
         for r in result["fleet"]:
             cur.execute("SELECT vehiculo_sk FROM dim_vehiculo WHERE make='Toyota' AND lower(model)=lower(%s) AND model_year=%s",(r["model"],r["model_year"]))
             matches=cur.fetchall()
