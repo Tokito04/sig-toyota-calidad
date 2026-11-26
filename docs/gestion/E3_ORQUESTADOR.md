@@ -11,4 +11,4 @@ python -m scripts.run_e3_complete --execute
 Salida: data/e3_runs/complete-<uuid>/gold, ZIP portable y report.json. La publicación usa un directorio de staging y rename en el mismo volumen. No modifica el LATEST de la entrega existente. No se persisten copias temporales de entradas. No se afirma equivalencia con la entrega anterior hasta comparar los CSV; IDs sustitutos pueden variar con el orden de carga. Baseline por defecto por decisión conservadora; --loader optimized opcional.
 ## Validación
 python -m pytest -v tests/test_e3_pipeline.py
-Pruebas unitarias de protección y preflight; ejecución integral con artefactos reales pendiente. Configuración central E3-02 e integración Prefect E3-03 pendientes. Optimización SQL adicional aplazada para ejecución única; se conserva diagnóstico opt-in. No fusionar.
+Pruebas de protección y preflight aprobadas; dos ejecuciones reales success. E3-02 y E3-03 validados localmente, aceptación Prefect externa pendiente. Comparación Gold original: 16/16 equivalentes. Consultar E3_MANUAL_OPERATIVO.md para comandos actuales. Optimización SQL adicional aplazada para ejecución única; se conserva diagnóstico opt-in. No fusionar.
