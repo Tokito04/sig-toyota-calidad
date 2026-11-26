@@ -39,13 +39,13 @@ def test_duplicate_keys(tmp_path):
 def test_missing_dsn(monkeypatch):
     monkeypatch.delenv("E3_REPRO_POSTGRES_DSN",raising=False)
     with pytest.raises(PipelineError) as e:
-        run_pipeline(execute_writes=True)
+        run_pipeline(execute_writes=True,target="local")
     assert e.value.code=="E3-CONFIG-001"
 
 def test_protected_dsn(monkeypatch):
     monkeypatch.setenv("E3_REPRO_POSTGRES_DSN","host=localhost dbname=sig_toyota password=secret")
     with pytest.raises(PipelineError) as e:
-        run_pipeline(execute_writes=True)
+        run_pipeline(execute_writes=True,target="local")
     assert e.value.code=="E3-CONFIG-002"
     assert "secret" not in json.dumps(e.value.as_dict())
 
