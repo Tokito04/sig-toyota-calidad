@@ -116,7 +116,7 @@ def execute(*, dsn, e2_package, taxonomy, ewr, fleet, finance,
         created=False
         try:
             with psycopg.connect(dsn,autocommit=True) as conn:
-                if conn.info.dbname!=TARGET or conn.execute("SELECT current_database()").fetchone()[0]!=TARGET:
+                if conn.info.dbname!=TARGET or conn.execute("SELECT current_database(), host(inet_server_addr())").fetchone() not in ((TARGET,"127.0.0.1"),(TARGET,"::1")):
                     raise ValueError("Unexpected connected database")
                 try:
                     with conn.transaction():
