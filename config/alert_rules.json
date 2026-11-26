@@ -1,0 +1,42 @@
+{
+  "version": "e1-alert-rules-0.1-provisional",
+  "status": "PROVISIONAL: umbrales de demostración propuestos por E1, no calibrados. Requieren validación de P2 (severidad/taxonomía) y P3 (riesgo de decisión).",
+  "rules": [
+    {
+      "id": "ALR-SEV-01",
+      "dataset": "vw_severidad",
+      "metric": "indice_severidad",
+      "operator": ">=",
+      "threshold": 20,
+      "keys": ["model", "model_year", "categoria_taxonomia"],
+      "exclude": {"categoria_taxonomia": ["OTRO"]},
+      "level": "ALTA",
+      "description": "Índice de severidad (incendio 5, choque 3, lesionado 4, fallecido 10) acumulado por modelo, año y categoría.",
+      "warning": "Límite inferior de contribuciones conocidas; revisar quejas_incompletas. Quejas públicas no verificadas."
+    },
+    {
+      "id": "ALR-TASA-01",
+      "dataset": "gold_quejas_produccion",
+      "metric": "reports_per_10k_produced_proxy",
+      "operator": ">=",
+      "threshold": 5,
+      "keys": ["model", "model_year", "complaint_calendar_year"],
+      "exclude": {},
+      "level": "MEDIA",
+      "description": "Quejas por 10 000 unidades producidas (proxy de producción Q4).",
+      "warning": "Proxy de producción, no parque activo ni incidencia poblacional. Sin denominador no se evalúa (no equivale a cero)."
+    },
+    {
+      "id": "ALR-VOL-01",
+      "dataset": "gold_quejas_componentes",
+      "metric": "quejas_asociadas",
+      "operator": ">=",
+      "threshold": 100,
+      "keys": ["categoria_taxonomia", "nhtsa_component_raw"],
+      "exclude": {"categoria_taxonomia": ["OTRO"]},
+      "level": "MEDIA",
+      "description": "Quejas distintas asociadas a un componente.",
+      "warning": "No aditivo entre componentes; una queja puede asociarse a varios."
+    }
+  ]
+}

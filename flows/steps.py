@@ -22,6 +22,7 @@ from pathlib import Path
 
 from scripts.run_e2 import collect, write_outputs
 from src.extract.nhtsa_api import NHTSAClient
+from src.automation.alerts import evaluate_release, load_rules, write_alerts
 from src.load.mongo_loader import load_mongo
 from src.orchestration.interface import run_pipeline
 
@@ -133,6 +134,14 @@ def process_e3(config_path: str | None, *, execute_writes: bool = False,
                target: str = "supabase") -> dict:
     """E3: contrato e1-e3-1. Deja propagar PipelineError (no reintentable)."""
     return run_pipeline(config_path, execute_writes=execute_writes, target=target)
+
+
+def evaluate_alerts(release: str | Path, out_dir: str | Path) -> dict:
+    """E1-04: reglas de umbral sobre un release Gold verificado (sin notificación externa)."""
+    result = evaluate_release(release, load_rules())
+    summary = write_alerts(result, out_dir)
+    return {**summary, "rules_version": result["rules_version"],
+            "release": result["release"], "rule_stats": result["rule_stats"]}
 
 
 def write_report(run_dir: Path, report: dict) -> Path:

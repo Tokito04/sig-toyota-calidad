@@ -1,0 +1,32 @@
+name: E1 orquestación, GenAI y alertas (offline)
+on:
+  push:
+    branches: [feat/orquestacion-ia, main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements-e2.txt -r requirements-e3.txt -r requirements-e1.txt
+      - run: python -m pip check
+      - run: python -m compileall -q flows src scripts tests
+      # Sin red, credenciales ni bases de datos: fixtures sintéticos y proveedor GenAI falso.
+      - run: >-
+          python -m pytest -q
+          tests/test_e1_pipeline_semanal.py tests/test_e1_genai.py tests/test_e1_alerts.py
+          -rs --junitxml=test-results/e1-ci.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e1-test-evidence
+          path: test-results/e1-ci.xml
+          if-no-files-found: warn

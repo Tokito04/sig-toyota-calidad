@@ -54,4 +54,5 @@ Thumbs.db
 /data/e1_runs/
 # E1: clasificaciones GenAI/baseline (pueden contener evidencia textual de narrativas)
 /data/e1_genai/
+/data/e1_alerts/
 *.review.json

@@ -1,4 +1,4 @@
-"""E1 — flow Prefect semanal: extracción → limpieza → carga (E2) → preflight/carga E3.
+"""E1 — flow Prefect semanal: extracción → limpieza → carga (E2) → preflight/carga E3 → alertas.
 
 Ejecución única (modo seguro: Mongo dry-run, E3 preflight sin escrituras)::
 
@@ -62,9 +62,19 @@ def e3_task(config_path: str | None, execute_writes: bool, target: str) -> dict:
     return result
 
 
+@task(name="e1-alertas", retries=0)
+def alerts_task(release: str, out_dir: str) -> dict:
+    summary = steps.evaluate_alerts(release, out_dir)
+    get_run_logger().info("Alertas: %s tickets %s (reglas %s)", summary["tickets"],
+                          summary["by_level"], summary["rules_version"])
+    return summary
+
+
 @flow(name="pipeline-semanal", log_prints=False)
 def pipeline_semanal(mongo_write: bool = False, e3_execute_writes: bool = False,
-                     e3_target: str = "supabase") -> dict:
+                     e3_target: str = "supabase", alerts_release: str | None = None) -> dict:
+    """``alerts_release``: release Gold ya verificado a usar si E3 no publica uno nuevo
+    (p. ej. en modo preflight). Un release nuevo de E3 siempre tiene prioridad."""
     logger = get_run_logger()
     settings = steps.load_settings()
     started = datetime.now(timezone.utc)
@@ -89,6 +99,11 @@ def pipeline_semanal(mongo_write: bool = False, e3_execute_writes: bool = False,
         report["e2_mongo"] = mongo_task(report["e2_extract"]["clean_jsonl"], mongo_write)
         e3 = e3_task(settings.e3_config, e3_execute_writes, e3_target)
         report["e3"] = {k: e3[k] for k in E3_SUMMARY_KEYS if k in e3}
+        release = e3.get("release") if e3.get("status") == "success" else alerts_release
+        if release:
+            report["alerts"] = alerts_task(release, str(run_dir / "alerts"))
+        else:
+            report["alerts"] = {"skipped": "sin_release_gold"}
         report["status"] = "success"
     except PipelineError as exc:
         report["e3"] = exc.as_dict()
@@ -115,9 +130,11 @@ def main() -> None:
     parser.add_argument("--e3-execute-writes", action="store_true",
                         help="Autoriza carga E3 (requiere DSN E3 en el entorno)")
     parser.add_argument("--e3-target", choices=("supabase", "local"), default="supabase")
+    parser.add_argument("--alerts-release",
+                        help="Release Gold E3 existente para alertas si E3 no publica uno nuevo")
     args = parser.parse_args()
     params = {"mongo_write": args.mongo_write, "e3_execute_writes": args.e3_execute_writes,
-              "e3_target": args.e3_target}
+              "e3_target": args.e3_target, "alerts_release": args.alerts_release}
     if args.serve:
         pipeline_semanal.serve(name="semanal", cron=WEEKLY_CRON, parameters=params)
     else:
