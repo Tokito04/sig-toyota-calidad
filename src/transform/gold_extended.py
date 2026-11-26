@@ -22,13 +22,15 @@ SPECS={
 }
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def dump(path,obj):path.write_text(json.dumps(obj,ensure_ascii=False,indent=2,sort_keys=True)+"\n",encoding="utf-8")
-def validate_rows(columns,rows,key,types=None):
+OPTIONAL_KEY_FIELDS={"gold_configuracion_ewr":{"plataforma_ewr","propulsion_ewr","combustible","frenos"}}
+def validate_rows(columns,rows,key,types=None,optional=()):
     ix=[columns.index(k) for k in key.split()]
     seen=set()
     for row in rows:
         if len(row)!=len(columns):raise ValueError("Column count mismatch")
         k=tuple(row[i] for i in ix)
         if None in k or k in seen:raise ValueError("Null or duplicate grain")
+        if any(isinstance(row[i],str) and not row[i].strip() and columns[i] not in optional for i in ix):raise ValueError("Empty required key")
         seen.add(k)
         for i,value in enumerate(row):
             if isinstance(value,str) and (types is None or types.get(columns[i])=="text") and value.lstrip().startswith(("=","+","-","@")):raise ValueError("Unsafe CSV text")
@@ -65,7 +67,7 @@ def read_snapshot(conn):
         for name,(view,key,warning,nature) in SPECS.items():
             c.execute("SELECT * FROM "+view+" ORDER BY "+",".join(key.split()))
             cols=[d.name for d in c.description];types=[d.type_code for d in c.description];rows=c.fetchall()
-            validate_rows(cols,rows,key)
+            validate_rows(cols,rows,key,optional=OPTIONAL_KEY_FIELDS.get("gold_"+name,()))
             data["gold_"+name]=(cols,types,rows,key,warning,nature)
         # Preserve original Gold columns and semantics via existing proposal, not a new C3 version.
         for name,cols in SCHEMAS.items():
@@ -94,7 +96,7 @@ def publish(root,data,meta):
     manifest={"version":"e3-gold-extension-1.0","generated_utc":datetime.now(timezone.utc).isoformat(),"mock":False,"null_encoding":"empty field (empty text also possible)","encoding":"UTF-8","provenance":meta,"datasets":{}}
     try:
         for n,(cols,types,rows,key,warning,nature) in data.items():
-            if key:validate_rows(cols,rows,key)
+            if key:validate_rows(cols,rows,key,optional=OPTIONAL_KEY_FIELDS.get(n,()))
             file=stage/(n+".csv")
             with file.open("w",encoding="utf-8",newline="") as f:
                 w=csv.writer(f);w.writerow(cols)
@@ -123,8 +125,8 @@ def verify_run(run):
         if n.startswith("gold_"):
             key=SPECS[n[5:]][1]
             if d["key"]!=key.split():raise ValueError("Key mismatch")
-            validate_rows(cols,rows,key,d["types"])
-            if any(not r[cols.index(k)] for r in rows for k in key.split()):raise ValueError("Empty key")
+            try:validate_rows(cols,rows,key,d["types"],OPTIONAL_KEY_FIELDS.get(n,()))
+            except ValueError as exc:raise ValueError(f"{n}: {exc}") from exc
         elif cols!=[*SCHEMAS[n],"tipo_dato","advertencia"]:raise ValueError("Legacy schema mismatch")
     return m
 def verify(root):
