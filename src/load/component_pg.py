@@ -7,6 +7,9 @@ def load_components(conn,h,metadata,rows,activate=False):
         c.execute("SELECT run_sha256 FROM component_normalization_run WHERE run_sha256=%s",(h,))
         exists=c.fetchone() is not None
         if not exists:c.execute("INSERT INTO component_normalization_run VALUES(%s,%s::jsonb)",(h,json.dumps(metadata)))
+        for kind,table in (("complaints","fact_queja"),("recalls","fact_recall")):
+            c.execute("SELECT count(*) FROM "+table)
+            if c.fetchone()[0]!=sum(r["kind"]==kind for r in rows):raise ValueError("Fact coverage mismatch")
         expected=set(); links={"queja":set(),"recall":set()}
         for r in rows:
             q=r["kind"]=="complaints"
