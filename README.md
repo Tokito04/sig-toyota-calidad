@@ -2,13 +2,13 @@
 
 > **Proyecto académico** de la Universidad Tecnológica de Panamá (Sistemas de Información Gerencial). No es un sistema oficial de Toyota ni utiliza datos operativos privados de la empresa.
 >
-> **Estado de este repositorio:** estructura inicial creada para revisión; el pipeline, las consultas SQL y el dashboard **no se incluyen ni se consideran probados** en este kit.
+> **Estado:** esta versión incluye el pipeline E2, contratos P1/C1/C2 y la implementación E3 de PostgreSQL/Supabase y Gold. E1/Prefect, GenAI, alertas y aceptación E4 requieren validación conjunta. Consultar PR #1, #2 y #3 para el estado de integración. Los datos reales, paquetes Gold y secretos permanecen fuera de Git.
 
 ## Problema y decisión gerencial
 
 La consolidación tardía de señales de posibles defectos puede retrasar la decisión sobre qué componente, modelo o lote investigar primero. El SIG propuesto busca integrar quejas y recalls públicos con datos operativos **sintéticos**, clasificar narrativas, calcular indicadores y presentar evidencia en Power BI. La relación entre una queja y un recall se trata como **proxy**, nunca como prueba de causalidad.
 
-## Stack previsto en el borrador
+## Stack y arquitectura (alcance académico)
 
 - **Fuentes**: NHTSA Recalls y Complaints; NHTSA Investigations, EPA/fueleconomy.gov y documentos MLIT como fuentes complementarias; datos sintéticos de planta.
 - **Extracción y proceso**: Python; orquestación semanal planteada con Prefect.
@@ -71,7 +71,7 @@ flowchart TD
 
 **No reemplazar los archivos existentes de los demás con plantillas vacías.** P5 debe aportar `src/contracts/schema.sql`, `sql/kpis.sql`, extractor NHTSA y flujo Prefect conforme se validen. P4 aporta el generador sintético y manifest. P6 aporta el clasificador y los artefactos de Power BI. La integración se hace por PR con evidencia de ejecución.
 
-## Cómo iniciar en GitHub
+## Inicio original del repositorio (referencia histórica)
 
 1. Revisar el contenido y decidir con el equipo una licencia para **código propio** (véase `LICENSE.propuesta`). Las licencias de datos de terceros se documentan por separado.
 2. Crear un repositorio vacío de GitHub, preferiblemente **privado** mientras se revisa qué se puede publicar.
@@ -86,7 +86,7 @@ git remote add origin https://github.com/USUARIO/REPOSITORIO.git
 git push -u origin main
 ```
 
-Reemplazar `USUARIO/REPOSITORIO` por la ruta real. **Estos comandos no se han ejecutado ni se ha creado un repositorio remoto.**
+Reemplazar `USUARIO/REPOSITORIO` por la ruta real. **Referencia histórica:** el repositorio remoto ya existe. No repetir git init ni agregar datos locales; clonar el repositorio existente.
 
 ## Seguridad mínima
 
@@ -99,3 +99,10 @@ Ejecute `python scripts/verificar_kit.py` para validar que este kit contiene doc
 ## Estado
 
 Los archivos de este kit son **borradores/propuestas de P1**, no evidencia de que los entregables GOB-01, GOB-02, GOB-03 o DAT-03 estén concluidos. Véase `docs/gestion/seguimiento_p1.md` para aprobaciones y dependencias.
+
+## Integración E2/P1/E3 — 26/11/2026
+- E2: [guía](docs/gestion/E2_GUIA_EJECUCION.md) y [API](docs/fuentes/E2_fuente_api_nhtsa.md). 200 quejas y 38 asociaciones en el MVP v3; E3 documenta v4 ampliado de 3197 quejas, 56 asociaciones y 25 campañas. Datos no incluidos.
+- P1: C1 y C2 congelados en src/contracts/schema.sql y sql/kpis.sql; el generador histórico P4 es fixture sintético, no parque observado.
+- E3: [manual operativo](docs/gestion/E3_MANUAL_OPERATIVO.md), [acta](docs/gestion/E3_ACTA_CIERRE.md), [contrato E1/E3](docs/contratos/E1_E3_PIPELINE.md) y [Gold E3/E4](docs/contratos/E3_E4_GOLD_EXTENSION_1.md). Reproducción Supabase con destino autorizado y TLS; preflight sin escrituras por defecto. Gold ampliado de 16 CSV separado de C3. No ejecutar cargas reales como prueba de integración.
+- Instalar dependencias conjuntas: `python -m pip install -r requirements-e2.txt -r requirements-e3.txt`; CI usa PostgreSQL desechable, sin credenciales reales. No usar la base analítica para pruebas.
+- Revisar el workflow .github/workflows/e3-ci.yml para la suite conjunta. El resultado de CI no demuestra despliegue integral, aprobación de E1/E4, ni verificación independiente de Atlas/Supabase.

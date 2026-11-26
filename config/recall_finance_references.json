@@ -1,0 +1,24 @@
+{
+  "version": "1.0",
+  "price_period": "2026-06",
+  "rate": "50.25",
+  "rse": "3.0",
+  "rate_scope": "BLS ECEC private industry full-time installation maintenance repair occupations, compensation not shop billing",
+  "rate_source": "https://www.bls.gov/web/ecec/ecec-rse.pdf",
+  "coverage_source": "https://www.nhtsa.gov/sites/nhtsa.gov/files/2025-01/recall-completion-rates-report-update-01172025.pdf",
+  "coverage_scope": "major light vehicle manufacturers 2010–2022, fifth quarter; 52/69 annual extrema and 61 aggregate; not Toyota campaign actuals",
+  "coverage": {
+    "0.25": "stress",
+    "0.50": "stress",
+    "0.52": "historical_group_min",
+    "0.61": "historical_group_aggregate",
+    "0.69": "historical_group_max",
+    "1.00": "full_hypothetical"
+  },
+  "hours": [
+    "1",
+    "2"
+  ],
+  "hours_kind": "hypothetical",
+  "actual_copq": null
+}

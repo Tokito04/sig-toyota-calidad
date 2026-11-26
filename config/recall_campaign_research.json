@@ -1,0 +1,306 @@
+{
+  "version": "1.0-research",
+  "review_date": "2026-11-26",
+  "package_sha256": "f0d24a950b04bcb41b1c4b9bd16eb84258cf917263693acf6b7305c41d0f0e7d",
+  "expected_campaigns": 25,
+  "identified_campaigns": 24,
+  "unidentified_campaigns": 1,
+  "warning": "Documented reimbursement hours are not observed labor or complete campaign bounds. No automatic use in 007. Secondary copies need primary corroboration; not all PDF screenshots available.",
+  "campaigns": [
+    {
+      "campaign_number": "19V877000",
+      "status": "secondary_reproduction",
+      "source_url": "https://toyota.oemdtc.com/487/safety-recall-19ta22-certain-rear-seat-belt-locks-may-become-inoperative-2019-2020-toyota-c-hr-2020-corolla-corolla-hybrid/",
+      "locator": "Warranty Reimbursement Procedure",
+      "documented_flat_rate_hours": [
+        "0.2",
+        "0.8",
+        "0.9",
+        "1.0",
+        "0.7"
+      ],
+      "scope": "Corolla/HV and C-HR; inspection or replacement",
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "20V064000",
+      "status": "manufacturer_document",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2020/RCMN-20V064-7865.pdf",
+      "locator": "PDF page 9",
+      "documented_flat_rate_hours": [
+        "0.5",
+        "0.6"
+      ],
+      "scope": "Inspection only; engine replacement time missing",
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "20V286000",
+      "status": "secondary_reproduction",
+      "source_url": "https://toyota.oemdtc.com/741/safety-recall-20ta08-potential-loss-of-vehicle-control-due-to-front-lower-suspension-arm-separation-2019-2020-toyota-rav4-rav4-hybrid/",
+      "locator": "Warranty Reimbursement Procedure",
+      "documented_flat_rate_hours": [
+        "3.1"
+      ],
+      "scope": "Both lower arms",
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "20V373000",
+      "status": "secondary_reproduction",
+      "source_url": "https://toyota.oemdtc.com/756/20ta11-loss-of-electric-power-steering-assist-2019-2020-toyota-rav4-2020-rav4-hybrid/",
+      "locator": "Warranty Reimbursement Procedure",
+      "documented_flat_rate_hours": [
+        "5.1"
+      ],
+      "scope": "Steering gear",
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "20V682000",
+      "status": "manufacturer_document",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2020/RCMN-20V682-5011.pdf",
+      "locator": "PDF page 19",
+      "documented_flat_rate_hours": [
+        "1.4",
+        "1.5",
+        "1.6",
+        "1.7",
+        "1.8",
+        "1.9",
+        "2.1",
+        "2.4",
+        "2.5",
+        "2.6",
+        "2.7",
+        "2.9",
+        "3.4"
+      ],
+      "scope": "Selected Toyota variants; combined 20V012/20V682 letter; not exhaustive campaign population",
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "20V734000",
+      "status": "hours_not_verified",
+      "documented_flat_rate_hours": [],
+      "source_url": null,
+      "locator": null,
+      "scope": null,
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "21V734000",
+      "status": "secondary_reproduction",
+      "source_url": "https://toyota.oemdtc.com/951/2022-toyota-prius-prius-prime-safety-recall-21ta07-vehicle-may-lose-motive-power-while-driving/",
+      "locator": "Warranty Reimbursement Procedure",
+      "documented_flat_rate_hours": [
+        "0.7"
+      ],
+      "scope": "Hybrid ECU",
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "22V519000",
+      "status": "manufacturer_document",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2022/RCMN-22V519-6778.pdf",
+      "locator": "PDF page 7",
+      "documented_flat_rate_hours": [
+        "0.2",
+        "0.4"
+      ],
+      "scope": "Inspection or adjustment",
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "23V432000",
+      "status": "manufacturer_document",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2023/RCMN-23V432-5241.pdf",
+      "locator": "PDF page 7",
+      "documented_flat_rate_hours": [
+        "0.4",
+        "0.9"
+      ],
+      "scope": "No-damage operations; damaged parts require separate approval",
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "23V480000",
+      "status": "manufacturer_document",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2023/RCMN-23V480-1287.pdf",
+      "locator": "printed page 7",
+      "documented_flat_rate_hours": [
+        "0.4",
+        "1.2"
+      ],
+      "scope": "Toyota spiral cable; Lexus not covered by this table",
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "23V485000",
+      "status": "hours_not_verified",
+      "documented_flat_rate_hours": [],
+      "source_url": null,
+      "locator": null,
+      "scope": null,
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "23V865000",
+      "status": "manufacturer_document",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2023/RCMN-23V865-7613.pdf",
+      "locator": "PDF page 7, visually checked",
+      "documented_flat_rate_hours": [
+        "0.4",
+        "1.4",
+        "1.5",
+        "1.6"
+      ],
+      "scope": "Toyota models; Lexus not covered by this table; inspection vs replacement",
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "24V128000",
+      "status": "manufacturer_document",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2024/RCMN-24V128-7179.pdf",
+      "locator": "printed page 7",
+      "documented_flat_rate_hours": [
+        "1.1"
+      ],
+      "scope": "Rear seat frame",
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "24V274000",
+      "status": "manufacturer_document",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2024/RCMN-24V274-7747.pdf",
+      "locator": "printed page 7",
+      "documented_flat_rate_hours": [
+        "1.4"
+      ],
+      "scope": "Four operation variants; subsequent 26V049 requires new remedy",
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "24V548000",
+      "status": "hours_not_verified",
+      "documented_flat_rate_hours": [],
+      "source_url": null,
+      "locator": null,
+      "scope": null,
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "24V878000",
+      "status": "hours_not_verified",
+      "documented_flat_rate_hours": [],
+      "source_url": null,
+      "locator": null,
+      "scope": null,
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "24V911000",
+      "status": "hours_not_verified",
+      "documented_flat_rate_hours": [],
+      "source_url": null,
+      "locator": null,
+      "scope": null,
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "25V040000",
+      "status": "manufacturer_document",
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2025/RCMN-25V040-6553.pdf",
+      "locator": "Warranty Reimbursement",
+      "documented_flat_rate_hours": [
+        "0.4",
+        "1.2"
+      ],
+      "scope": "Toyota spiral cable; Lexus not covered by this table",
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "25V577000",
+      "status": "hours_not_verified",
+      "documented_flat_rate_hours": [],
+      "source_url": null,
+      "locator": null,
+      "scope": null,
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "25V595000",
+      "status": "hours_not_verified",
+      "documented_flat_rate_hours": [],
+      "source_url": null,
+      "locator": null,
+      "scope": null,
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "25V744000",
+      "status": "hours_not_verified",
+      "documented_flat_rate_hours": [],
+      "source_url": null,
+      "locator": null,
+      "scope": null,
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "26V049000",
+      "status": "hours_not_verified",
+      "documented_flat_rate_hours": [],
+      "source_url": null,
+      "locator": null,
+      "scope": null,
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "26V110000",
+      "status": "hours_not_verified",
+      "documented_flat_rate_hours": [],
+      "source_url": null,
+      "locator": null,
+      "scope": null,
+      "eligible_for_campaign_mean": false
+    },
+    {
+      "campaign_number": "26V256000",
+      "status": "hours_not_verified",
+      "documented_flat_rate_hours": [],
+      "source_url": null,
+      "locator": null,
+      "scope": null,
+      "eligible_for_campaign_mean": false
+    }
+  ],
+  "toyota_completion_5q": {
+    "source_url": "https://www.nhtsa.gov/sites/nhtsa.gov/files/2025-01/recall-completion-rates-report-update-01172025.pdf",
+    "locator": "Appendix A Table 3",
+    "rates_percent": {
+      "2010": 72.6,
+      "2011": 66.5,
+      "2012": 62.1,
+      "2013": 54.6,
+      "2014": 58.6,
+      "2015": 41.5,
+      "2016": 51.7,
+      "2017": 53,
+      "2018": 69.2,
+      "2019": 63.4,
+      "2020": 69.9,
+      "2021": 57.4,
+      "2022": 90.3
+    }
+  },
+  "completion_observations": [
+    {
+      "campaign_number": "20V682000",
+      "period": "2025-1 to 2025-4",
+      "submission_date": "2026-01-21",
+      "population": 1525742,
+      "remedied": 1380818,
+      "source_url": "https://static.nhtsa.gov/odi/rcl/2020/RCLYLY-20V682-6008.pdf"
+    }
+  ]
+}

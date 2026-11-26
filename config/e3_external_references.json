@@ -1,0 +1,41 @@
+{
+  "version": "1.0",
+  "reviewed_on": "2026-11-26",
+  "labor": {
+    "manufacturing": {
+      "value": "59.23",
+      "rse_percent": "3.7",
+      "scope": "private industry manufacturing, all occupations",
+      "table": "5, all workers"
+    },
+    "repair": {
+      "value": "50.25",
+      "rse_percent": "3.0",
+      "scope": "private industry full-time installation, maintenance and repair occupations, all industries",
+      "table": "5, full-time workers"
+    }
+  },
+  "sources": {
+    "bls": "https://www.bls.gov/news.release/ecec.t05.htm",
+    "bls_rse": "https://www.bls.gov/web/ecec/ecec-rse.htm",
+    "ewr": "https://catalog.data.gov/dataset/nhtsas-office-of-defects-investigation-odi-early-warning-reporting-ewr",
+    "ewr_public": "https://www.nhtsa.gov/early-warning-reporting/ewr-frequently-asked-questions",
+    "survival": "https://www.sciencedirect.com/science/article/pii/S0965856424000302",
+    "warranty": "https://www.sec.gov/Archives/edgar/data/1094517/000119312526264811/d101983d20f.htm",
+    "confidential": "https://www.transportation.gov/regulations/federal-register-documents/E7-20368",
+    "asq": "https://asq.org/quality-resources/cost-of-quality",
+    "completion": "https://www.nhtsa.gov/resources-related-investigations-and-recalls/annual-recall-reports",
+    "sales": "https://pressroom.toyota.com/toyota-motor-north-america-reports-2025-u-s-sales-results/",
+    "registrations": "https://afdc.energy.gov/vehicle-registration"
+  },
+  "period": "2026-06",
+  "scenario_hours": [
+    "1",
+    "2"
+  ],
+  "scenario_coverage": [
+    "0.25",
+    "0.5",
+    "1"
+  ]
+}

@@ -11,8 +11,6 @@ __pycache__/
 .ruff_cache/
 # Datos: nunca versionar datos crudos / identificables
 /data/raw/
-/data/interim/
-/data/gold/
 /data/clean/
 /data/processed/
 /data/private/
@@ -26,3 +24,28 @@ __pycache__/
 .DS_Store
 Thumbs.db
 .ipynb_checkpoints/
+
+# E3: resultados locales, no publicar datos de ejecución
+/data/synthetic/
+/data/interim/
+/data/gold/
+
+/data/gold_v3/
+/data/mock_gold/
+
+/test-results/
+/e3-test-results.xml
+
+/data/e3_runs/
+
+/data/calibrated/
+
+/data/mock_gold_legacy/
+
+# Extended Gold releases and local handoff artifacts
+/data/gold_extended/
+/Gold_E3_Extension_*.zip
+/component_audit.json
+/taxonomy_provisional.json
+
+/config/e3_pipeline.json

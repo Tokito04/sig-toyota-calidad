@@ -1,0 +1,85 @@
+{
+  "version": "1.0",
+  "sources": {
+    "epa": {
+      "url": "https://www.epa.gov/sites/default/files/2020-11/documents/420r20023.pdf",
+      "locator": "Appendix C, Table C-1, printed p.171",
+      "available_by": "2020-11-30",
+      "kind": "annual_conditional",
+      "PC": [
+        "0.997",
+        "0.997",
+        "0.997",
+        "0.993",
+        "0.990",
+        "0.986",
+        "0.981"
+      ],
+      "MP": [
+        "0.991",
+        "0.991",
+        "0.991",
+        "0.986",
+        "0.981",
+        "0.976",
+        "0.970"
+      ]
+    },
+    "doe": {
+      "url": "https://www.energy.gov/sites/default/files/2022-10/VTO_2021_APR_ANALYSIS_REPORT_FINAL_compliant.pdf",
+      "locator": "p.8 Tables I.1.1 and I.1.2",
+      "available_by": "2022-10-31",
+      "kind": "logistic_marginal",
+      "classes": {
+        "PC": [
+          "16.2",
+          "0.200"
+        ],
+        "MP": [
+          "18.6",
+          "0.197"
+        ]
+      },
+      "powertrains": {
+        "HEV": [
+          "18.3",
+          "0.152"
+        ],
+        "EBP": [
+          "13.4",
+          "0.183"
+        ],
+        "PHV": [
+          "10.7",
+          "0.632"
+        ]
+      }
+    },
+    "academic": {
+      "url": "https://www.sciencedirect.com/science/article/pii/S0965856424000302",
+      "role": "context only"
+    },
+    "registrations": {
+      "url": "https://highways.fhwa.dot.gov/policy/publications/policy-information/highway-statistics-2024",
+      "role": "aggregate context only"
+    },
+    "energy": {
+      "url": "https://data.transportation.gov/Roadways-and-Bridges/Motor-Vehicle-Registration-Data-by-Energy-Source-2/utf2-qtaq",
+      "role": "aggregate context only"
+    },
+    "nhtsa": {
+      "url": "https://static.nhtsa.gov/odi/ewr/Documents/EWRVehicleCompendium.pdf",
+      "role": "regulatory type codes; not proof of statistical class equivalence"
+    }
+  },
+  "population_equivalence": "unverified",
+  "registration_fraction": null,
+  "review": {
+    "date": "2026-11-26",
+    "status": "conditional_sensitivity_only",
+    "epa_population": "IHS registrations 1977–2002; generic rates, not active MOVES3 runtime calculation",
+    "class_mapping": "PC to passenger car; MP to light truck/SUV as provisional sensitivity proxy only",
+    "age": "calendar report year minus model year; not elapsed time since registration",
+    "approval": "E3 approved; P1 concurrence reported by E3, email not independently inspected"
+  }
+}
