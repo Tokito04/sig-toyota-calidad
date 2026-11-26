@@ -37,3 +37,5 @@ Thumbs.db
 /e3-test-results.xml
 
 /data/e3_runs/
+
+/data/calibrated/
