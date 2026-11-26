@@ -11,3 +11,6 @@
 !tests/**
 **/__pycache__/
 **/*.pyc
+
+!config/
+!config/synthetic_assumptions.json
