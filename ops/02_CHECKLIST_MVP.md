@@ -10,12 +10,12 @@
 - [ ] E1-06 Actualizar README/ADRs/registro de evidencia **solo después de pruebas** y redactar limitaciones.
 
 ## E2 — Ingesta y privacidad
-- [ ] E2-01 Probar API NHTSA (complaints y recalls) y documentar versión/campos.
+- [x] E2-01 Probar API NHTSA (complaints y recalls) y documentar versión/campos. **Evidencia:** `docs/fuentes/E2_fuente_api_nhtsa.md`.
 - [x] E2-02 Extraer lote pequeño reproducible de al menos 200 quejas si los datos están disponibles. **Evidencia:** 200 quejas y 38 recalls procesados en 2026-11-25; muestreo no representativo.
 - [x] E2-03 Definir tercera estructura y **formato** distinto e implementarlo (p. ej. PDF oficial y extracción textual), verificando licencias. **Evidencia:** dos PDF Part 573 reales, nueve entradas cotejadas y privacidad de la salida revisada.
-- [ ] E2-04 Aplicar normalización, deduplicación, eliminación de PII y pruebas de saneamiento.
-- [ ] E2-05 Cargar documentos saneados a MongoDB Atlas; registrar conteos, consulta y tamaño.
-- [ ] E2-06 Entregar a E3 datasets saneados y claves para cargas SQL.
+- [x] E2-04 Aplicar normalización, deduplicación, eliminación de PII y pruebas de saneamiento. **Alcance:** lote evaluado de 238 registros y dos PDF; revisión de 14 componentes recall y 42 pruebas CI. No certifica anonimización absoluta.
+- [x] E2-05 Cargar documentos saneados a MongoDB Atlas. **Cierre operativo:** 238 documentos iniciales, índice único y permisos mínimos confirmados por operador, actualización de recalls confirmada. Conteo/valores posteriores y tamaño no verificados independientemente; seguimiento de demostración pendiente.
+- [x] E2-06 Entregar a E3 datasets saneados y claves para cargas SQL. **Aceptación operativa de E3 comunicada por el usuario el 26/11/2026**; paquete v3 validado, E3 documenta integración v4. No implica aprobación de C1/C2/ADR por P1/P2.
 
 ## E3 — PostgreSQL, sintéticos y Gold
 - [ ] E3-01 Revisar PR #1; aceptar o reemplazar el supuesto de `model_year` con prueba.
@@ -61,7 +61,7 @@
 | 2026-11-25 | E2-05 | E2 (desarrollo asistido) | `src/load/mongo_loader.py` | Validación y modo dry-run probados; **Atlas real pendiente** |
 | 2026-11-25 | E2-06 | E2 (desarrollo asistido) | `docs/gestion/E2_GUIA_EJECUCION.md` | Contrato de salida documentado; **E3 debe aceptar con datos reales** |
 
-Ninguna casilla E2-01...E2-06 se marca completamente finalizada porque todas requieren validación externa adicional. No confundir un test unitario exitoso con extracción, conexión o integración real.
+**Nota histórica (estado inicial del 25/11):** en ese momento las casillas E2-01...E2-06 requerían validación externa adicional. No confundir un test unitario exitoso con extracción, conexión o integración real.
 
 ## Evidencia E2 adicional — 2026-11-25 (extracción real)
 | Fecha | ID | Ejecutor real | Evidencia | Resultado |
@@ -314,3 +314,10 @@ El operador confirmó la ejecución de `python -m scripts.prepare_handoff_e3 --a
 - Los booleanos `privacy_manual_review_required=true` y `atlas_write_performed=false` son salvaguardas/estado de la ejecución del preparador; no desmienten las confirmaciones externas. `ready_for_direct_c1_load=false` sigue siendo obligatorio.
 
 **Paquete para revisión:** compartir por canal seguro los CSV de staging, conflictos, contexto PDF, CSV/resumen de cantidades de campaña, manifiestos y registro DQ; conservar JSONL originales/analíticos como evidencia local y facilitarlos solo si E3 los necesita por canal autorizado. Si se transfiere un subconjunto, declarar qué archivos se omiten y verificar los hashes de los recibidos según handoff_validation.json; no afirmar verificación de todos los archivos ausentes. Mantener una fila de cantidad por campaña, nunca por vehículo; los 8 conflictos no son duplicados técnicos. No publicar datos reales en GitHub ni realizar INSERT directo.
+
+## Cierre E2 y revisión previa a fusión — 2026-11-26
+El usuario comunica que E3 ya validó la entrega y solicita integrar PR #2. Se registra la aceptación operativa por esa confirmación; no consta un review formal de GitHub. Estado vigente: seis actividades E2 cerradas en su alcance MVP, con reservas de auditoría Atlas posterior y controles de integración conjunta. La evidencia histórica anterior permanece como registro, no como pendientes vigentes.
+- PR #2 revisado en b32f7dab915b60a968102bffcfebb2f33b3ba6b8: 154 commits por delante y 0 por detrás de main, mergeable=true. CI run 45716715359: 42 passed in 0.95s, success. Sin archivos de datos ni secretos detectados entre los paths del diff; no es auditoría exhaustiva del historial.
+- E3 tiene su propio contrato v4 y ADR 0012 en feat/e3-sql-gold. El cierre técnico E3 y PR #3 reportan 3197 quejas, 56 asociaciones de recall, 25 campañas, 4456 enlaces de queja, 56 de recall y 8 cadenas pendientes de clasificación. Son resultados reportados por E3/operador; no se inspeccionó el paquete local v4. No es necesario regenerar exclusivamente para multicomponente.
+- E2 conserva cadenas de componente sin separar; los nombres pueden contener comas internas y jerarquías con dos puntos. Deduplicación last-wins puede perder componentes si se repite identidad con valores diferentes; el lote inicial reportó cero descartes por deduplicación, no se garantiza ausencia de pérdidas en nuevos lotes. E3 valida segmentación por catálogo y conserva originales recibidos. No replicar indicadores al cruzar tablas puente.
+- La fusión de E2 solo integra código/documentación. No autoriza carga directa C1, narrativas a GenAI, migraciones E3, ni certifica el cierre integral de E1/E3/E4. Mantener PR #1 y #3 sin fusionar, y dejar sus aprobaciones a los responsables.
