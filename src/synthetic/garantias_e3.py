@@ -1,4 +1,4 @@
-"""Garantías académicas ficticias, separadas del generador P4 original."""
+"""Fixture de garantías exclusivamente para pruebas; no usar en análisis NHTSA."""
 import csv
 from datetime import date
 from decimal import Decimal
