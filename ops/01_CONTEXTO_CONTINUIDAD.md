@@ -1,5 +1,118 @@
 # Contexto de continuidad — SIG Toyota
-**Actualizado:** 2026-11-25 (contexto consolidado tras E2) · Uso: permitir a otro integrante o una sesión posterior continuar sin reconstruir el historial.
+**Actualizado:** 2026-11-26 · Consolidación E3 posterior a integración en main. Leer primero el estado vigente; las notas anteriores se conservan como historial, no como instrucciones operativas actuales.
+
+## 0. Estado vigente y reglas para el siguiente agente
+
+Proyecto académico UTP, SIG Toyota USA para priorización temprana de defectos, no sistema oficial de Toyota ni acceso a sus costos/operaciones internas. Rúbrica 35% documento, 40% tecnología, 25% presentación. Roles académicos P1 tecnología/liderazgo, P2 calidad, P3 finanzas, P4 planta, P5 datos, P6 BI/IA; ejecutores reales E1 integración/Prefect/GenAI, E2 ingesta/PII/Mongo, E3 SQL/datos/Gold, E4 Power BI. No confundir roles académicos con autoría real.
+
+**Estado GitHub verificado el 26/11/2026:** repositorio privado `Tokito04/sig-toyota-calidad`. PR #1 (C1/C2/P4), #2 (E2) y #3 (E3) cerrados y fusionados en `main`. PR3 HEAD `0c3cf1643aa5426144a734d8cea1e107ca1a2910`, merge `46137686a870d65a035595f33287fbfb07a7ad4c` el 26/11 a las 22:56:45 UTC. CI de integración del HEAD: E3 #393 run 45907811858, **238 passed in 16.13s**; E2 #178 run 45907811944, **42 passed in 0.97s** (logs consultados). No sumar los conteos: hay suites compartidas. [PR3](https://github.com/Tokito04/sig-toyota-calidad/pull/3), [CI E3](https://github.com/Tokito04/sig-toyota-calidad/actions/runs/45907811858), [CI E2](https://github.com/Tokito04/sig-toyota-calidad/actions/runs/45907811944).
+
+E3: desarrollo funcional **cerrado y congelado** por decisión del responsable, acta `docs/gestion/E3_ACTA_CIERRE.md`. La autorización posterior de integración sustituye las advertencias históricas de no fusionar PR1/PR3. No deducir aceptación de Power BI, Prefect, GenAI, alertas, permisos mínimos o revisión metodológica P2 por el mero merge. Antes de trabajar, consultar HEAD/PR/CI actuales; no reabrir E3 salvo incidencia demostrada o cambio aprobado. No editar contratos congelados ni alterar históricos para simular resultados. No usar datos privados, inventar hechos ni publicar credenciales, JSONL reales, ZIP Gold o datos generados en Git. 
+
+## 1. Arquitectura acordada
+
+NHTSA complaints/recalls (JSON, CSV estructurados, PDF Part 573) → E2 raw restringido y saneamiento/PII → MongoDB Atlas (documentos estructurados sin narrativas por defecto) y paquete versionado → E3 Python/Psycopg → Supabase PostgreSQL (único destino de despliegue) → CSV Gold + manifiesto → E4 Power BI. E1 debe integrar Prefect y clasificación GenAI con revisión humana y alertas; no afirmar que esa integración funciona hasta tener evidencia. E3 no descarga datos durante reproducción. EWR NHTSA y referencias externas EPA/DOE/BLS alimentan análisis explícitamente condicionales. Datos sintéticos P4 se conservan para pruebas y ejercicios; no se confunden con datos operativos observados.
+
+## 2. Historial técnico E3 y decisiones
+
+### 2.1 Contratos, carga SQL y granularidad
+- Preservados C1 `src/contracts/schema.sql`, C2 `sql/kpis.sql` y columnas C3; extensiones/propuestas separadas, no redefinir silenciosamente indicadores originales. C1: dimensiones vehículo/componente/fecha/planta; hechos queja/recall/retrabajo/garantía/parque; param_costos. C2: vw_tiempo_deteccion, vw_quejas_por_10k, vw_severidad, vw_copq.
+- P4: fixture semilla 20261119, supuesto model_year=año producción para retrabajo documentado. Generador inicial 330 parque, 4575 retrabajo, 2 parámetros; exclusivamente fixture. 
+- Carga baseline `src/load/pg_loader.py`, `e2_pg_loader.py`; COPY `pg_loader_fast.py`, `e2_pg_loader_fast.py`. Validación de identidad, fechas, taxonomía, duplicados idénticos frente a contradicciones, transacción/advisory lock, rollback, upsert. No elegir arbitrariamente un registro contradictorio. ODI único por queja; campaña puede tener varios vehículos. Totales de unidades de campaña nunca se replican por modelo.
+- Migraciones 001–007, aplicadas en orden por `src/load/e3_migrations.py`:
+  001 granularidad retrabajo, recall campaña+vehículo, dimensión componente; 002 índices; 003 fact_recall_campana y FK/consistencia, contexto PDF separado; 004 producción EWR; 005 supervivencia condicional; 006 puentes multicomponente y auditoría; 007 exposición laboral de recall. No aplicar a ciegas sobre BD existente. C2 permanece histórico; vistas propuestas `sql/kpis_e3_propuesta.sql` y `sql/kpis_e3_campana_v3.sql`.
+- Tiempo detección: primera queja compatible mismo vehículo/categoría y fecha <= recall, excluye OTRO, sin causalidad ni tiempo interno de respuesta; si no hay pareja NULL. Severidad conserva incompletitud, no asumir lesiones/desenlace 0 si faltan. Quejas por 10k requiere denominador compatible; COPQ real desconocido si no hay costos observados.
+
+### 2.2 Handoff E2 v3 → v4
+Primera muestra v3: 200 quejas, 38 asociaciones recall, 16 campañas; hashes, identidad, PDF contextual y corrección DQ-FECHA-01 de fecha 1969 a NULL analítico, original conservado. No confundir con lote final. Se detectó sesgo de límite global; se amplió cobertura por cohorte a Corolla, Camry, RAV4, Prius, bZ4X × MY2020–2026 (35 consultas/cohortes de modelo-año, incluyendo vacías). Operador reportó 3197 quejas, 56 asociaciones, 25 campañas, cero truncamientos/errores de extracción. No representa universo NHTSA ni población Toyota.
+- `scripts/prepare_e2_v4.py`, `src/transform/e2_consolidate_v4.py`, `src/quality/e2_package_v4.py`, `src/load/e2_package_v4.py`, contrato `docs/contratos/E2_E3_v4.md`. Paquete `data/interim/e2/handoff_v4`: manifest_v4.json, original.jsonl, analytical.jsonl, dq_changes.json, campaign_units.json, provenance.json, pdf_context.json. Verificar los 7 archivos y no mezclarlos. Consulta campaignNumber para total de unidades; PDF contexto no atribuye unidades a vehículo. DQ-FECHA-04: inválida, futura al corte, <1900, incidente anterior MY-2 o posterior queja → NULL analítico y registro original/motivo; 8 cambios reportados en lote final. Umbral MY-2 es criterio del equipo, no regla NHTSA. Taxonomía provisional autorizada para trabajo por P2 según operador; aprobación metodológica definitiva no inferida.
+- Digest v4 `f0d24a950b04bcb41b1c4b9bd16eb84258cf917263693acf6b7305c41d0f0e7d`. Taxonomía local `taxonomy_provisional.json` SHA256 `437d57072d9c999431391b8ee6d045b9ff628b50488a9ec86113ad85bb9d2c9f`. No regenerar con datos nuevos si se pretende reproducir exactamente; pedir al operador los insumos congelados por canal autorizado. No hay garantía de que estén en Git.
+- Riesgo upstream: deduplicación last-wins en ingesta E2 puede esconder contradicciones antes de v4; los controles de E3 no certifican aquello que ya se descartó. No exportar narrativas o PII.
+
+### 2.3 Datos sintéticos y referencias
+Se descartó el uso de números aleatorios como fundamento de conclusiones gerenciales. `src/synthetic/profile_nhtsa.py`, `calibrated_generator.py`, `evidence_scenarios.py`, `config/synthetic_assumptions.json`, `config/e3_external_references.json`, ADR0008: escenarios deterministas, supuestos explícitos, sin fabricar parque activo/producción de planta/garantías. P4 histórico solo para fixtures. Gold ampliado exige fact_parque, fact_retrabajo, fact_garantia y param_costos sin filas; no convertir falta de información en 0 monetario. No combinar fixtures con entrega real.
+
+### 2.4 EWR: producción acumulada
+`src/extract/ewr_production.py`, `src/transform/ewr_production.py`, `src/quality/ewr_dimensional.py`, `src/load/ewr_pg.py`, `scripts/run_ewr_e3.py`, `scripts/load_ewr_e3.py`, ADR0009, migración004. API NHTSA EWR productions, fabricante164, categoría L; 2019Q1–2026Q2, 30 periodos, 827 segmentos, 1050 snapshots, 49 configuraciones, 499 grupos con datos y 551 sin datos. Cohortes por nombre exacto y año-modelo; no alias bZ sin aprobación. Control de segmentos de propulsión/plataforma, no sumar clasificaciones solapadas sin regla. Revisiones de reportes pueden ser negativas; delta no equivale a flujo trimestral. Q4 del año calendario de queja cuando disponible y compatible; 2026 parcial no tasa anual completa. 123 combinaciones de quejas, 98 denominadores de producción proxy reportados. Producción acumulada no parque circulante. Artefacto local `data/calibrated/ewr_production.json`, SHA256 `8fd6c7b15054a4dbd0fa7c8a7f3bbbb0f5668d434454c470be35d237ebd596b6`. No sumar snapshots de diferentes trimestres.
+
+### 2.5 Supervivencia condicional
+Migración005, `config/fleet_survival_sources.json`, `src/synthetic/fleet_survival.py`, `src/load/fleet_pg.py`, ADR0010. Referencias EPA/DOE, curvas de supervivencia por clase/propulsión/edad, 56 parámetros; 338 combinaciones condicionales calculables y 72 tasas reportadas. Escenarios bajo/central/alto, no intervalos de confianza poblacional ni parque observado. `active_fleet_estimate` y `active_fleet_rate` permanecen NULL. Referencia SHA256 `a7f1c778ccf5b9f967e0ab5ba953ad2490f573256b5cec710b8cafa6a5281145`.
+
+### 2.6 Normalización multicomponente
+Migración006, ADR0012, `src/transform/component_normalization.py`, `src/load/component_pg.py`, `component_pg_fast.py`. Normalización delimitadores/jerarquía y catálogo de átomos, no dividir arbitrariamente etiquetas NHTSA con coma o dos puntos. Ambiguos/desconocidos/sin valor a revisión; sin asociaciones inventadas. 3253 registros auditados, 4456 enlaces queja, 56 recall, 8 pendientes reportados. Run SHA256 `f89d853ab4011ce858cc8476db84b430424b922bfe0c16bae5fe8d9194ce9763`. Una queja puede aparecer en varios componentes; no sumar para obtener personas/quejas/campañas únicas. Los CSV agregados no permiten segmentar por modelo ni deduplicar entre componentes. `componente_sk` es sustituto local; usar run_sha256 + nhtsa_component_raw + categoria_taxonomia al comparar releases.
+
+### 2.7 Finanzas
+Migración007, ADR0011, `config/recall_finance_references.json`, `src/load/recall_finance.py`, `scripts/load_recall_finance_e3.py`. P3 dio visto bueno al ADR según operador. 25 campañas × 12 alternativas = 300 filas; 12 agregados portafolio. Tarifa de reparación de referencia BLS $50.25/h USD junio 2026; RSE 3%, límites de tarifa ±1.96×3%; 1/2 horas hipotéticas, coberturas 25/50/52/61/69/100%. 52/61/69 referencias históricas generales, no probabilidades particulares Toyota. Fórmula unidades potenciales × cobertura × horas × tarifa. 4,710,109 unidades sumadas entre campañas, no vehículos únicos; solapamiento posible. Escenario 61%/1h $144,376,616.16 central según salida operador. No sumar alternativas, no atribuir unidades ni costos a modelo. Costos internos reales y COPQ real NULL. Investigación documental de reparación parcial; `config/recall_campaign_research.json` es registro de investigación, no afirmar que todas las fuentes/tiempos se verificaron. Referencia SHA256 `90c1f6685b4b4dfad3817529aad95c794709e073cef06b662d4dcc2ddb5bd08c`.
+
+## 3. Gold entregado a E4: contrato y diccionario rápido
+
+Gold extension 1.0 es complemento de C3, no sustituye su LATEST. `src/transform/gold_extended.py`, `scripts/export_gold_extended.py`, `scripts/package_gold_extended.py`, `src/quality/gold_comparison.py`, `scripts/compare_gold_releases.py`. 16 CSV, manifiesto UTF-8 con tipos, claves, advertencias, naturaleza, SHA256, conteos, migraciones y procedencia. Exportación snapshot REPEATABLE READ READ ONLY; staging/rename y verificación antes de publicación. ZIP portable. Los hashes no certifican autenticidad de fuente. Conservar entrega original E4; no necesita reemplazo tras equivalencia Supabase.
+
+| CSV (sin extensión) | Filas | Granularidad/uso |
+|---|---:|---|
+| vw_tiempo_deteccion | 56 | campaña/modelo/MY/categoría; días entre queja compatible y recall |
+| vw_quejas_por_10k | 123 | modelo/MY/año calendario; tasa legacy sin denominador observado |
+| vw_severidad | 293 | modelo/MY/categoría; quejas e índice de severidad |
+| vw_copq | 31 | modelo/MY; costos internos no observados |
+| gold_produccion_ewr | 1050 | artefacto/período/modelo/MY, producción acumulada |
+| gold_configuracion_ewr | 827 | período/modelo/MY/configuración técnica |
+| gold_cobertura_ewr | 88 | período/estado de cobertura |
+| gold_revisiones_produccion | 1050 | snapshots y delta acumulado reportado |
+| gold_supervivencia_condicional | 1050 | snapshot/cohorte, escenarios supervivencia |
+| gold_quejas_supervivencia | 123 | modelo/MY/año calendario, tasas condicionales |
+| gold_quejas_produccion | 123 | modelo/MY/año calendario, quejas por 10k producidos |
+| gold_quejas_componentes | 32 | componente, quejas asociadas no aditivas |
+| gold_recalls_componentes | 15 | componente, asociaciones/campañas no aditivas |
+| gold_cobertura_componentes | 3 | tipo/estado de resolución |
+| gold_recall_exposicion_laboral | 300 | campaña/escenario de cobertura y horas |
+| gold_recall_exposicion_portafolio | 12 | escenario único portafolio |
+
+Total 5176 filas. Importar coma, UTF-8, punto decimal en-US, tipos del manifest; BLANK numérico no cero. Configuración EWR permite texto vacío en plataforma/propulsión/combustible/frenos; no descartar. Dimensiones únicas 1:N unidireccionales; modelo+MY, año calendario separado de período reporte, componente natural, campaña, escenario (coverage,hours,reference_sha256). No unir hechos directamente ni forzar filtros cruzados que no soporta la granularidad. No sumar tasas, snapshots, categorías ni alternativas. Tarjetas globales solo con conteos deduplicados compatibles. 400 quejas OTRO (12.51%), 29 de 56 detecciones sin pareja, 123 tasas legacy sin denominador, cero bloqueos DQ reportados. 
+Power BI recomendado: resumen ejecutivo, calidad/detección, producción/supervivencia, componentes/recalls, exposición laboral. Ver `docs/contratos/E3_E4_GOLD_EXTENSION_1.md`; sus notas de estado antiguas son históricas.
+
+## 4. Reproducción, Supabase y seguridad
+
+E3-01 orquestador; E3-02 config versionada; E3-03 interfaz E1; E3-04 comparación End-to-End; E3-05 despliegue/CI; E3-06 cierre documental. Código actual:
+- `src/orchestration/configuration.py`: e3-pipeline-1, defaults < JSON < argumentos explícitos; rutas relativas raíz; rechaza claves desconocidas, duplicadas, tipos inválidos y secretos en JSON. Copiar `config/e3_pipeline.example.json` a `config/e3_pipeline.json` (ignorado).
+- `src/orchestration/interface.py`: `run_pipeline(config_path=None, overrides=None, execute_writes=False, target="supabase", progress=None)`, interfaz e1-e3-1; diccionario serializable o PipelineError con code/stage/retryable/as_dict. E1 envolver en Prefect task retries=0, no imprimir DSN. No reintentar automáticamente: cada corrida crea un esquema/release distinto. `execute_writes=False` preflight offline, no conexión.
+- `src/orchestration/e3_pipeline.py`: copia temporal de entradas y verificación hashes/identidad/procedencia; esquema C1+C2, siete migraciones, E2, EWR, fleet, componentes, finanzas, DQ; una transacción de escritura, luego snapshot read-only, publicación de directorio y ZIP. Revoca acceso PUBLIC, anon, authenticated, service_role en esquema/objetos. No usar public/auth/storage ni exponer a Data API. Si falla antes de commit rollback; si después intenta eliminar solo esquema propio; interrupción puede dejar huérfano. Ctrl+C CLI exit130; progreso stderr (start/end), JSON stdout; --quiet opcional. Los eventos end se emiten también ante fallo: exigir status success.
+- Supabase: dbname postgres, puerto5432, Direct o Session pooler (no transaction pooler 6543), TLS verify-full, CA real descargada; `E3_SUPABASE_DSN` y `E3_SUPABASE_PROJECT_REF` de 20 caracteres en entorno, no Git. Validación host/proyecto/usuario, rechaza hostaddr/service/options y variables PGSERVICE/PGHOSTADDR/PGOPTIONS. Se corrigió ruta CA de ejemplo inexistente y bug service="" (libpq intenta buscar servicio vacío); no desactivar TLS para sortear errores. Rol dedicado con permisos mínimos por coordinar; no copiar contraseña administrativa. Local histórico: POSTGRES_DSN=sig_toyota; E3_TEST_POSTGRES_DSN=sig_toyota_test; E3_REPRO_POSTGRES_DSN=sig_toyota_repro, --target local. Nunca intercambiar DSN ni usar --init histórico contra datos reales.
+- Docker fue retirado por decisión explícita. CI usa Ubuntu24.04 fijado + PostgreSQL16 nativo, Python3.12, dependencias E2/E3. Ubuntu-latest 26.04 falló al instalar postgresql-16; corrección confirmada con CI #389 y posterior #393. Dependencias tienen rangos, no lock exacto.
+- Esquema remoto validado por operador: `e3_repro_81adf28c67e24f4394e69bb142840392`. No renombrarlo/borrarlo ni crear e3_analytics sin coordinación E1/P1. Acordar publicación estable o conservar release identificado y conceder permisos mínimos; E4 ya tiene ZIP, no necesita acceso admin a PG.
+
+Comandos desde raíz (PowerShell):
+```powershell
+python -m pip install -r requirements-e2.txt -r requirements-e3.txt
+python -m pip check
+Copy-Item config/e3_pipeline.example.json config/e3_pipeline.json
+python -m scripts.run_e3_complete --config config/e3_pipeline.json
+# configurar DSN y project ref fuera de Git, con ruta CA real, antes de autorizar:
+python -m scripts.run_e3_complete --config config/e3_pipeline.json --target supabase --loader optimized --execute
+# usar archive del report.json success concreto, no adivinar directorio:
+python -m scripts.compare_gold_releases --reference Gold_E3_Extension_1.zip --candidate RUTA_ZIP_NUEVO --output test-results/e3-supabase-equivalence-nueva.json
+```
+Resultado en data/e3_runs/complete-UUID/report.json + gold/run-UUID/manifest.json + 16 CSV + Gold_E3_Extension_1_portable.zip. Comparador offline verifica ambos ZIP, hashes/esquemas/tipos/procedencia, multiconjuntos de valores y claves naturales en componentes; exit0 equivalente, 1 diferente, 2 inválido. No sobrescribe informe. No requiere repetir carga para validar archivos existentes. Conservar evidencias locales, no versionarlas.
+
+## 5. Evidencia y rendimiento (distinguir reportado vs verificado)
+
+- Operador: regresión histórica 145 casos, 144 passed, 1 opcional omitido; 29/29 orquestador/config/interfaz en 0.42s; 8/8 comparador confirmados por operador. Dos reproducciones locales success con mismos 16 hashes. Comparación original E4 vs local: 14/16 hashes idénticos, 16/16 valores equivalentes. Comparación original vs Supabase: success, contract_equal/provenance_equal true, 16/16 equivalentes, 14/16 hashes idénticos; dos CSV multicomponente diferentes por serialización o claves sustitutas (no probar que exclusivamente ID). Evidencia reportada por operador; no afirmar inspección independiente de servidor/ZIP. 
+- Supabase primera corrida cancelada en inserciones individuales multicomponente; rollback esperado, verificar antes de eliminar esquemas. Nuevo COPY en component_pg_fast con staging, join masivo, conteos, validación replay/rollback y activación; --loader optimized selecciona E2 y componentes. Supabase exitosa: preflight .33s, schema 2.41, E2 261.19, EWR 434.64, fleet .83, components 6.63, finance .81, quality 1.65, snapshot 6.38, gold .16, verify .03, zip .10. Aproximadamente 12 min instrumentados (no tiempo de pared); 97% E2/EWR. E2 aún hace consultas por fecha/dimensión y EWR por segmento. Optimización masiva adicional aplazada por cierre; no necesaria para corrida única.
+- Benchmarks históricos baseline/COPY y diagnóstico SQL opt-in preservados (tests/test_e3_compare.py, test_e3_volume.py, test_e3_sql_diagnostics.py). No ejecutar contra Supabase productivo. CI E3 #340 antes de nube, #382 fallo instalación, #389 success, #393 success integración 238 tests; E2 #178 42 tests. No confundir pruebas fixtures con validación de datos reales.
+- Puntos de referencia: `docs/gestion/E3_EVIDENCIA_2026-11-25.md`, `E3_RENDIMIENTO_2026-11-26.md`, `E3_DIAGNOSTICO_SQL.md`, `E3_ACTA_CIERRE.md`, `E3_INFORME_FINAL.md`, `E3_MANUAL_OPERATIVO.md`, `E3_CIERRE_TECNICO.md`. Los estados de estos documentos corresponden a su fecha; este contexto registra merge posterior.
+
+## 6. Qué debe hacer el siguiente agente
+
+1. Trabajar desde main integrado y verificar estado de ramas/CI antes de escribir. E3 congelado; no agregar fuentes, migraciones ni indicadores por iniciativa propia. No repetir investigación o carga innecesaria.
+2. E1: revisar flows existentes y contrato `docs/contratos/E1_E3_PIPELINE.md`, confirmar integración real con Prefect y rutas congeladas, errores, secretos, política GenAI y revisión humana/alertas. Acordar esquema operativo y permisos con P1. No asumir que existe ejecución automatizada integrada.
+3. E4: utilizar ZIP original validado y `docs/contratos/E3_E4_GOLD_EXTENSION_1.md`; verificar Power BI, medidas no aditivas, filtros y presentación honesta. Solicitar extensión de detalle solo si necesidad aprobada; no inventar relaciones. Registrar aceptación real.
+4. P1: aprobación de PR3 y merge ya constatados; coordinar aceptación funcional global, trazabilidad rúbrica y defensa. P2: taxonomía definitiva y 8 pendientes; P3: comunicar supuestos y ausencia de COPQ real. No confundir aprobación Git con aprobación metodológica.
+5. Si falta evidencia, consultar fuente/artefacto real o pedir al operador la ruta segura. No inferir credenciales, resultados de CI, archivos o fuentes. Mantener notas de continuidad actualizadas por fecha, distinguiendo evidencia observada, reportada, propuesta y pendiente.
+
+---
+
+# Historial preservado anterior a la consolidación E3 (25/11/2026)
+
+Las secciones siguientes se conservan literalmente para trazabilidad. Sus referencias a PR abiertos, pendientes E2→E3, Docker, datos de 200 quejas y estados de CI corresponden a su momento histórico. En caso de contradicción de estado operativo, prevalece la sección vigente anterior y la verificación actual de GitHub.
 
 ## Estado operativo vigente — 2026-11-25 (posterior a las pruebas E2)
 
