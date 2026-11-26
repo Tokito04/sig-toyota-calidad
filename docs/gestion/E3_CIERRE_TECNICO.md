@@ -9,7 +9,8 @@ PR #3 borrador, no fusionar. Base PR1.
 - [x] Revisar lista de archivos PR sin artefactos Gold/ZIP/BD; no auditoría completa de historial o secretos.
 - [x] Manual operativo e informe final, contratos E1/E3 y E3/E4.
 - [x] Eliminar Docker de E3 y CI; Supabase único despliegue.
-- [ ] Reproducción Supabase TLS, esquema privado, siete migraciones, equivalencia 16/16.
-- [ ] CI del HEAD definitivo.
+- [x] Reproducción Supabase: success y equivalencia 16/16 reportadas por operador.
+- [ ] CI del HEAD definitivo: #382 falló al instalar PostgreSQL 16 en Ubuntu 26.04; corregido runner a Ubuntu 24.04, pendiente nueva comprobación.
+- [ ] Acordar esquema estable o conservar esquema validado como release y otorgar permisos mínimos con E1/P1.
 - [ ] Aceptación E1 (Prefect y entorno), E4 (Power BI), P1 (revisión PR).
 No exigir nuevas fuentes, nuevas migraciones ni benchmarks masivos para cierre. Ocho componentes pendientes y tiempos de reparación parciales documentados; no inventar parque ni COPQ. No fusionar.
