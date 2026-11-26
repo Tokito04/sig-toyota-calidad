@@ -56,3 +56,23 @@ Consulta consolidada reportada por operador: 6 migraciones, 3197 quejas, 56 asoc
 
 ## Aprobación metodológica 007 — 26/11/2026
 El operador E3 comunicó explícitamente que P3 dio el visto bueno al ADR 0011. Se registra aprobación reportada, sin inspección de comunicación original de P3. Activación y verificación PostgreSQL pendientes; investigación documental aún parcial, no sustituye supuestos por tiempos de boletines. No fusionar.
+
+## Validación operativa 007 — 26/11/2026
+Operador reportó 7 migraciones, 25 campañas, 12 escenarios activos, 300 filas financieras, 300 calculables, 12 agregados, 0 costos reales no nulos, 0 violaciones, 3197 quejas, 56 asociaciones recall. Resultados USD reportados (cobertura | horas | inferior | central | superior):
+
+| Cobertura | Horas | Inferior | Central | Superior |
+|---|---:|---:|---:|---:|
+|0.25|1|55691504.57|59170744.35|62649984.07|
+|0.25|2|111383009.10|118341488.68|125299968.15|
+|0.50|1|111383009.10|118341488.68|125299968.15|
+|0.50|2|222766018.17|236682977.25|250599936.33|
+|0.52|1|115838329.44|123075148.17|130311966.90|
+|0.52|2|231676658.95|246150296.34|260623933.73|
+|0.61|1|135887271.10|144376616.16|152865961.17|
+|0.61|2|271774542.18|288753232.30|305731922.31|
+|0.69|1|153708552.54|163311254.34|172913956.05|
+|0.69|2|307417105.11|326622508.66|345827912.10|
+|1.00|1|222766018.17|236682977.25|250599936.33|
+|1.00|2|445532036.38|473365954.50|501199872.62|
+
+Validación operativa reportada; falta reconciliación independiente por campaña con campaign_units.json y control explícito de duplicados. Suma implícita de unidades potenciales por campaña = 4710109, no vehículos únicos. Diferencias de centavos por redondeo individual. No sumar escenarios ni interpretar como COPQ real. P3 aprobó ADR según operador. No fusionar.
