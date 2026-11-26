@@ -31,3 +31,30 @@ def test_failure_keeps_pointer(tmp_path):
     data=fixture();data.pop("gold_produccion_ewr")
     with pytest.raises(ValueError):publish(tmp_path,data,{})
     assert verify(tmp_path)==old
+
+def test_optional_configuration_keys(tmp_path):
+    data=fixture()
+    n="gold_configuracion_ewr"
+    cols,types,rows,key,w,nature=data[n]
+    row=list(rows[0])
+    for k in ("plataforma_ewr","propulsion_ewr","combustible","frenos"):row[cols.index(k)]=""
+    data[n]=(cols,types,[tuple(row)],key,w,nature)
+    assert verify(tmp_path)==publish(tmp_path,data,{})
+def test_required_configuration_key(tmp_path):
+    data=fixture();n="gold_configuracion_ewr"
+    cols,types,rows,key,w,nature=data[n]
+    row=list(rows[0]);row[cols.index("tipo")]=""
+    data[n]=(cols,types,[tuple(row)],key,w,nature)
+    with pytest.raises(ValueError,match="Empty required key"):publish(tmp_path,data,{})
+def test_optional_key_null_rejected(tmp_path):
+    data=fixture();n="gold_configuracion_ewr"
+    cols,types,rows,key,w,nature=data[n]
+    row=list(rows[0]);row[cols.index("frenos")]=None
+    data[n]=(cols,types,[tuple(row)],key,w,nature)
+    with pytest.raises(ValueError,match="Null"):publish(tmp_path,data,{})
+def test_optional_key_duplicate_rejected(tmp_path):
+    data=fixture();n="gold_configuracion_ewr"
+    cols,types,rows,key,w,nature=data[n]
+    row=list(rows[0]);row[cols.index("frenos")]=""
+    data[n]=(cols,types,[tuple(row),tuple(row)],key,w,nature)
+    with pytest.raises(ValueError,match="duplicate"):publish(tmp_path,data,{})
