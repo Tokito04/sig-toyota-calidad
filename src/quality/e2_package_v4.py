@@ -22,8 +22,9 @@ def identity(r):
     return hashlib.sha256("|".join(str(r[k]) for k in ("record_type","external_id","make","model","model_year")).encode()).hexdigest()[:32]
 def normalized(r,cutoff):
     """Only deterministic, conservative rules; original values never overwritten."""
+    if not isinstance(r,dict): raise ValueError("Record must be object")
     row=dict(r); changes=[]
-    if not isinstance(row,dict): raise ValueError("Record must be object")
+    if type(row.get("model_year")) is not int: raise ValueError("Invalid model year")
     if row.get("record_type") not in ("complaints","recalls"): raise ValueError("Unknown record type")
     fields=("date_complaint_filed","date_of_incident") if row["record_type"]=="complaints" else ("report_received_date",)
     def change(k,reason):
@@ -71,7 +72,9 @@ def counts(rows):
     c=Counter(r["record_type"] for r in rows)
     return {k:c[k] for k in ("complaints","recalls")}
 def verify_v4(folder,taxonomy):
-    folder=Path(folder); m=read(folder/"manifest_v4.json")
+    folder=Path(folder)
+    if (folder/"manifest_v4.json").is_symlink(): raise ValueError("Symlink not allowed")
+    m=read(folder/"manifest_v4.json")
     if m["version"]!="e2-e3-v4" or m.get("privacy_reviewed") is not True: raise ValueError("Unsupported or unreviewed package")
     required={"original.jsonl","analytical.jsonl","dq_changes.json","campaign_units.json","provenance.json","pdf_context.json"}
     if set(m["files"])!=required: raise ValueError("Missing package files")
@@ -81,18 +84,23 @@ def verify_v4(folder,taxonomy):
     original=parse_lines(folder/"original.jsonl")
     unique,analytical,changes=reconcile(original,cutoff)
     if unique!=original or analytical!=parse_lines(folder/"analytical.jsonl") or changes!=read(folder/"dq_changes.json"): raise ValueError("Unapproved transformation")
+    if m["dq_changes"]!=len(changes): raise ValueError("DQ count mismatch")
     if counts(analytical)!=m["counts"] or not all(m["counts"].values()): raise ValueError("Count mismatch")
     provenance=read(folder/"provenance.json")
     coverage=provenance["cohorts"]
     keys={(r["model"],r["year"]) for r in coverage}
     if keys!={(m,y) for m in MODELS for y in YEARS} or len(coverage)!=35: raise ValueError("Incomplete coverage")
     if sum(sum(r["counts"].values()) for r in coverage)!=len(original)+provenance["exact_duplicates"]: raise ValueError("Provenance counts mismatch")
+    if any(set(r["counts"])!={"complaints","recalls"} or any(type(v) is not int or v<0 for v in r["counts"].values()) or not all(re.fullmatch("[a-f0-9]{64}",r[k]) for k in ("manifest_sha256","jsonl_sha256")) for r in coverage): raise ValueError("Invalid provenance")
+    if cutoff!=max(__import__("datetime").datetime.fromisoformat(r["generated_utc"]).astimezone(__import__("datetime").timezone.utc).date() for r in coverage): raise ValueError("Cutoff mismatch")
     observed=Counter((r["model"],r["model_year"],r["record_type"]) for r in original)
+    if any((m,y) not in keys for m,y,k in observed): raise ValueError("Untracked cohort")
     for item in coverage:
         for k,n in item["counts"].items():
             if observed[(item["model"],item["year"],k)]>n: raise ValueError("Cohort count mismatch")
     campaigns={r["external_id"] for r in analytical if r["record_type"]=="recalls"}
     units=read(folder/"campaign_units.json")
+    if m["campaigns"]!=len(units) or m["campaign_source"]!="https://api.nhtsa.gov/recalls/campaignNumber": raise ValueError("Campaign provenance mismatch")
     if set(units)!=campaigns or any(not CAMPAIGN.fullmatch(k) or type(v) is not int or not 0<=v<=2147483647 for k,v in units.items()): raise ValueError("Campaign coverage invalid")
     pdf=read(folder/"pdf_context.json")
     if not isinstance(pdf,dict) or set(pdf)!={"campaigns","vehicles"}: raise ValueError("PDF context invalid")
