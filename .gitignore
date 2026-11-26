@@ -39,3 +39,5 @@ Thumbs.db
 /data/e3_runs/
 
 /data/calibrated/
+
+/data/mock_gold_legacy/
