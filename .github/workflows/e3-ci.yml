@@ -1,7 +1,7 @@
 name: E3 PostgreSQL tests
 on:
   push:
-    branches: [feat/e3-sql-gold]
+    branches: [feat/e3-sql-gold, main]
   pull_request:
     branches: [main, review/p1-c1-c2-p4-integracion]
   workflow_dispatch:
@@ -27,11 +27,14 @@ jobs:
           sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE ROLE sig_e3_test LOGIN PASSWORD 'ci_disposable_only'"
           sudo -u postgres createdb -O sig_e3_test sig_toyota_test
           pg_isready -h 127.0.0.1 -p 5432
-      - run: python -m pip install -r requirements-e3.txt
+      - run: python -m pip install -r requirements-e3.txt -r requirements-e2.txt
       - run: python -m pip check
       - run: python -m compileall -q src scripts tests
       - run: >-
           python -m pytest -q
+          tests/test_generador_contrato.py
+          tests/test_e2_pipeline.py tests/test_pdf_recalls_e2.py tests/test_e2_e3_contract.py
+          tests/test_recall_campaign_units_e2.py tests/test_recall_component_diagnostic_e2.py tests/test_prepare_handoff_e3.py
           tests/test_e3_validation.py tests/test_e3_proposed.py
           tests/test_e3_postgres_local.py tests/test_e3_hardening.py tests/test_e3_handoff.py tests/test_e3_finance.py tests/test_e3_package_v3.py tests/test_synthetic_coherence.py tests/test_e2_package_v4.py tests/test_e3_evidence.py tests/test_ewr_production.py tests/test_ewr_dimensional.py tests/test_ewr_pg.py tests/test_fleet_survival.py tests/test_fleet_pg.py tests/test_component_normalization.py tests/test_component_pg.py tests/test_recall_finance.py tests/test_recall_finance_pg.py tests/test_gold_extended.py tests/test_e3_pipeline.py tests/test_e3_pipeline_config.py tests/test_gold_comparison.py tests/test_supabase_target.py
           tests/test_e3_compare.py::test_fast_rollback
