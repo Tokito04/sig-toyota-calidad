@@ -47,3 +47,5 @@ Thumbs.db
 /Gold_E3_Extension_*.zip
 /component_audit.json
 /taxonomy_provisional.json
+
+/config/e3_pipeline.json
