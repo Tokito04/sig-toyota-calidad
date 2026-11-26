@@ -44,9 +44,8 @@ def diagnose(db, timeout):
     return result
 
 @pytest.mark.parametrize("n",[10000,20000])
+@pytest.mark.skipif(os.getenv("E3_SQL_DIAGNOSTICS")!="1",reason="Opt-in: E3_SQL_DIAGNOSTICS=1")
 def test_sql_plans(db,tmp_path,n):
-    if os.getenv("E3_SQL_DIAGNOSTICS")!="1":
-        pytest.skip("Opt-in: E3_SQL_DIAGNOSTICS=1")
     assert db.info.dbname=="sig_toyota_test"
     assert db.execute("SELECT current_schema()").fetchone()[0].startswith("e3_test_")
     timeout=int(os.getenv("E3_SQL_PLAN_TIMEOUT","150"))
