@@ -11,20 +11,6 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_DB: sig_toyota_test
-          POSTGRES_USER: sig_e3_test
-          POSTGRES_PASSWORD: ci_disposable_only
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U sig_e3_test -d sig_toyota_test"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     env:
       E3_TEST_POSTGRES_DSN: host=127.0.0.1 port=5432 dbname=sig_toyota_test user=sig_e3_test password=ci_disposable_only
       E3_BENCHMARK_REPEATS: "1"
@@ -33,12 +19,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Start native disposable PostgreSQL 16
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-16
+          sudo pg_ctlcluster 16 main start || sudo pg_ctlcluster 16 main status
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE ROLE sig_e3_test LOGIN PASSWORD 'ci_disposable_only'"
+          sudo -u postgres createdb -O sig_e3_test sig_toyota_test
+          pg_isready -h 127.0.0.1 -p 5432
       - run: python -m pip install -r requirements-e3.txt
+      - run: python -m pip check
       - run: python -m compileall -q src scripts tests
       - run: >-
           python -m pytest -q
           tests/test_e3_validation.py tests/test_e3_proposed.py
-          tests/test_e3_postgres_local.py tests/test_e3_hardening.py tests/test_e3_handoff.py tests/test_e3_finance.py tests/test_e3_package_v3.py tests/test_synthetic_coherence.py tests/test_e2_package_v4.py tests/test_e3_evidence.py tests/test_ewr_production.py tests/test_ewr_dimensional.py tests/test_ewr_pg.py tests/test_fleet_survival.py tests/test_fleet_pg.py tests/test_component_normalization.py tests/test_component_pg.py tests/test_recall_finance.py tests/test_recall_finance_pg.py tests/test_gold_extended.py tests/test_e3_pipeline.py tests/test_e3_pipeline_config.py tests/test_gold_comparison.py
+          tests/test_e3_postgres_local.py tests/test_e3_hardening.py tests/test_e3_handoff.py tests/test_e3_finance.py tests/test_e3_package_v3.py tests/test_synthetic_coherence.py tests/test_e2_package_v4.py tests/test_e3_evidence.py tests/test_ewr_production.py tests/test_ewr_dimensional.py tests/test_ewr_pg.py tests/test_fleet_survival.py tests/test_fleet_pg.py tests/test_component_normalization.py tests/test_component_pg.py tests/test_recall_finance.py tests/test_recall_finance_pg.py tests/test_gold_extended.py tests/test_e3_pipeline.py tests/test_e3_pipeline_config.py tests/test_gold_comparison.py tests/test_supabase_target.py
           tests/test_e3_compare.py::test_fast_rollback
           'tests/test_e3_compare.py::test_compare_loaders[200]'
           tests/test_e3_volume.py::test_full_synthetic_volume
