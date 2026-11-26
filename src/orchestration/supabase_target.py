@@ -23,8 +23,11 @@ def validate_supabase(dsn, project_ref):
         raise ValueError("Supabase project/endpoint mismatch")
     if not opts.get("password"):
         raise ValueError("Database credential required")
-    # Reconstruct explicitly, prevent libpq environment overrides of endpoint/SSL.
-    opts.update(port="5432",hostaddr="",service="",options="",connect_timeout=opts.get("connect_timeout","15"))
+    # libpq treats even service="" as a service lookup. Fail closed on
+    # environment settings that could override the authorized destination.
+    if any(os.getenv(k) for k in ("PGSERVICE","PGHOSTADDR","PGOPTIONS")):
+        raise ValueError("Unset PGSERVICE, PGHOSTADDR and PGOPTIONS before connecting")
+    opts.update(port="5432",connect_timeout=opts.get("connect_timeout","15"),gssencmode="disable")
     return make_conninfo(**opts)
 
 def from_environment():
