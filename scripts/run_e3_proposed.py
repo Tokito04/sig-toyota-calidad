@@ -17,6 +17,8 @@ from src.transform.gold_v3 import export_proposed
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--approve-proposal",action="store_true",help="Legacy flag; ADR accepted as reported")
+    p.add_argument("--fixture-mode",action="store_true",help="Legacy synthetic test data only; exports marked mock")
+    p.add_argument("--assumptions",type=Path,default=Path("config/synthetic_assumptions.json"))
     p.add_argument("--warranty",type=Path,help="Optional synthetic warranty CSV")
     p.add_argument("--loader",choices=("baseline","optimized"),default="baseline")
     p.add_argument("--init",action="store_true")
@@ -30,6 +32,9 @@ def main():
     p.add_argument("--gold",type=Path,default=Path("data/gold_v3"))
     p.add_argument("--reports",type=Path,default=Path("data/e3_runs"))
     a=p.parse_args()
+    if a.fixture_mode and a.e2_package: p.error("Do not mix verified E2 package with fixture generators")
+    if not a.fixture_mode and not a.e2_package: p.error("Analytical runs require --e2-package; legacy inputs require --fixture-mode")
+    if not a.fixture_mode and a.warranty: p.error("Legacy warranty generator is fixture only")
     dsn=os.environ.get("POSTGRES_DSN")
     if not dsn: p.error("Falta POSTGRES_DSN")
     taxonomy=json.loads(a.taxonomy.read_text(encoding="utf-8"))
@@ -46,6 +51,9 @@ def main():
             if package:
                 a.e2=package["path"]
                 run.report("package_quality",{"counts":package["counts"],"campaigns":len(package["units"]),"unmapped_rows":sum(package["unmapped"].values()),"dq_changes":1,"pdf_campaigns":len(package["pdf"]),"package_sha256":package["digest"]})
+            if package:
+                from src.synthetic.calibrated_generator import generate
+                calibrated=generate(package,taxonomy,a.assumptions,run.folder/"scenarios.json")
             report=inspect_input(a.e2,taxonomy)
             run.report("input_quality",report)
             if report["blocked"]: raise ValueError("E2 quality gate failed")
@@ -69,10 +77,15 @@ def main():
                     if has_campaign and not package: raise ValueError("Use v3 package in migrated database")
                     conn.execute(Path("sql/kpis_e3_campana_v3.sql" if has_campaign else "sql/kpis_e3_campana.sql").read_text(encoding="utf-8"))
             with conn.transaction():
-                with run.stage("load_p4"):
-                    synthetic=p4_loader(conn,a.synthetic)
+                if not package:
+                    with run.stage("load_p4"):
+                        synthetic=p4_loader(conn,a.synthetic)
                 with run.stage("load_e2"):
                     e2=load_verified(conn,package,taxonomy,e2_loader) if package else e2_loader(conn,a.e2,taxonomy)
+                if package:
+                    from src.load.calibrated_pg import load_calibrated
+                    with run.stage("load_calibrated"):
+                        synthetic=load_calibrated(conn,calibrated)
                 if a.warranty:
                     from src.synthetic.garantias_e3 import load as load_warranty
                     with run.stage("load_warranty"):
@@ -82,7 +95,7 @@ def main():
                     run.report("database_quality",quality)
                     if quality["blockers"]: raise ValueError("Database quality gate failed")
             with run.stage("gold"):
-                gold=export_proposed(conn,a.gold)
+                gold=export_proposed(conn,a.gold,mock=a.fixture_mode,calibrated=bool(package))
         result={"run_id":run.id,"synthetic":synthetic,"e2":e2,"gold":str(gold)}
         run.report("summary",result)
         run.event("run_finished")
