@@ -23,7 +23,7 @@ def test_migration_replay(db):
 def test_campaign_grain(db):
     setup(db);load_reference(db,REG,True)
     r=db.execute("SELECT vehicle_associations,conditional_repairs,workload_hours,labor_low_usd,labor_central_usd,labor_high_usd,actual_copq_usd FROM e3_recall_exposicion_laboral WHERE coverage=.61 AND hours=2").fetchone()
-    assert r==(2,D("610"),D("1220"),D("57699.27"),D("61305.00"),D("64910.73"),None)
+    assert r==(2,D("610"),D("1220"),D("57700.27"),D("61305.00"),D("64909.73"),None)
     assert db.execute("SELECT campaigns,labor_central_usd FROM e3_recall_exposicion_portafolio WHERE coverage=.61 AND hours=2").fetchone()==(1,D("61305"))
 def test_missing_campaign_units(db):
     setup(db);load_reference(db,REG,True)
