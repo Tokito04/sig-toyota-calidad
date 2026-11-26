@@ -2,9 +2,6 @@
 import json,hashlib
 from pathlib import Path
 from decimal import Decimal,localcontext
-from datetime import date
-from calendar import monthrange
-from collections import defaultdict
 
 D=Decimal
 def curve_rows(config):
@@ -13,6 +10,10 @@ def curve_rows(config):
     e=config["sources"]["epa"]; a=config["sources"]["doe"]
     # Source vintage is deliberately conservative (last day of publication month).
     if e["available_by"]!="2020-11-30" or a["available_by"]!="2022-10-31": raise ValueError("Unexpected source vintage")
+    if e["kind"]!="annual_conditional" or a["kind"]!="logistic_marginal": raise ValueError("Unexpected curve semantics")
+    # Version 1.0 is a reviewed transcription, not a freely configurable model.
+    if e["PC"]!=["0.997","0.997","0.997","0.993","0.990","0.986","0.981"] or e["MP"]!=["0.991","0.991","0.991","0.986","0.981","0.976","0.970"]: raise ValueError("Unreviewed EPA coefficients")
+    if a["classes"]!={"PC":["16.2","0.200"],"MP":["18.6","0.197"]} or a["powertrains"]!={"HEV":["18.3","0.152"],"EBP":["13.4","0.183"],"PHV":["10.7","0.632"]}: raise ValueError("Unreviewed DOE coefficients")
     with localcontext() as ctx:
         ctx.prec=34
         for typ in ("PC","MP"):
