@@ -1,6 +1,6 @@
 import argparse,json
 from pathlib import Path
-from src.quality.e2_package_v3 import verify_package
+from src.quality.e2_package_v4 import verify_package
 from src.synthetic.calibrated_generator import generate
 
 def main():
