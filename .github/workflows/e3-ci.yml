@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       E3_TEST_POSTGRES_DSN: host=127.0.0.1 port=5432 dbname=sig_toyota_test user=sig_e3_test password=ci_disposable_only
