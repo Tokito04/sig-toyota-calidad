@@ -1,0 +1,11 @@
+{
+  "version": "e3-pipeline-1",
+  "e2_package": "data/interim/e2/handoff_v4",
+  "taxonomy": "taxonomy_provisional.json",
+  "ewr": "data/calibrated/ewr_production.json",
+  "fleet": "config/fleet_survival_sources.json",
+  "finance": "config/recall_finance_references.json",
+  "catalog": null,
+  "output": "data/e3_runs",
+  "loader": "baseline"
+}
