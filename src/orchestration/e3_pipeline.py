@@ -26,6 +26,7 @@ from src.load.component_pg import load_components
 from src.quality.e3_quality import inspect_input, inspect_database
 from src.transform.gold_extended import read_snapshot, publish, verify_run
 from scripts.package_gold_extended import package
+from src.orchestration.supabase_target import validate_supabase
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE_FILES = ("manifest_v4.json", "original.jsonl", "analytical.jsonl",
@@ -96,12 +97,15 @@ def prepare_inputs(work, e2_package, taxonomy, ewr, fleet, finance, catalog=None
             "expected":{"ewr":e["sha256"],"fleet":fh,"finance":rh,"components":ch}}
 
 def execute(*, dsn, e2_package, taxonomy, ewr, fleet, finance,
-            catalog=None, output="data/e3_runs", loader="baseline", execute_writes=False):
+            catalog=None, output="data/e3_runs", loader="baseline", execute_writes=False,
+            target="local", project_ref=None):
     """Return aggregate report. Default preflight is offline and performs no DB writes."""
     if loader not in ("baseline","optimized"):
         raise ValueError("Unknown loader")
+    if target not in ("local","supabase"):
+        raise ValueError("Unknown target")
     if execute_writes:
-        validate_dsn(dsn)
+        dsn = validate_supabase(dsn,project_ref) if target=="supabase" else validate_dsn(dsn)
     timings={}
     current_stage="preflight"
     def stage(name, fn):
@@ -130,7 +134,7 @@ def execute(*, dsn, e2_package, taxonomy, ewr, fleet, finance,
         root.mkdir(parents=True,exist_ok=True)
         token=uuid4().hex
         schema="e3_repro_"+token
-        target=root/("complete-"+token)
+        destination=root/("complete-"+token)
         staging=Path(tempfile.mkdtemp(prefix=".e3-stage-",dir=root))
         ident=sql.Identifier(schema)
         created=False
@@ -140,12 +144,20 @@ def execute(*, dsn, e2_package, taxonomy, ewr, fleet, finance,
             except psycopg.Error:
                 raise StageError("E3-DB-001","connection","Cannot connect to reproduction database") from None
             with connection as conn:
-                if conn.info.dbname!=TARGET or conn.execute("SELECT current_database(), host(inet_server_addr())").fetchone() not in ((TARGET,"127.0.0.1"),(TARGET,"::1")):
+                expected_db="postgres" if target=="supabase" else TARGET
+                if conn.info.dbname!=expected_db or conn.execute("SELECT current_database()").fetchone()[0]!=expected_db:
+                    raise StageError("E3-CONFIG-002","connection","Unexpected connected database")
+                if target=="supabase":
+                    if not conn.pgconn.ssl_in_use:
+                        raise StageError("E3-CONFIG-002","connection","TLS required")
+                elif conn.execute("SELECT current_database(), host(inet_server_addr())").fetchone() not in ((TARGET,"127.0.0.1"),(TARGET,"::1")):
                     raise StageError("E3-CONFIG-002","connection","Unexpected connected database")
                 try:
                     with conn.transaction():
                         conn.execute(sql.SQL("CREATE SCHEMA {}").format(ident))
                         conn.execute(sql.SQL("SET LOCAL search_path TO {}, pg_catalog").format(ident))
+                        if target=="supabase":
+                            conn.execute(sql.SQL("REVOKE ALL ON SCHEMA {} FROM PUBLIC, anon, authenticated, service_role").format(ident))
                         def initialize():
                             for file in ("src/contracts/schema.sql","sql/kpis.sql"):
                                 conn.execute((ROOT/file).read_text(encoding="utf-8"))
@@ -168,6 +180,9 @@ def execute(*, dsn, e2_package, taxonomy, ewr, fleet, finance,
                         report["database_quality"]=stage("quality",lambda:inspect_database(conn))
                         if report["database_quality"]["blockers"]:
                             raise StageError("E3-QUALITY-001","quality","Database quality gate")
+                        if target=="supabase":
+                            for kind in ("TABLES","SEQUENCES","FUNCTIONS"):
+                                conn.execute(sql.SQL("REVOKE ALL ON ALL "+kind+" IN SCHEMA {} FROM PUBLIC, anon, authenticated, service_role").format(ident))
                     created=True
                     # Separate read-only repeatable-read transaction used by Gold exporter.
                     conn.execute(sql.SQL("SET search_path TO {}, pg_catalog").format(ident))
@@ -184,11 +199,11 @@ def execute(*, dsn, e2_package, taxonomy, ewr, fleet, finance,
                     run=stage("gold",lambda:publish(staging/"gold",data,meta))
                     manifest=stage("gold_verify",lambda:verify_run(run))
                     stage("zip",lambda:package(staging/"gold",staging/"Gold_E3_Extension_1_portable.zip"))
-                    report.update(status="success",interface_version="e1-e3-1",configuration_version="e3-pipeline-1",database=TARGET,schema=schema,provenance=meta,
+                    report.update(status="success",interface_version="e1-e3-1",configuration_version="e3-pipeline-1",database=expected_db,target=target,schema=schema,provenance=meta,
                         datasets={k:{"rows":v["rows"],"sha256":v["sha256"]} for k,v in manifest["datasets"].items()},
-                        release=str(target/"gold"/run.name),archive=str(target/"Gold_E3_Extension_1_portable.zip"))
+                        release=str(destination/"gold"/run.name),archive=str(destination/"Gold_E3_Extension_1_portable.zip"))
                     (staging/"report.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
-                    staging.rename(target)
+                    staging.rename(destination)
                 except Exception:
                     if created:
                         conn.execute("RESET search_path")
