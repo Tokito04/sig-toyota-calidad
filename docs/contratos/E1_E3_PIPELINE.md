@@ -7,7 +7,7 @@ result = run_pipeline("config/e3_pipeline.json", execute_writes=True)
 ```
 La función es síncrona; no depende de Prefect. E1 puede envolverla en @task, dejando propagar PipelineError para marcar fallo. No activar retries automáticos: cada intento crea esquema y release nuevos; no es un upsert sobre una misma base. Usar retries=0 inicialmente.
 ## Configuración
-Copiar config/e3_pipeline.example.json a config/e3_pipeline.json (ignorado). Version e3-pipeline-1. Rutas relativas a raíz del repositorio; overrides explícitos > JSON > defaults. No admite secretos ni flags de ejecución. Configurar E3_REPRO_POSTGRES_DSN fuera del JSON. Por defecto execute_writes=False y preflight offline. True autoriza exclusivamente sig_toyota_repro local, esquema nuevo; no se admiten endpoints remotos. No usar la base operativa. Un despliegue remoto o una actualización incremental requieren acuerdo E1/P1 y otro contrato.
+Copiar config/e3_pipeline.example.json a config/e3_pipeline.json (ignorado). Version e3-pipeline-1. Rutas relativas a raíz del repositorio; overrides explícitos > JSON > defaults. No admite secretos ni flags de ejecución. Configurar E3_SUPABASE_DSN y E3_SUPABASE_PROJECT_REF fuera del JSON. Por defecto execute_writes=False y preflight offline. True autoriza Supabase con proyecto explícito, puerto 5432 directo/session y TLS verify-full, esquema nuevo privado. --target local / target="local" conserva reproducción local histórica. No usar public ni exponer esquemas en Data API. Actualización incremental o esquema operativo estable requieren acuerdo E1/P1.
 ## Entradas
 Paquete E2 v4 completo, taxonomía exacta, EWR ligado al manifiesto, referencias fleet/finance, catálogo opcional. E1 entrega rutas locales y conserva artefactos congelados; E3 no descarga. No enviar narrativas o secretos. El preflight copia entradas y valida hashes antes de conectar.
 ## Salidas
@@ -23,4 +23,4 @@ from src.orchestration.interface import run_pipeline
 def process_e3(config_path: str):
     return run_pipeline(config_path, execute_writes=True)
 ```
-E1 verifica aceptación del contrato, coordina rutas/secretos y consume result["archive"]. No se modifica su rama. No implica automatización periódica ni despliegue operativo. C1/C2/C3 y Gold ampliado conservados.
+E1 verifica aceptación del contrato, coordina rutas/secretos y consume result["archive"]. No se modifica su rama. No implica automatización periódica; aceptación remota y esquema operativo estable pendientes. C1/C2/C3 y Gold ampliado conservados.
