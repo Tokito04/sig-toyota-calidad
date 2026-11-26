@@ -22,7 +22,7 @@ SPECS={
 }
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def dump(path,obj):path.write_text(json.dumps(obj,ensure_ascii=False,indent=2,sort_keys=True)+"\n",encoding="utf-8")
-def validate_rows(columns,rows,key):
+def validate_rows(columns,rows,key,types=None):
     ix=[columns.index(k) for k in key.split()]
     seen=set()
     for row in rows:
@@ -30,8 +30,8 @@ def validate_rows(columns,rows,key):
         k=tuple(row[i] for i in ix)
         if None in k or k in seen:raise ValueError("Null or duplicate grain")
         seen.add(k)
-        for value in row:
-            if isinstance(value,str) and value.lstrip().startswith(("=","+","-","@")):raise ValueError("Unsafe CSV text")
+        for i,value in enumerate(row):
+            if isinstance(value,str) and (types is None or types.get(columns[i])=="text") and value.lstrip().startswith(("=","+","-","@")):raise ValueError("Unsafe CSV text")
             if isinstance(value,Decimal) and not value.is_finite():raise ValueError("Nonfinite value")
 def encode(v):
     if v is None:return ""
@@ -70,7 +70,14 @@ def read_snapshot(conn):
         # Preserve original Gold columns and semantics via existing proposal, not a new C3 version.
         for name,cols in SCHEMAS.items():
             c.execute("SELECT "+",".join(cols)+" FROM e3_"+name[3:]+" ORDER BY "+",".join(cols))
-            data[name]=(list(cols),[d.type_code for d in c.description],c.fetchall(),"","Legacy proposed KPI; see C3 limitations","legacy_proposed")
+            types=[d.type_code for d in c.description]
+            rows=c.fetchall()
+            from src.transform.gold_v3 import WARNINGS
+            nature="hibrido" if name in ("vw_quejas_por_10k","vw_copq") else "real_proxy"
+            warning=WARNINGS[name]
+            if name=="vw_quejas_por_10k":warning="Muestra NHTSA parcial; denominador externo solo cuando se documenta; no representa incidencia poblacional."
+            if name=="vw_copq":warning="Costos internos no observados; escenarios separados de los hechos. NULL no significa cero."
+            data[name]=([*cols,"tipo_dato","advertencia"],[*types,25,25],[(*row,nature,warning) for row in rows],"",warning,"legacy_proposed")
         # Completeness, not just matching file hashes.
         def rows(name):return [dict(zip(data["gold_"+name][0],r)) for r in data["gold_"+name][2]]
         q=rows("quejas_produccion");s=rows("quejas_supervivencia");f=rows("recall_exposicion_laboral");p=rows("recall_exposicion_portafolio")
@@ -116,9 +123,9 @@ def verify_run(run):
         if n.startswith("gold_"):
             key=SPECS[n[5:]][1]
             if d["key"]!=key.split():raise ValueError("Key mismatch")
-            validate_rows(cols,rows,key)
+            validate_rows(cols,rows,key,d["types"])
             if any(not r[cols.index(k)] for r in rows for k in key.split()):raise ValueError("Empty key")
-        elif cols!=list(SCHEMAS[n]):raise ValueError("Legacy schema mismatch")
+        elif cols!=[*SCHEMAS[n],"tipo_dato","advertencia"]:raise ValueError("Legacy schema mismatch")
     return m
 def verify(root):
     root=Path(root);name=(root/"LATEST").read_text(encoding="utf-8").strip()
