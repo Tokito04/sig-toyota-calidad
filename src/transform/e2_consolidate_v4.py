@@ -8,12 +8,14 @@ from src.quality.e2_package_v4 import MODELS,YEARS,CAMPAIGN,read,dump,parse_line
 
 def collect(root):
     root=Path(root); rows=[]; coverage=[]; dates=[]
+    if {p.relative_to(root).as_posix() for p in root.glob("*/*/manifest.json")}!={f"{m}/{y}/manifest.json" for m in MODELS for y in YEARS}: raise ValueError("Unexpected or missing cohort manifests")
     for model in MODELS:
         for year in YEARS:
             folder=root/model/str(year)
             mp=folder/"manifest.json"; rp=folder/"nhtsa_clean.jsonl"
+            if mp.is_symlink() or rp.is_symlink(): raise ValueError("Symlink not allowed")
             m=read(mp); batch=parse_lines(rp)
-            if m.get("errors")!=[] or m.get("narratives_included_provisionally") is not False or m.get("queries_per_kind")!={"complaints":1,"recalls":1} or any(m["excluded_by_limit_per_kind"].values()) or any(m["rejected_missing_id_per_kind"].values()): raise ValueError("Incomplete or rejected cohort")
+            if m.get("api_source")!="https://www.nhtsa.gov/nhtsa-datasets-and-apis" or m.get("errors")!=[] or m.get("narratives_included_provisionally") is not False or m.get("queries_per_kind")!={"complaints":1,"recalls":1} or any(m["excluded_by_limit_per_kind"].values()) or any(m["rejected_missing_id_per_kind"].values()): raise ValueError("Incomplete or rejected cohort")
             c=counts(batch)
             if c!=m["unique_records_per_kind"] or len(batch)!=m["clean_records"] or any((r["model"],r["model_year"],r["make"])!=(model,year,"Toyota") for r in batch): raise ValueError("Cohort mismatch")
             dt=datetime.fromisoformat(m["generated_utc"])
