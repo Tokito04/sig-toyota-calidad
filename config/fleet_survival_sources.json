@@ -66,8 +66,20 @@
     "energy": {
       "url": "https://data.transportation.gov/Roadways-and-Bridges/Motor-Vehicle-Registration-Data-by-Energy-Source-2/utf2-qtaq",
       "role": "aggregate context only"
+    },
+    "nhtsa": {
+      "url": "https://static.nhtsa.gov/odi/ewr/Documents/EWRVehicleCompendium.pdf",
+      "role": "regulatory type codes; not proof of statistical class equivalence"
     }
   },
   "population_equivalence": "unverified",
-  "registration_fraction": null
+  "registration_fraction": null,
+  "review": {
+    "date": "2026-11-26",
+    "status": "conditional_sensitivity_only",
+    "epa_population": "IHS registrations 1977–2002; generic rates, not active MOVES3 runtime calculation",
+    "class_mapping": "PC to passenger car; MP to light truck/SUV as provisional sensitivity proxy only",
+    "age": "calendar report year minus model year; not elapsed time since registration",
+    "approval": "E3 approved; P1 concurrence reported by E3, email not independently inspected"
+  }
 }
