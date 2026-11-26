@@ -53,3 +53,6 @@ Operador reportó 11 pruebas financieras aprobadas tras corregir límites espera
 
 ## Validación operativa 006 — 26/11/2026
 Consulta consolidada reportada por operador: 6 migraciones, 3197 quejas, 56 asociaciones recall, 25 campañas, 3253 registros auditados activos, 4456 enlaces queja-componente, 56 enlaces recall-componente, 8 pendientes. Cobertura inferida 3245/3253 (99.75% redondeado); 4512 enlaces totales. Respecto a auditoría inicial, un registro adicional resuelto y un enlace adicional. Conservación de conteos de hechos confirmada; no implica validación semántica de cada etiqueta ni prueba de conservación de todas las medidas. No se recibió salida de las 13 pruebas nuevas ni reporte CI; no contabilizarlas como aprobadas independientemente. 007 todavía no aplicada según conteo esperado. No fusionar.
+
+## Aprobación metodológica 007 — 26/11/2026
+El operador E3 comunicó explícitamente que P3 dio el visto bueno al ADR 0011. Se registra aprobación reportada, sin inspección de comunicación original de P3. Activación y verificación PostgreSQL pendientes; investigación documental aún parcial, no sustituye supuestos por tiempos de boletines. No fusionar.
