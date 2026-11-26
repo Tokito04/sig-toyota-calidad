@@ -19,6 +19,10 @@ def main():
     from src.load.e3_migrations import apply_migrations
     from src.load.ewr_pg import load_ewr
     with psycopg.connect(os.environ["POSTGRES_DSN"],autocommit=True) as conn:
-        apply_migrations(conn,include_ewr=True)
-        print(json.dumps(load_ewr(conn,a.input,activate=a.activate)))
+        with conn.transaction():
+            if conn.execute("SELECT to_regclass('e3_migrations')").fetchone()[0] is None:
+                raise ValueError("Initialize analytical E3 schema before EWR")
+            apply_migrations(conn,include_ewr=True)
+            result=load_ewr(conn,a.input,activate=a.activate)
+        print(json.dumps(result))
 if __name__=="__main__":main()
