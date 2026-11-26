@@ -1,0 +1,44 @@
+{
+  "version": "1.0",
+  "market": "US",
+  "sources": {
+    "bls_2026q2_manufacturing": {
+      "url": "https://www.bls.gov/news.release/ecec.htm",
+      "period": "2026-06",
+      "locator": "Employer Costs for Employee Compensation, private industry manufacturing, total compensation per hour",
+      "value": "59.23",
+      "unit": "USD/hour",
+      "scope": "US manufacturing industry, not Toyota",
+      "kind": "external_reference"
+    },
+    "toyota_sales_2025": {
+      "url": "https://pressroom.toyota.com/toyota-motor-north-america-reports-2025-u-s-sales-results/",
+      "period": "2025",
+      "scope": "US calendar-year sales, not model-year active fleet",
+      "kind": "context_only"
+    },
+    "fhwa_registrations": {
+      "url": "https://highways.fhwa.dot.gov/policy/policy-information/topics/vehicles",
+      "scope": "Aggregate state/year registrations, not model-year cohort",
+      "kind": "context_only"
+    },
+    "nhtsa_completion": {
+      "url": "https://www.nhtsa.gov/resources-related-investigations-and-recalls/annual-recall-reports",
+      "scope": "Recall completion reports, not warranty or plant rework",
+      "kind": "context_only"
+    }
+  },
+  "campaign_labor_scenarios": [
+    {
+      "name": "labor_1h",
+      "hours_per_unit": "1"
+    },
+    {
+      "name": "labor_2h",
+      "hours_per_unit": "2"
+    }
+  ],
+  "fleet": [],
+  "production": [],
+  "warranty": []
+}
