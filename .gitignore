@@ -49,3 +49,11 @@ Thumbs.db
 /taxonomy_provisional.json
 
 /config/e3_pipeline.json
+
+# E1: corridas del pipeline semanal (contienen lotes limpios reales, no publicar)
+/data/e1_runs/
+# E1: clasificaciones GenAI/baseline (pueden contener evidencia textual de narrativas)
+/data/e1_genai/
+/data/e1_alerts/
+/data/e1_gold_snapshots/
+*.review.json
