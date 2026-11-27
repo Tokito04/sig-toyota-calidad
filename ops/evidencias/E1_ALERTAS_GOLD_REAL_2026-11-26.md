@@ -31,10 +31,25 @@ Alertas que no son de severidad (las de severidad están en `alerts.csv` local):
 
 ## 3. Hallazgos (para P2/P3 y E1)
 1. **Umbrales poco selectivos:** severidad alerta en 31 de 269 grupos evaluables (11,5 %) y volumen en 11 de 30 componentes. Son umbrales de demostración; la calibración corresponde a P2 (severidad) y P3 (riesgo de decisión). No se ajustaron para "mejorar" el resultado.
-2. **`MULTISISTEMA` domina la severidad:** agrupa quejas con varios componentes; P2 debe decidir si se evalúa o se excluye como `OTRO`.
+2. **`MULTISISTEMA` domina la severidad:** agrupa quejas con varios componentes. **Resuelto:** P2 decidió excluirla como `OTRO` (ver sección 4).
 3. **Denominadores ausentes:** 25 de 123 combinaciones sin producción proxy; no se tratan como cero.
 4. **Taxonomía distinta:** las categorías reales de E3 (`ASISTENCIA_CONDUCCION`, `COMBUSTIBLE_PROPULSION`, `CONTROL_VEHICULO`, `DIRECCION`, `EQUIPAMIENTO`, `EQUIPAMIENTO_RETENCION_INFANTIL`, `ESTRUCTURA_CARROCERIA`, `FRENOS`, `MOTOR`, `MULTISISTEMA`, `RUEDAS_NEUMATICOS`, `SEGURIDAD_PASIVA`, `SISTEMA_ELECTRICO`, `SUSPENSION`, `TREN_MOTRIZ`, `VISIBILIDAD_ILUMINACION` y `OTRO`) **no coinciden** con `config/genai_categories.json` (provisional E1). Conviene alinear el clasificador GenAI con la taxonomía de E3/P2.
 
 ## Qué demuestra y qué no
 - **Demuestra:** las alertas E1 funcionan sobre el Gold real, con verificación de integridad, exclusión de `OTRO`, NULL no tratado como cero y tickets deterministas. Lectura de Supabase sin escrituras.
 - **No demuestra:** una corrida del flow Prefect con E3 exitoso en la misma ejecución (la etapa E3 sigue sin entradas locales); calibración de umbrales; notificación a responsables. Las alertas son priorización para investigar, no conclusión técnica ni causal. Proyecto académico: no representa datos operativos de Toyota.
+
+## 4. Reevaluación con reglas 0.2 tras la decisión de P2 (≈00:33 UTC del 27/11)
+P2 decidió tratar `MULTISISTEMA` como `OTRO` (decisión comunicada por E1 en la sesión; sin acta firmada en el repositorio). Se aplicó solo en `config/alert_rules.json` (`e1-alert-rules-0.2-provisional`). El Gold de E3 no se modificó. Mismo snapshot local `run-a8017a43…`, sin nueva conexión a Supabase.
+
+```bash
+python -m scripts.run_alerts_e1 --release data/e1_gold_snapshots/run-a8017a43a5e54595b06500c2e01f5131 --out data/e1_alerts/supabase-20261127T003339Z-r02
+```
+
+| Regla | Filas | Excluidas (OTRO + MULTISISTEMA) | Sin métrica | Alertas 0.1 → 0.2 |
+|---|---:|---:|---:|---:|
+| ALR-SEV-01 | 293 | 50 (24 + 26) | 0 | 31 → **14** |
+| ALR-TASA-01 | 123 | 0 | 25 | 1 → **1** |
+| ALR-VOL-01 | 32 | 2 | 0 | 11 → **11** |
+
+**Total 26 tickets (14 ALTA, 12 MEDIA).** Severidad: 12 `SEGURIDAD_PASIVA`, 1 `CONTROL_VEHICULO`, 1 `SISTEMA_ELECTRICO`; salen exactamente las 17 alertas `MULTISISTEMA`. Volumen sin cambios: `gold_quejas_componentes` no tiene filas `MULTISISTEMA`. Los IDs cambian con la versión de reglas por diseño, así que los tickets 0.1 quedan **reemplazados**, no reabiertos. Los umbrales siguen sin calibrar (P2/P3).

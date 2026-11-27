@@ -14,7 +14,7 @@ RULES = load_rules()
 TXT, INT, DEC, BOOL = 25, 20, 1700, 16
 
 
-def synthetic_release(root):
+def synthetic_release(root, extra_severidad=()):
     data = {}
     for n, (_, key, w, nature) in SPECS.items():
         cols = key.split() + ["revision"]
@@ -28,6 +28,7 @@ def synthetic_release(root):
         ("COROLLA", 2024, "FRENOS", False, 10, 25, 0, "real_proxy", "fixture"),
         ("CAMRY", 2024, "OTRO", False, 40, 90, 0, "real_proxy", "fixture"),
         ("RAV4", 2025, "MOTOR_TRANSMISION", False, 3, 5, 1, "real_proxy", "fixture"),
+        *extra_severidad,
     ], "", "legacy", "legacy")
     key = SPECS["quejas_produccion"][1]
     data["gold_quejas_produccion"] = (
@@ -81,6 +82,16 @@ def test_evaluate_release(release):
     assert stats["ALR-SEV-01"]["excluded"] == 1  # OTRO no genera alerta
     assert stats["ALR-TASA-01"]["null_metric"] == 1  # sin denominador ≠ cero
     assert stats["ALR-VOL-01"]["excluded"] == 1
+
+
+def test_multisistema_excluded_as_otro(tmp_path):
+    """Decisión P2 (2026-11-26): MULTISISTEMA se trata como OTRO en reglas por categoría."""
+    assert all("MULTISISTEMA" in r["exclude"].get("categoria_taxonomia", [])
+               for r in RULES["rules"] if "categoria_taxonomia" in r["keys"])
+    extra = [("RAV4", 2021, "MULTISISTEMA", False, 30, 82, 0, "real_proxy", "fixture")]
+    result = evaluate_release(synthetic_release(tmp_path / "gold", extra), RULES)
+    assert all(t["group"].get("categoria_taxonomia") != "MULTISISTEMA" for t in result["tickets"])
+    assert {s["rule_id"]: s["excluded"] for s in result["rule_stats"]}["ALR-SEV-01"] == 2
 
 
 def test_ticket_ids_are_deterministic(release):
