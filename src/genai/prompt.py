@@ -5,7 +5,7 @@ import json
 
 from src.genai.schema import Categories
 
-PROMPT_VERSION = "e1-prompt-1"
+PROMPT_VERSION = "e1-prompt-2"
 
 SYSTEM = (
     "Eres un asistente que clasifica quejas públicas de vehículos (NHTSA) por sistema "
@@ -18,7 +18,11 @@ SYSTEM = (
 
 
 def build_messages(narrative: str, cats: Categories) -> tuple[str, str]:
-    catalog = {name: spec["description"] for name, spec in cats.labels.items()}
+    catalog = {}
+    for name, spec in cats.labels.items():
+        components = spec.get("nhtsa_components") or []
+        catalog[name] = spec["description"] + (
+            " Componentes NHTSA: " + ", ".join(components) + "." if components else "")
     catalog[cats.abstain] = "Evidencia insuficiente, varios sistemas o fuera de catálogo."
     user = (
         "Categorías permitidas:\n" + json.dumps(catalog, ensure_ascii=False, indent=1)

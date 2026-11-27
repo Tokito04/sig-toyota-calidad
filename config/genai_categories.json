@@ -1,49 +1,85 @@
 {
-  "version": "genai-categories-0.1-provisional",
-  "status": "PROVISIONAL: propuesta E1, pendiente de aprobación por P2 (dueño de la taxonomía). No equivale a categoria_taxonomia de dim_componente.",
+  "version": "genai-categories-0.2-provisional",
+  "status": "PROVISIONAL: alineada con la taxonomía usada por E3 (dueño: P2), derivada del Gold real (snapshot run-a8017a43…, 2026-11-26). OTRO y MULTISISTEMA (decisión P2 2026-11-26) son abstención. Descripciones y palabras clave propuestas por E1, pendientes de revisión P2. La ADR-0003 mencionaba 10 categorías; prevalece la taxonomía P2 (15).",
   "abstain_category": "OTRO",
+  "abstain_aliases": ["MULTISISTEMA"],
   "abstain_max_confidence": 0.4,
   "review_below_confidence": 0.6,
   "categories": {
+    "ASISTENCIA_CONDUCCION": {
+      "description": "Asistencias al conductor: frenado/alerta de colisión frontal, mantenimiento de carril, prevención en reversa.",
+      "nhtsa_components": ["FORWARD COLLISION AVOIDANCE", "LANE DEPARTURE", "BACK OVER PREVENTION"],
+      "keywords": ["pre-collision", "collision avoidance", "automatic emergency braking", "forward collision", "lane departure", "lane keep", "lane assist", "backup camera", "rearview camera", "radar", "phantom braking"]
+    },
+    "COMBUSTIBLE_PROPULSION": {
+      "description": "Sistema de combustible y propulsión: bomba, tanque, inyección, fugas de combustible, sistema de propulsión híbrida/eléctrica.",
+      "nhtsa_components": ["FUEL/PROPULSION SYSTEM", "FUEL SYSTEM,GASOLINE", "FUEL SYSTEM,OTHER"],
+      "keywords": ["fuel", "fuel pump", "gasoline", "fuel leak", "fuel tank", "injector", "fuel gauge", "propulsion"]
+    },
+    "CONTROL_VEHICULO": {
+      "description": "Control de velocidad y estabilidad: aceleración involuntaria, control crucero, control de estabilidad y tracción.",
+      "nhtsa_components": ["VEHICLE SPEED CONTROL", "ELECTRONIC STABILITY CONTROL (ESC)", "TRACTION CONTROL SYSTEM"],
+      "keywords": ["accelerator", "unintended acceleration", "sudden acceleration", "cruise control", "speed control", "stability control", "traction control", "throttle"]
+    },
+    "DIRECCION": {
+      "description": "Dirección: volante, columna, asistencia eléctrica o hidráulica de dirección.",
+      "nhtsa_components": ["STEERING"],
+      "keywords": ["steering", "steering wheel", "power steering", "steering column", "tie rod"]
+    },
+    "EQUIPAMIENTO": {
+      "description": "Equipamiento y accesorios del vehículo no clasificados en otros sistemas.",
+      "nhtsa_components": ["EQUIPMENT"],
+      "keywords": ["accessory", "equipment", "infotainment", "radio", "navigation"]
+    },
+    "EQUIPAMIENTO_RETENCION_INFANTIL": {
+      "description": "Sistemas de retención infantil y anclajes (propuesta: no observado en los CSV de componentes del Gold).",
+      "nhtsa_components": [],
+      "keywords": ["child seat", "car seat", "booster seat", "latch anchor", "child restraint"]
+    },
+    "ESTRUCTURA_CARROCERIA": {
+      "description": "Estructura y carrocería: puertas, cerraduras, bisagras, capó, bastidor, corrosión.",
+      "nhtsa_components": ["STRUCTURE", "LATCHES/LOCKS/LINKAGES"],
+      "keywords": ["door", "latch", "lock", "hood", "frame", "body", "rust", "corrosion", "sunroof", "tailgate", "liftgate"]
+    },
     "FRENOS": {
-      "description": "Frenado de servicio, ABS, pedal de freno, freno de estacionamiento.",
+      "description": "Frenos de servicio y estacionamiento, ABS, pedal de freno.",
+      "nhtsa_components": ["SERVICE BRAKES", "SERVICE BRAKES,HYDRAULIC", "PARKING BRAKE"],
       "keywords": ["brake", "brakes", "braking", "abs", "brake pedal", "parking brake"]
     },
-    "DIRECCION_SUSPENSION": {
-      "description": "Dirección, columna, asistencia de dirección, suspensión y amortiguación.",
-      "keywords": ["steering", "steering wheel", "power steering", "suspension", "strut", "tie rod", "control arm"]
-    },
-    "MOTOR_TRANSMISION": {
-      "description": "Motor, tren motriz, transmisión, pérdida de potencia, apagado.",
-      "keywords": ["engine", "transmission", "stall", "stalled", "stalls", "misfire", "loss of power", "hesitation", "oil", "drivetrain"]
-    },
-    "SISTEMA_ELECTRICO": {
-      "description": "Batería, cableado, cortocircuitos, alternador, carga eléctrica.",
-      "keywords": ["electrical", "battery", "wiring", "short circuit", "fuse", "alternator", "12v"]
-    },
-    "COMBUSTIBLE": {
-      "description": "Sistema de combustible: bomba, tanque, inyección, fuga de combustible.",
-      "keywords": ["fuel", "fuel pump", "gasoline", "fuel leak", "fuel tank", "injector"]
-    },
-    "BOLSAS_AIRE_RETENCION": {
-      "description": "Bolsas de aire, cinturones de seguridad y sistemas de retención.",
-      "keywords": ["airbag", "air bag", "airbags", "seat belt", "seatbelt", "srs"]
-    },
-    "VISIBILIDAD_ILUMINACION": {
-      "description": "Faros, luces, limpiaparabrisas, parabrisas, espejos y cámara de retroceso.",
-      "keywords": ["headlight", "headlights", "taillight", "wiper", "wipers", "windshield", "mirror", "backup camera", "rearview camera"]
-    },
-    "CARROCERIA_ASIENTOS": {
-      "description": "Estructura, puertas, cerraduras, capó, asientos y corrosión.",
-      "keywords": ["door", "latch", "hood", "seat", "frame", "body", "rust", "corrosion", "sunroof"]
-    },
-    "ELECTRONICA_ASISTENCIA": {
-      "description": "Electrónica de a bordo, pantallas, software, sensores y asistencias al conductor.",
-      "keywords": ["infotainment", "display", "screen", "software", "sensor", "cruise control", "lane", "pre-collision", "collision avoidance", "radar"]
+    "MOTOR": {
+      "description": "Motor y su enfriamiento: apagado, fallas de encendido, consumo de aceite, sobrecalentamiento.",
+      "nhtsa_components": ["ENGINE", "ENGINE AND ENGINE COOLING"],
+      "keywords": ["engine", "stall", "stalled", "stalls", "misfire", "oil", "overheat", "overheating", "coolant", "radiator"]
     },
     "RUEDAS_NEUMATICOS": {
       "description": "Neumáticos, rines, tuercas y monitoreo de presión.",
-      "keywords": ["tire", "tires", "rim", "lug nut", "tpms", "tire pressure", "flat"]
+      "nhtsa_components": ["TIRES", "WHEELS"],
+      "keywords": ["tire", "tires", "rim", "wheel bearing", "lug nut", "tpms", "tire pressure", "flat tire"]
+    },
+    "SEGURIDAD_PASIVA": {
+      "description": "Seguridad pasiva: bolsas de aire, cinturones de seguridad y asientos.",
+      "nhtsa_components": ["AIR BAGS", "SEAT BELTS", "SEATS"],
+      "keywords": ["airbag", "air bag", "airbags", "seat belt", "seatbelt", "srs", "seat"]
+    },
+    "SISTEMA_ELECTRICO": {
+      "description": "Sistema eléctrico: batería, cableado, cortocircuitos, alternador, pantallas y módulos eléctricos.",
+      "nhtsa_components": ["ELECTRICAL SYSTEM"],
+      "keywords": ["electrical", "battery", "wiring", "short circuit", "fuse", "alternator", "12v", "dashboard", "display", "screen"]
+    },
+    "SUSPENSION": {
+      "description": "Suspensión: amortiguadores, resortes, brazos de control, rótulas.",
+      "nhtsa_components": ["SUSPENSION"],
+      "keywords": ["suspension", "strut", "shock absorber", "control arm", "ball joint", "coil spring"]
+    },
+    "TREN_MOTRIZ": {
+      "description": "Tren motriz: transmisión, embrague, diferencial, ejes, cambios de marcha.",
+      "nhtsa_components": ["POWER TRAIN"],
+      "keywords": ["transmission", "drivetrain", "power train", "gear", "shifting", "shift", "clutch", "axle", "differential", "cvt"]
+    },
+    "VISIBILIDAD_ILUMINACION": {
+      "description": "Visibilidad e iluminación: faros, luces interiores y exteriores, limpiaparabrisas, parabrisas, espejos.",
+      "nhtsa_components": ["VISIBILITY", "VISIBILITY/WIPER", "EXTERIOR LIGHTING", "INTERIOR LIGHTING"],
+      "keywords": ["headlight", "headlights", "taillight", "light", "lights", "wiper", "wipers", "windshield", "mirror", "defroster"]
     }
   }
 }

@@ -6,14 +6,20 @@ Estado: implementado en `feat/orquestacion-ia` y probado offline con narrativas 
 | Módulo | Función |
 |---|---|
 | `schema.py` | Carga `config/genai_categories.json` y valida estrictamente la salida JSON del modelo |
-| `prompt.py` | Prompt versionado (`PROMPT_VERSION = e1-prompt-1`) |
+| `prompt.py` | Prompt versionado (`PROMPT_VERSION = e1-prompt-2`: incluye componentes NHTSA por categoría) |
 | `baseline.py` | Línea base determinista por palabras clave (`e1-baseline-1`) |
 | `classifier.py` | Orquesta baseline + GenAI, puerta de revisión, salidas |
 | `evaluation.py` | Exactitud, abstención y matriz de confusión contra etiquetas humanas |
-CLI: `python -m scripts.run_genai_e1 {classify|sign-review|evaluate}` (ver docstring).
+CLI: `python -m scripts.run_genai_e1 {classify|sign-review|check-taxonomy|evaluate}` (ver docstring).
 
 ## Categorías
-`config/genai_categories.json`, versión `genai-categories-0.1-provisional`: 10 categorías cerradas por sistema del vehículo, más `OTRO` como abstención. **Es una propuesta de E1 pendiente de aprobación de P2**, dueño de la taxonomía. No sustituye `categoria_taxonomia` de `dim_componente` (C1) ni el mapeo de E3. Reemplazar el archivo y subir `version` no requiere cambiar código.
+`config/genai_categories.json`, versión `genai-categories-0.2-provisional`: **las 15 categorías de la taxonomía que usa E3 (dueño P2)**, derivadas del Gold real (`categoria_taxonomia` en `vw_severidad` y en los CSV de componentes), con los componentes NHTSA observados por categoría. `OTRO` es la abstención y `MULTISISTEMA` es un alias de abstención (decisión P2 del 2026-11-26): si el modelo o un revisor humano la usa, se trata como `OTRO`. La ADR-0003 mencionaba 10 categorías; prevalece la taxonomía de P2. Las descripciones y palabras clave las propuso E1 y están pendientes de revisión de P2. `EQUIPAMIENTO_RETENCION_INFANTIL` no aparece en los CSV de componentes del Gold; su descripción es una propuesta.
+
+Comprobación de alineación (falla si la taxonomía del Gold cambia):
+```bash
+python -m scripts.run_genai_e1 check-taxonomy --release <release Gold E3>
+```
+Resultado 2026-11-26 sobre el snapshot real `run-a8017a43…`: `aligned: true`, sin categorías faltantes ni sobrantes.
 
 ## Reglas de salida (ADR-0003)
 - El modelo debe responder solo `{"categoria", "confianza", "evidencia"}`. Cualquier desviación (JSON inválido, claves extra o faltantes, categoría fuera de lista, confianza fuera de [0,1], error del proveedor) se convierte en `OTRO` con revisión y un `motivo` explícito. Nunca lanza excepción ni acepta categorías inventadas.
@@ -41,7 +47,7 @@ JSONL de E2 generado con `python -m scripts.run_e2 --include-narratives --out <c
 ## Pendiente para cerrar E1-02/E1-03
 - Elegir proveedor, implementar su adaptador fuera del núcleo y hacer una ejecución real documentada sobre un lote revisado.
 - Etiquetado humano de una muestra y `evaluate`. La validación de 150 quejas con 30 de doble etiquetado de la ADR-0003 **no se ha realizado**.
-- Aprobación P2 de las categorías.
+- Revisión P2 de descripciones y palabras clave (las categorías ya siguen su taxonomía).
 - Integración con C1 (`fact_queja.categoria_genai/confianza_genai/validado_humano`): requiere acuerdo con E3. No se escribe en PostgreSQL desde E1.
 
 ## Avisos

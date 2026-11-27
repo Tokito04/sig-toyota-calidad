@@ -13,7 +13,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 
-def read_labels(path: str | Path, allowed: set[str]) -> dict[str, str]:
+def read_labels(path: str | Path, allowed: set[str], *, aliases: frozenset[str] = frozenset(),
+                abstain: str = "OTRO") -> dict[str, str]:
+    """Las etiquetas alias de abstención (p. ej. MULTISISTEMA) se normalizan a ``abstain``."""
     labels = {}
     with Path(path).open(encoding="utf-8", newline="") as stream:
         for row in csv.DictReader(stream):
@@ -22,7 +24,7 @@ def read_labels(path: str | Path, allowed: set[str]) -> dict[str, str]:
                 continue
             if label not in allowed:
                 raise ValueError("Etiqueta humana fuera del catálogo de categorías")
-            labels[row["record_id"]] = label
+            labels[row["record_id"]] = abstain if label in aliases else label
     return labels
 
 

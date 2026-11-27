@@ -63,8 +63,25 @@ def reply(cat, conf, ev="texto"):
 
 
 def test_categories_file_is_closed_and_provisional():
-    assert len(CATS.labels) == 10 and CATS.abstain == "OTRO"
+    assert len(CATS.labels) == 15 and CATS.abstain == "OTRO"
     assert "provisional" in CATS.version
+    # Decisión P2: MULTISISTEMA es abstención, no categoría.
+    assert CATS.aliases == {"MULTISISTEMA"} and "MULTISISTEMA" not in CATS.labels
+
+
+def test_multisistema_output_becomes_otro():
+    r = parse_model_output(reply("MULTISISTEMA", 0.95), CATS, critical=False)
+    assert (r.categoria, r.abstencion, r.requiere_revision, r.motivo) == (
+        "OTRO", True, True, "categoria_abstencion")
+
+
+def test_taxonomy_alignment():
+    from src.genai.schema import taxonomy_alignment
+    gold = set(CATS.labels) | {"OTRO", "MULTISISTEMA"}
+    assert taxonomy_alignment(CATS, gold)["aligned"]
+    drift = taxonomy_alignment(CATS, (gold - {"FRENOS"}) | {"NUEVA"})
+    assert not drift["aligned"]
+    assert drift["missing_in_genai"] == ["NUEVA"] and drift["not_in_gold"] == ["FRENOS"]
 
 
 def test_invalid_categories(tmp_path):
@@ -105,9 +122,9 @@ def test_baseline():
     assert classify_baseline("random noise", CATS, critical=False).motivo == "sin_coincidencias"
     tie = classify_baseline("brake and engine", CATS, critical=False)
     assert tie.categoria == "OTRO" and tie.motivo == "empate"
-    # La frase larga consume su tramo: "seat belt" no suma a CARROCERIA_ASIENTOS ("seat").
-    assert classify_baseline("seat belt will not buckle", CATS,
-                             critical=False).categoria == "BOLSAS_AIRE_RETENCION"
+    # La frase larga consume su tramo: "child seat" no suma a SEGURIDAD_PASIVA ("seat").
+    assert classify_baseline("the child seat anchor broke", CATS,
+                             critical=False).categoria == "EQUIPAMIENTO_RETENCION_INFANTIL"
     # Coincidencia por palabra completa: "absolutely" no activa "abs".
     assert classify_baseline("absolutely fine", CATS, critical=False).motivo == "sin_coincidencias"
 
@@ -148,7 +165,7 @@ def test_review_gate_blocks_external(tmp_path, mutate, reason):
 def test_genai_with_review_gate(tmp_path):
     rows = [complaint("c1", "Brake failed. Contact me at someone@example.com"), *BATCH[1:3]]
     path = write_batch(tmp_path, rows)
-    provider = FakeProvider([reply("FRENOS", 0.92), reply("MOTOR_TRANSMISION", 0.8),
+    provider = FakeProvider([reply("FRENOS", 0.92), reply("MOTOR", 0.8),
                              RuntimeError("timeout with someone@example.com")])
     out = tmp_path / "out"
     summary = classifier.classify_file(path, out, CATS, provider=provider, allow_external=True,
@@ -156,7 +173,7 @@ def test_genai_with_review_gate(tmp_path):
     assert summary["genai_used"] and summary["provider"] == "fake"
     assert all("someone@example.com" not in p for p in provider.prompts)  # re-redacción
     results = [json.loads(l) for l in (out / "classifications.jsonl").read_text().splitlines()]
-    assert [r["genai_categoria"] for r in results] == ["FRENOS", "MOTOR_TRANSMISION", "OTRO"]
+    assert [r["genai_categoria"] for r in results] == ["FRENOS", "MOTOR", "OTRO"]
     assert results[1]["genai_requiere_revision"]  # caso crítico (crash)
     assert results[2]["genai_motivo"] == "error_proveedor"
     assert all(r["validado_humano"] is False for r in results)
@@ -181,13 +198,16 @@ def test_evaluation_against_human_labels(tmp_path):
     classifier.classify_file(path, out, CATS, provider=provider, allow_external=True,
                              review_manifest=sign(path))
     labels_csv = tmp_path / "labels.csv"
-    labels_csv.write_text("record_id,categoria_humana\nc1,FRENOS\nc2,MOTOR_TRANSMISION\nc3,\n")
+    labels_csv.write_text("record_id,categoria_humana\nc1,FRENOS\nc2,MOTOR\nc3,\n")
     labels = read_labels(labels_csv, CATS.allowed)
     report = evaluate(out / "classifications.jsonl", labels, CATS.abstain)
     assert report["etiquetadas"] == 2
     assert report["baseline"]["exactitud"] == 1.0
     assert report["genai"]["exactitud"] == 0.5
-    assert report["genai"]["matriz_confusion"]["MOTOR_TRANSMISION"] == {"FRENOS": 1}
+    assert report["genai"]["matriz_confusion"]["MOTOR"] == {"FRENOS": 1}
+    alias_csv = tmp_path / "alias.csv"
+    alias_csv.write_text("record_id,categoria_humana\nc3,MULTISISTEMA\n")
+    assert read_labels(alias_csv, CATS.allowed, aliases=CATS.aliases) == {"c3": "OTRO"}
     bad = tmp_path / "bad.csv"
     bad.write_text("record_id,categoria_humana\nc1,INVENTADA\n")
     with pytest.raises(ValueError):

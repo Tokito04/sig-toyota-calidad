@@ -28,22 +28,26 @@ class Categories:
     abstain_max_confidence: float
     review_below_confidence: float
     labels: dict[str, dict]
+    aliases: frozenset[str] = frozenset()  # categorías de taxonomía tratadas como abstención
 
     @property
     def allowed(self) -> set[str]:
-        return set(self.labels) | {self.abstain}
+        return set(self.labels) | {self.abstain} | set(self.aliases)
 
 
 def load_categories(path: str | Path = DEFAULT_CATEGORIES) -> Categories:
     try:
         obj = json.loads(Path(path).read_text(encoding="utf-8"))
         labels = obj["categories"]
+        aliases = obj.get("abstain_aliases", [])
         result = Categories(str(obj["version"]), str(obj["abstain_category"]),
                             float(obj["abstain_max_confidence"]),
-                            float(obj["review_below_confidence"]), labels)
+                            float(obj["review_below_confidence"]), labels,
+                            frozenset(aliases))
     except (OSError, ValueError, KeyError, TypeError):
         raise CategoriesError("Archivo de categorías inválido") from None
     if (not isinstance(labels, dict) or not labels or result.abstain in labels
+            or not isinstance(aliases, list) or result.aliases & set(labels)
             or not 0 <= result.abstain_max_confidence < result.review_below_confidence <= 1
             or any(not isinstance(v, dict) or not v.get("keywords") for v in labels.values())):
         raise CategoriesError("Archivo de categorías inválido")
@@ -72,6 +76,8 @@ def is_critical(record: dict) -> bool:
 
 def finalize(categoria: str, confianza: float, cats: Categories, *, critical: bool,
              motivo: str = "ok", evidencia: str = "") -> Classification:
+    if categoria in cats.aliases:
+        categoria, motivo = cats.abstain, "categoria_abstencion"
     abstain = categoria == cats.abstain or confianza <= cats.abstain_max_confidence
     if abstain and categoria != cats.abstain:
         motivo = "confianza_baja"
@@ -101,3 +107,11 @@ def parse_model_output(text: str, cats: Categories, *, critical: bool) -> Classi
         return invalid("esquema_invalido")
     return finalize(categoria, float(confianza), cats, critical=critical,
                     evidencia=evidencia[:MAX_EVIDENCE_CHARS])
+
+
+def taxonomy_alignment(cats: Categories, observed: set[str]) -> dict:
+    """Compara las categorías GenAI con las observadas en un Gold (taxonomía E3/P2)."""
+    expected = observed - {cats.abstain} - set(cats.aliases)
+    return {"aligned": expected == set(cats.labels),
+            "missing_in_genai": sorted(expected - set(cats.labels)),
+            "not_in_gold": sorted(set(cats.labels) - expected)}
