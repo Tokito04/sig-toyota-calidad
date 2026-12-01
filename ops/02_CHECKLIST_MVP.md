@@ -1,48 +1,62 @@
 # Checklist de ejecución rápida — Sistema + Power BI
-**Fecha:** 2026-11-25. Marcar casillas solo con evidencia (enlace a commit/log/captura). Estado inicial: no validado, salvo los borradores registrados.
+**Actualizado:** 2026-12-01. Esta sección es el estado vigente; los registros fechados más abajo se conservan como historial y pueden contener estados superados.
+
+## Estado general de integración
+- [x] P1 — PR #1 fusionado en main; C1/C2 preservados y P4 identificado como sintético.
+- [x] E2 — PR #2 fusionado; E2-01 a E2-06 cerrados para el MVP. Atlas confirmado por operador, no auditado independientemente desde esta sesión.
+- [x] E3 — PR #3 fusionado; desarrollo funcional congelado; CI y reproducción Supabase documentados por E3.
+- [x] E1 — PR #5 fusionado; flow Prefect, clasificador/baseline y alertas integrados.
+- [ ] E4 — Power BI: PBIX, tres páginas, medidas, refresh, capturas y aceptación del Gold pendientes de evidencia.
+- [ ] Aceptación integral — demostración reproducible y aceptación P1/P2/P3/E4 pendiente.
 
 ## E1 — Integración, Prefect, IA y automatización
-- [ ] E1-01 Crear flujo mínimo en Prefect que coordine extract/clean/load, con reintentos y logs.
-- [ ] E1-02 Implementar clasificador GenAI realmente invocado sobre narrativa saneada, JSON y `OTRO`.
-- [ ] E1-03 Baseline determinista y prueba pequeña manual; conservar evaluación de 150 como pendiente si no se hace.
-- [ ] E1-04 Automatizar alerta verificable por umbral (no solo descripción).
-- [ ] E1-05 Ejecutar prueba end-to-end; documentar errores, resultados, timestamps y capturas.
-- [ ] E1-06 Actualizar README/ADRs/registro de evidencia **solo después de pruebas** y redactar limitaciones.
+- [x] E1-01 Implementar flow Prefect con etapas E2→Mongo→E3→alertas, logs y manejo de fallos. **Limitación:** programación persistente --serve no demostrada.
+- [ ] E1-02 Ejecutar proveedor/modelo GenAI real sobre lote revisado. Implementación y pruebas con proveedor falso completadas; no hay invocación real.
+- [ ] E1-03 Etiquetar muestra humana y evaluar baseline/GenAI. La evaluación prevista de 150 quejas no se realizó.
+- [x] E1-04 Generar alertas sobre Gold real: 26 tickets (14 ALTA, 12 MEDIA). **Pendiente:** calibrar umbrales con P2/P3; no hay notificaciones externas.
+- [x] E1-05 Ejecutar flow completo en modo seguro: E2 real → Mongo dry-run → preflight E3 → alertas. **No equivale a escrituras reales ni a operación programada.**
+- [x] E1-06 Documentar contratos, evidencia y limitaciones. Actualización vigente: docs/gestion/ESTADO_INTEGRACION_2026-12-01.md.
+
+Evidencia: ops/evidencias/E1_E2E_2026-11-26.md, ops/evidencias/E1_ALERTAS_GOLD_REAL_2026-11-26.md; PR #5 y CI runs 45921507115 / 45921507058.
 
 ## E2 — Ingesta y privacidad
-- [x] E2-01 Probar API NHTSA (complaints y recalls) y documentar versión/campos. **Evidencia:** `docs/fuentes/E2_fuente_api_nhtsa.md`.
-- [x] E2-02 Extraer lote pequeño reproducible de al menos 200 quejas si los datos están disponibles. **Evidencia:** 200 quejas y 38 recalls procesados en 2026-11-25; muestreo no representativo.
-- [x] E2-03 Definir tercera estructura y **formato** distinto e implementarlo (p. ej. PDF oficial y extracción textual), verificando licencias. **Evidencia:** dos PDF Part 573 reales, nueve entradas cotejadas y privacidad de la salida revisada.
-- [x] E2-04 Aplicar normalización, deduplicación, eliminación de PII y pruebas de saneamiento. **Alcance:** lote evaluado de 238 registros y dos PDF; revisión de 14 componentes recall y 42 pruebas CI. No certifica anonimización absoluta.
-- [x] E2-05 Cargar documentos saneados a MongoDB Atlas. **Cierre operativo:** 238 documentos iniciales, índice único y permisos mínimos confirmados por operador, actualización de recalls confirmada. Conteo/valores posteriores y tamaño no verificados independientemente; seguimiento de demostración pendiente.
-- [x] E2-06 Entregar a E3 datasets saneados y claves para cargas SQL. **Aceptación operativa de E3 comunicada por el usuario el 26/11/2026**; paquete v3 validado, E3 documenta integración v4. No implica aprobación de C1/C2/ADR por P1/P2.
+- [x] E2-01 API NHTSA y ficha técnica documentadas.
+- [x] E2-02 Lote MVP: 200 quejas y 38 asociaciones recall; muestra no representativa.
+- [x] E2-03 Dos PDF Part 573 oficiales, nueve entradas cotejadas.
+- [x] E2-04 Saneamiento y revisión de privacidad del lote evaluado, incluidos 14 componentes de recall; no afirmar anonimización absoluta.
+- [x] E2-05 Carga/actualización MongoDB Atlas confirmada por operador; conteo/valores posteriores no auditados independientemente.
+- [x] E2-06 Paquete v3 validado y aceptación operativa de E3 comunicada por usuario; E3 v4 conserva originales y normaliza con catálogo/cola de revisión.
+- [ ] Seguimiento opcional: evidencia independiente posterior de conteos y componentes Atlas, sin exponer URI ni documentos personales.
 
 ## E3 — PostgreSQL, sintéticos y Gold
-- [ ] E3-01 Revisar PR #1; aceptar o reemplazar el supuesto de `model_year` con prueba.
-- [ ] E3-02 Ejecutar C1 (`schema.sql`) en PostgreSQL y construir dimensiones.
-- [ ] E3-03 Ejecutar generador P4 y cargar parque, retrabajo y parámetros.
-- [ ] E3-04 Cargar quejas/recalls saneados, comprobar claves y deduplicación.
-- [ ] E3-05 Ejecutar C2 y validar cuatro vistas; marcar métricas híbridas/sintéticas.
-- [ ] E3-06 Tratar ausencia de garantías y severidad NULL sin convertir ausencia en 0 real.
-- [ ] E3-07 Exportar tablas/CSV Gold con esquema estable y muestra para BI.
+- [x] E3-01 C1/C2 y propuesta P4 integrados mediante PR #1.
+- [x] E3-02 Migraciones y modelo PostgreSQL/Supabase implementados; reproducción reportada por operador.
+- [x] E3-03 Datos sintéticos/externos y supuestos documentados; no equivalen a datos internos observados.
+- [x] E3-04 Paquete E2 v4 procesado: 3.197 quejas, 56 asociaciones recall y 25 campañas según evidencia E3.
+- [x] E3-05 Vistas y Gold extendido generados; 16 CSV y manifiestos.
+- [x] E3-06 Tratamiento de NULL/ausencias y limitaciones documentadas. No existen garantías, COPQ ni parque activo observados.
+- [x] E3-07 Exportación Gold y contrato E3→E4 documentados.
+- [ ] Pendiente metodológico: ocho casos multicomponente, quejas OTRO, detecciones sin pareja y denominadores legacy requieren decisión/explicación, no imputación automática.
+- [ ] E4 debe aceptar el consumo del Gold y demostrar el dashboard.
 
-## E4 — Power BI (dedicación exclusiva)
-- [ ] E4-01 Acordar esquema de entrada con E3 y construir mockup.
-- [ ] E4-02 Página 1: visión ejecutiva con los KPI disponibles.
-- [ ] E4-03 Página 2: quejas, severidad, modelo/componente, segmentadores.
-- [ ] E4-04 Página 3: COPQ/retrabajo y priorización, con advertencias de alcance.
-- [ ] E4-05 Medidas DAX, drill-through si datos lo permiten, refresh y prueba con Gold real.
-- [ ] E4-06 Entregar PBIX, instrucciones y capturas de navegación/demostración.
+## E4 — Power BI
+- [ ] E4-01 Acordar y validar el release Gold de entrada; respetar manifest, hashes y advertencias.
+- [ ] E4-02 Página 1: visión ejecutiva con KPI disponibles.
+- [ ] E4-03 Página 2: quejas, severidad, modelo/componente y segmentadores.
+- [ ] E4-04 Página 3: COPQ/retrabajo/priorización, sin presentar escenarios condicionales como costos reales.
+- [ ] E4-05 Medidas DAX, relaciones, BLANK/NULL, filtros, drill-through si aplica y refresh con Gold real.
+- [ ] E4-06 Entregar PBIX, instrucciones, capturas y aceptación del consumidor.
+- [ ] No se encontró rama/PR E4 ni PBIX versionado en la revisión del 01/12/2026; confirmar si el artefacto se mantiene fuera de Git.
 
 ## Criterios de listo conjuntos
-- [ ] Requisito de 3 estructuras y formatos **demostrado**, no solo descrito.
-- [ ] MongoDB Atlas consulta demostrada sin PII.
-- [ ] PostgreSQL C1/C2 y KPIs mostrados en ejecución.
-- [ ] Flow Prefect con logs y recuperación de fallos.
-- [ ] IA generativa realmente ejecutada y salida validada; error/limitación explicado.
-- [ ] Alerta automática visible.
-- [ ] Power BI con 3 páginas, 4 KPI (o limitación documentada), filtros y datos.
-- [ ] Evidencia y limitaciones de la propuesta para presentación.
+- [x] Tres estructuras/formatos procesados en E2: API/JSON, CSV y PDF.
+- [x] MongoDB Atlas cargado según confirmación del operador; falta demo independiente actualizada.
+- [x] PostgreSQL/Supabase y Gold implementados; reproducción reportada por E3.
+- [x] Flow Prefect y logs ejecutados en modo seguro.
+- [ ] GenAI real ejecutado y salida evaluada por humanos, o limitación formalmente aceptada.
+- [x] Alertas evaluadas sobre Gold real; umbrales aún provisionales.
+- [ ] Power BI con tres páginas, KPI, filtros, refresh y evidencia.
+- [ ] Demostración integral, documento académico final y aceptación del equipo.
 
 ## Registro de avance
 | Fecha | ID | Ejecutor real | Evidencia (commit / captura / log) | Resultado |
