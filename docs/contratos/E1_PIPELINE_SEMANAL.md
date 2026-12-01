@@ -1,6 +1,6 @@
 # Contrato E1 — pipeline semanal Prefect, versión e1-weekly-1
 
-Estado: implementado en `feat/orquestacion-ia` y probado offline con fixtures sintéticos. **No hay todavía una ejecución real registrada** contra NHTSA, Atlas o Supabase desde este flow; registrar la evidencia por separado cuando exista.
+Estado al 01/12/2026: integrado en main mediante PR #5. Se registró una corrida Prefect completa en modo seguro con NHTSA real, Mongo dry-run, preflight E3 sobre el paquete v4 congelado y alertas sobre Gold real: 26 tickets (14 ALTA, 12 MEDIA). Evidencia: ops/evidencias/E1_E2E_2026-11-26.md y ops/evidencias/E1_ALERTAS_GOLD_REAL_2026-11-26.md. No se realizaron escrituras reales a Atlas/Supabase; el flow no consume automáticamente el lote recién extraído hacia E3; --serve no se ha ejecutado. GenAI no se ha invocado con un proveedor real y los umbrales de alertas siguen provisionales.
 
 ## Qué orquesta
 | Orden | Tarea Prefect | Interfaz invocada (sin cambios) | Responsable | Reintentos |
@@ -48,7 +48,7 @@ El reporte se escribe también cuando la corrida falla; el flow termina en estad
 ## Expectativas para E2/E3/E4
 - E2/E3: mantener estables las firmas usadas arriba; un cambio de firma rompe `tests/test_e1_pipeline_semanal.py`.
 - E4: consume solo `release`/`archive` de un reporte con `e3.status = success`, igual que en el contrato E1/E3.
-- Ramas: E1 trabaja en `feat/orquestacion-ia`; integración a `main` por PR revisado.
+- Integración: código E1 fusionado en main por PR #5 (merge cc989bc1a0fa017145aa631f7aa744bc532af473). La rama de trabajo quedó detrás de main; continuar desde main o sincronizar antes de nuevos cambios.
 
 ## Avisos
 Proyecto académico: no representa datos operativos de Toyota; la relación queja↔recall es un proxy, no causalidad; parque y COPQ de E3 son sintéticos/estimados.
