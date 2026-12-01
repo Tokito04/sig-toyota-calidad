@@ -1,13 +1,31 @@
 # Contexto de continuidad — SIG Toyota
-**Actualizado:** 2026-11-26 · Consolidación E3 posterior a integración en main. Leer primero el estado vigente; las notas anteriores se conservan como historial, no como instrucciones operativas actuales.
+**Actualizado:** 2026-12-01 · Estado posterior a la integración de E1 en main. Leer esta sección como estado vigente; los apartados técnicos/históricos posteriores son contexto, no instrucciones que prevalezcan sobre el corte actual.
 
 ## 0. Estado vigente y reglas para el siguiente agente
 
-Proyecto académico UTP, SIG Toyota USA para priorización temprana de defectos, no sistema oficial de Toyota ni acceso a sus costos/operaciones internas. Rúbrica 35% documento, 40% tecnología, 25% presentación. Roles académicos P1 tecnología/liderazgo, P2 calidad, P3 finanzas, P4 planta, P5 datos, P6 BI/IA; ejecutores reales E1 integración/Prefect/GenAI, E2 ingesta/PII/Mongo, E3 SQL/datos/Gold, E4 Power BI. No confundir roles académicos con autoría real.
+Proyecto académico UTP, SIG Toyota USA para priorización temprana de defectos. No es sistema oficial de Toyota ni dispone de costos/operaciones internas privadas. Rúbrica: 35% documento, 40% tecnología, 25% presentación. Roles académicos P1–P6 no deben confundirse con ejecutores E1–E4.
 
-**Estado GitHub verificado el 26/11/2026:** repositorio privado `Tokito04/sig-toyota-calidad`. PR #1 (C1/C2/P4), #2 (E2) y #3 (E3) cerrados y fusionados en `main`. PR3 HEAD `0c3cf1643aa5426144a734d8cea1e107ca1a2910`, merge `46137686a870d65a035595f33287fbfb07a7ad4c` el 26/11 a las 22:56:45 UTC. CI de integración del HEAD: E3 #393 run 45907811858, **238 passed in 16.13s**; E2 #178 run 45907811944, **42 passed in 0.97s** (logs consultados). No sumar los conteos: hay suites compartidas. [PR3](https://github.com/Tokito04/sig-toyota-calidad/pull/3), [CI E3](https://github.com/Tokito04/sig-toyota-calidad/actions/runs/45907811858), [CI E2](https://github.com/Tokito04/sig-toyota-calidad/actions/runs/45907811944).
+**GitHub verificado el 01/12/2026:**
+- Repositorio Tokito04/sig-toyota-calidad, rama principal main.
+- HEAD: cc989bc1a0fa017145aa631f7aa744bc532af473 (merge PR #5, E1).
+- PR #1 (P1), #2 (E2), #3 (E3) y #5 (E1) cerrados y fusionados. PR #4 fue sincronización de main hacia la rama E1 y también está cerrado/fusionado.
+- CI del HEAD E1: [run E1 45921507115](https://github.com/Tokito04/sig-toyota-calidad/actions/runs/45921507115) y [run E3 45921507058](https://github.com/Tokito04/sig-toyota-calidad/actions/runs/45921507058), ambos jobs completados con éxito. E3 CI ejecuta las suites E2/P4/E3 conjuntas. No trasladar a este HEAD el conteo de 238 pruebas de un commit anterior.
+- Las ramas feat/e2-ingesta-calidad, feat/e3-sql-gold y feat/orquestacion-ia están detrás de main (311, 13 y 1 commits respectivamente en la comparación revisada) y no contienen commits exclusivos por integrar. Trabajar desde main; sincronizar una rama solo si se decide continuar su desarrollo.
 
-E3: desarrollo funcional **cerrado y congelado** por decisión del responsable, acta `docs/gestion/E3_ACTA_CIERRE.md`. La autorización posterior de integración sustituye las advertencias históricas de no fusionar PR1/PR3. No deducir aceptación de Power BI, Prefect, GenAI, alertas, permisos mínimos o revisión metodológica P2 por el mero merge. Antes de trabajar, consultar HEAD/PR/CI actuales; no reabrir E3 salvo incidencia demostrada o cambio aprobado. No editar contratos congelados ni alterar históricos para simular resultados. No usar datos privados, inventar hechos ni publicar credenciales, JSONL reales, ZIP Gold o datos generados en Git. 
+**Estado por equipo:**
+- P1: C1/C2 y propuesta P4 integrados. La fusión no equivale a aprobación metodológica final de todos los ADR/supuestos.
+- E2: cerrado para el MVP; datos reales y paquetes locales no se versionan. Atlas actualizado según operador, sin auditoría independiente posterior.
+- E3: desarrollo funcional cerrado/congelado e integrado. E3 reporta 3.197 quejas, 56 asociaciones recall, 25 campañas, siete migraciones y 16 CSV Gold; reproducción Supabase 16/16 equivalente según operador, no inspeccionada directamente desde esta sesión.
+- E1: integrado. Flow Prefect completó una corrida segura con E2 real, Mongo dry-run, preflight E3 y 26 alertas sobre Gold real (14 ALTA, 12 MEDIA). GenAI no ejecutado con proveedor real; baseline sin evaluación humana de 150; umbrales provisionales; --serve no ejecutado; no hubo escrituras reales.
+- E4: Power BI pendiente de evidencia/aceptación. En la revisión no apareció rama/PR E4 ni PBIX versionado. Solicitar el artefacto y evidencia al responsable, sin asumir que no exista fuera de Git.
+
+**Siguiente orden de trabajo:**
+1. E4: obtener PBIX, instrucciones y capturas; comprobar las tres páginas, medidas DAX, relaciones, BLANK/NULL, refresh y uso de un único release Gold verificado.
+2. P2/P3: cerrar o documentar explícitamente la aprobación de taxonomía, ocho casos multicomponente, quejas OTRO, detecciones sin pareja, denominadores legacy y calibración de alertas.
+3. E1/P1/E3: definir entorno persistente de Prefect, responsable operativo, esquema Supabase y permisos mínimos; decidir si GenAI real es requisito y, si lo es, aprobar proveedor, presupuesto, muestra y revisión humana/PII.
+4. Consolidar documento académico, presentación y demostración end-to-end, separando evidencia observada, reportada, supuestos y pendientes.
+
+No ampliar E2/E3 sin incidencia reproducible o cambio aprobado. No modificar C1/C2 congelados por iniciativa propia. No realizar escrituras de prueba en Atlas/Supabase. No subir narrativas, paquetes Gold, archivos de datos ni secretos a Git. Una fusión acredita integración de código, no despliegue productivo, aceptación metodológica ni aceptación de Power BI.
 
 ## 1. Arquitectura acordada
 
