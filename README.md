@@ -2,7 +2,7 @@
 
 > **Proyecto académico** de la Universidad Tecnológica de Panamá (Sistemas de Información Gerencial). No es un sistema oficial de Toyota ni utiliza datos operativos privados de la empresa.
 >
-> **Estado:** esta versión incluye el pipeline E2, contratos P1/C1/C2 y la implementación E3 de PostgreSQL/Supabase y Gold. E1/Prefect, GenAI, alertas y aceptación E4 requieren validación conjunta. Consultar PR #1, #2 y #3 para el estado de integración. Los datos reales, paquetes Gold y secretos permanecen fuera de Git.
+> **Estado al 01/12/2026:** P1, E2, E3 y E1 están integrados en main (PR #1, #2, #3 y #5; PR #4 fue sincronización). E1 tiene flow Prefect y alertas probados en modo seguro, pero GenAI real, programación semanal y escrituras autorizadas no están demostrados. E4/Power BI y la aceptación conjunta siguen pendientes. Los datos reales, paquetes Gold y secretos permanecen fuera de Git.
 
 ## Problema y decisión gerencial
 
@@ -11,9 +11,9 @@ La consolidación tardía de señales de posibles defectos puede retrasar la dec
 ## Stack y arquitectura (alcance académico)
 
 - **Fuentes**: NHTSA Recalls y Complaints; NHTSA Investigations, EPA/fueleconomy.gov y documentos MLIT como fuentes complementarias; datos sintéticos de planta.
-- **Extracción y proceso**: Python; orquestación semanal planteada con Prefect.
+- **Extracción y proceso**: Python; flow Prefect implementado y probado en modo seguro. La programación semanal persistente no está demostrada.
 - **Almacenamiento**: MongoDB Atlas para documentos y PostgreSQL para hechos/dimensiones/KPI.
-- **Enriquecimiento**: clasificador de texto con IA generativa, línea base determinista y validación humana.
+- **Enriquecimiento**: baseline determinista y clasificador asistido GenAI implementados; proveedor/modelo real y evaluación humana pendientes.
 - **Salida**: capa Gold consumida desde Power BI; alertas y memo ejecutivo.
 
 ## Arquitectura general
@@ -67,9 +67,9 @@ flowchart TD
 - **P5**: extracción, bases de datos, pipeline y Gold.
 - **P6**: clasificador GenAI y dashboard.
 
-## Qué incorporar desde otros miembros
+## Estado de integración
 
-**No reemplazar los archivos existentes de los demás con plantillas vacías.** P5 debe aportar `src/contracts/schema.sql`, `sql/kpis.sql`, extractor NHTSA y flujo Prefect conforme se validen. P4 aporta el generador sintético y manifest. P6 aporta el clasificador y los artefactos de Power BI. La integración se hace por PR con evidencia de ejecución.
+P1, E2, E3 y E1 están integrados en main. E2 y E3 tienen alcance de desarrollo cerrado; E1 está integrado con limitaciones de ejecución documentadas. El siguiente entregable es E4: PBIX, tres páginas, medidas DAX, refresh con Gold verificado, capturas e instrucciones. Consultar docs/gestion/ESTADO_INTEGRACION_2026-12-01.md para el estado y los pendientes detallados.
 
 ## Inicio original del repositorio (referencia histórica)
 
@@ -100,10 +100,12 @@ Ejecute `python scripts/verificar_kit.py` para validar que este kit contiene doc
 
 Los archivos de este kit son **borradores/propuestas de P1**, no evidencia de que los entregables GOB-01, GOB-02, GOB-03 o DAT-03 estén concluidos. Véase `docs/gestion/seguimiento_p1.md` para aprobaciones y dependencias.
 
-## Integración E2/P1/E3 — 26/11/2026
-- E2: [guía](docs/gestion/E2_GUIA_EJECUCION.md) y [API](docs/fuentes/E2_fuente_api_nhtsa.md). 200 quejas y 38 asociaciones en el MVP v3; E3 documenta v4 ampliado de 3197 quejas, 56 asociaciones y 25 campañas. Datos no incluidos.
-- P1: C1 y C2 congelados en src/contracts/schema.sql y sql/kpis.sql; el generador histórico P4 es fixture sintético, no parque observado.
-- E3: [manual operativo](docs/gestion/E3_MANUAL_OPERATIVO.md), [acta](docs/gestion/E3_ACTA_CIERRE.md), [contrato E1/E3](docs/contratos/E1_E3_PIPELINE.md) y [Gold E3/E4](docs/contratos/E3_E4_GOLD_EXTENSION_1.md). Reproducción Supabase con destino autorizado y TLS; preflight sin escrituras por defecto. Gold ampliado de 16 CSV separado de C3. No ejecutar cargas reales como prueba de integración.
-- Instalar dependencias conjuntas: `python -m pip install -r requirements-e2.txt -r requirements-e3.txt`; CI usa PostgreSQL desechable, sin credenciales reales. No usar la base analítica para pruebas.
-- E1 (rama `feat/orquestacion-ia`): flow Prefect semanal ([contrato](docs/contratos/E1_PIPELINE_SEMANAL.md)), clasificador asistido GenAI/baseline agnóstico al proveedor ([contrato](docs/contratos/E1_GENAI_CLASIFICADOR.md)) y alertas por umbral sobre Gold verificado ([contrato](docs/contratos/E1_ALERTAS.md)). Primera ejecución real en modo seguro: E2 completo, E3 sin entradas locales ([evidencia](ops/evidencias/E1_E2E_2026-11-26.md)). GenAI no ejecutado con un modelo real; umbrales y categorías provisionales. Instalar además `requirements-e1.txt`.
-- Revisar el workflow .github/workflows/e3-ci.yml para la suite conjunta. El resultado de CI no demuestra despliegue integral, aprobación de E1/E4, ni verificación independiente de Atlas/Supabase.
+## Estado de integración — 01/12/2026
+
+- **main:** cc989bc1a0fa017145aa631f7aa744bc532af473. PR #1 (P1), #2 (E2), #3 (E3) y #5 (E1) fusionados; PR #4 fue una sincronización de ramas.
+- **CI del HEAD E1:** E1 run [45921507115](https://github.com/Tokito04/sig-toyota-calidad/actions/runs/45921507115) y E3 run [45921507058](https://github.com/Tokito04/sig-toyota-calidad/actions/runs/45921507058), ambos jobs completados con éxito. E3 CI incluye las suites E2/P4/E3.
+- **E1:** segunda corrida Prefect segura completada: E2 real, Mongo dry-run, preflight E3 y 26 tickets (14 ALTA, 12 MEDIA). No se ejecutó GenAI con proveedor real, programación persistente --serve ni escrituras reales.
+- **E3:** desarrollo congelado e integrado; 3.197 quejas, 56 asociaciones recall, 25 campañas y 16 CSV Gold según evidencia del operador. Parque activo y COPQ reales no disponibles.
+- **E4:** aceptación del dashboard no demostrada. No se encontró PBIX ni PR/rama E4 en la revisión actual.
+- **Informe completo:** [Estado de integración y pendientes](docs/gestion/ESTADO_INTEGRACION_2026-12-01.md).
+- **Seguridad:** no confirmar secretos, .env, dumps, narrativas ni paquetes Gold con datos reales. El CI utiliza PostgreSQL desechable; no usar la base analítica para pruebas.
