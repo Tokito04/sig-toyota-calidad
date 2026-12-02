@@ -2,7 +2,7 @@
 
 > **Proyecto académico** de la Universidad Tecnológica de Panamá (Sistemas de Información Gerencial). No es un sistema oficial de Toyota ni utiliza datos operativos privados de la empresa.
 >
-> **Estado al 01/12/2026:** P1, E2, E3 y E1 están integrados en main (PR #1, #2, #3 y #5; PR #4 fue sincronización). E1 tiene flow Prefect y alertas probados en modo seguro, pero GenAI real, programación semanal y escrituras autorizadas no están demostrados. E4/Power BI y la aceptación conjunta siguen pendientes. Los datos reales, paquetes Gold y secretos permanecen fuera de Git.
+> **Estado al 02/12/2026:** P1, E2, E3 y E1 están integrados en main. El archivo `powerbi/SIG-TOYOTA.pbix` fue incorporado mediante el commit `5600f2b` (2 de diciembre de 2026). La entrega del archivo está confirmada; la aceptación funcional de E4 (páginas, medidas DAX, relaciones, refresh y reconciliación con Gold) requiere revisión del contenido y evidencia. E1 continúa con limitaciones: GenAI real, programación semanal persistente y escrituras autorizadas no están demostrados. Los datos reales, paquetes Gold y secretos permanecen fuera de Git.
 
 ## Problema y decisión gerencial
 
@@ -69,7 +69,7 @@ flowchart TD
 
 ## Estado de integración
 
-P1, E2, E3 y E1 están integrados en main. E2 y E3 tienen alcance de desarrollo cerrado; E1 está integrado con limitaciones de ejecución documentadas. El siguiente entregable es E4: PBIX, tres páginas, medidas DAX, refresh con Gold verificado, capturas e instrucciones. Consultar docs/gestion/ESTADO_INTEGRACION_2026-12-01.md para el estado y los pendientes detallados.
+P1, E2, E3 y E1 están integrados en main. E2 y E3 tienen alcance de desarrollo cerrado; E1 está integrado con limitaciones de ejecución documentadas. El PBIX de E4 ya está versionado en `powerbi/SIG-TOYOTA.pbix`. El siguiente paso es revisar y documentar sus páginas, medidas DAX, relaciones, refresh con un único release Gold, capturas e instrucciones; no declarar aceptación funcional hasta completar esas comprobaciones. Consultar `docs/gestion/ESTADO_INTEGRACION_2026-12-01.md` para el estado y los pendientes detallados.
 
 ## Inicio original del repositorio (referencia histórica)
 
@@ -100,12 +100,12 @@ Ejecute `python scripts/verificar_kit.py` para validar que este kit contiene doc
 
 Los archivos de este kit son **borradores/propuestas de P1**, no evidencia de que los entregables GOB-01, GOB-02, GOB-03 o DAT-03 estén concluidos. Véase `docs/gestion/seguimiento_p1.md` para aprobaciones y dependencias.
 
-## Estado de integración — 01/12/2026
+## Estado de integración — 02/12/2026
 
-- **main:** cc989bc1a0fa017145aa631f7aa744bc532af473. PR #1 (P1), #2 (E2), #3 (E3) y #5 (E1) fusionados; PR #4 fue una sincronización de ramas.
+- **main:** 5600f2bfcee2e768c554bce65312dbf1f55d0ae0 (incorporación del PBIX). PR #1 (P1), #2 (E2), #3 (E3) y #5 (E1) fusionados; PR #4 fue una sincronización de ramas.
 - **CI del HEAD E1:** E1 run [45921507115](https://github.com/Tokito04/sig-toyota-calidad/actions/runs/45921507115) y E3 run [45921507058](https://github.com/Tokito04/sig-toyota-calidad/actions/runs/45921507058), ambos jobs completados con éxito. E3 CI incluye las suites E2/P4/E3.
 - **E1:** segunda corrida Prefect segura completada: E2 real, Mongo dry-run, preflight E3 y 26 tickets (14 ALTA, 12 MEDIA). No se ejecutó GenAI con proveedor real, programación persistente --serve ni escrituras reales.
 - **E3:** desarrollo congelado e integrado; 3.197 quejas, 56 asociaciones recall, 25 campañas y 16 CSV Gold según evidencia del operador. Parque activo y COPQ reales no disponibles.
-- **E4:** aceptación del dashboard no demostrada. No se encontró PBIX ni PR/rama E4 en la revisión actual.
+- **E4:** PBIX incorporado en `powerbi/SIG-TOYOTA.pbix` (commit `5600f2b`, 02/12/2026). La aceptación del dashboard aún requiere revisar el contenido del archivo, páginas, medidas, modelo, refresh Gold y evidencia de navegación.
 - **Informe completo:** [Estado de integración y pendientes](docs/gestion/ESTADO_INTEGRACION_2026-12-01.md).
 - **Seguridad:** no confirmar secretos, .env, dumps, narrativas ni paquetes Gold con datos reales. El CI utiliza PostgreSQL desechable; no usar la base analítica para pruebas.
