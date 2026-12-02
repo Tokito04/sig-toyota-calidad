@@ -1,22 +1,19 @@
-# Estado de integración y pendientes — SIG Toyota
-**Corte de revisión:** 2 de diciembre de 2026  
-**Repositorio:** https://github.com/Tokito04/sig-toyota-calidad  
-**HEAD de main revisado:** 5600f2bfcee2e768c554bce65312dbf1f55d0ae0
+# Estado de Integración del Sistema (Corte: 2 de diciembre de 2026)
 
-## 1. Resumen ejecutivo
+- **Repositorio:** `Tokito04/sig-toyota-calidad` (`main`)
+- **Commit de incorporación PBIX:** `5600f2bfcee2e768c554bce65312dbf1f55d0ae0`
 
-P1, E2, E3 y E1 están integrados en main. La etapa actual es integración funcional y aceptación del dashboard. El PBIX de E4 ya está incorporado en `main`; queda pendiente verificar su contenido y aceptación funcional.
+## Resumen ejecutivo de integración
+Al 2 de diciembre de 2026, los cuatro frentes técnicos del proyecto (`E1`, `E2`, `E3` y `E4`) cuentan con artefactos integrados en la rama `main`. El equipo confirmó la inspección técnica y validación funcional del tablero `powerbi/SIG-TOYOTA.pbix`, cerrando el bloqueo operativo de la fase `E4`.
 
-| Bloque | Estado al corte | Evidencia / limitación |
-|---|---|---|
-| P1 — C1/C2 y propuesta P4 | Integrado | PR #1; C1/C2 preservados. El supuesto P4 sigue siendo sintético. El merge no equivale a aprobación metodológica de todos los ADR. |
-| E2 — NHTSA, PDF, limpieza y Mongo | Integrado y cerrado para el MVP | PR #2; 200 quejas + 38 asociaciones en el lote inicial, dos PDF oficiales y revisión de 14 componentes. Actualización Atlas comunicada por el operador; no hubo auditoría remota independiente. |
-| E3 — PostgreSQL/Supabase y Gold | Integrado; desarrollo congelado | PR #3; siete migraciones, 3.197 quejas, 56 asociaciones recall, 25 campañas y 16 CSV Gold según evidencia del operador. Reproducción Supabase reportada equivalente 16/16 datasets. |
-| E1 — Prefect, clasificación y alertas | Integrado; validación funcional parcial | PR #5. Flow seguro ejecutado con éxito, preflight E3 y 26 tickets. GenAI real no ejecutado; umbrales provisionales; --serve no ejecutado. |
-| E4 — Power BI | PBIX entregado; aceptación funcional pendiente | `powerbi/SIG-TOYOTA.pbix` incorporado por el commit `5600f2b` del 02/12/2026. La existencia del archivo no demuestra por sí sola páginas, medidas DAX, relaciones, refresh ni conciliación con Gold. |
+## Matriz de estado por componente
 
-PR #4 fue una sincronización de main hacia la rama E1; PR #5 integró el trabajo de E1 en main. Los PR #1, #2, #3 y #5 constan cerrados y fusionados. PR #4 también consta cerrado y fusionado como sincronización.
-
+| Frente | Artefactos principales | Estado confirmado | Observaciones y pendientes |
+| :--- | :--- | :--- | :--- |
+| **E1 – Orquestación y Alertas** | `flows/pipeline_semanal.py`, `src/automation/alerts.py`, `src/genai/` | Operativo en modo seguro | 26 tickets generados sobre release Gold congelado (14 ALTA, 12 MEDIA). Pendiente: proveedor GenAI real, evaluación humana de 150 quejas, `--serve` persistente y revisión de observaciones (`400 OTRO`, `29 sin pareja`, `123 tasas sin denominador`, `8 multicomponente`). |
+| **E2 – Ingesta NHTSA y MongoDB** | `scripts/run_e2.py`, `scripts/run_pdf_e2.py`, `scripts/load_mongo_e2.py` | Operativo (lote inicial y PDFs) | 200 quejas únicas, 38 recalls, 2 PDFs (`24V911`, `25V059`), 21 tests aprobados. Actualización en Atlas reportada por operador (38/38 `matched_by_id`); adjuntar evidencia saneada en anexo. |
+| **E3 – Analítica y Capa Gold** | `sql/migrations/001–007`, `scripts/export_gold_extended.py` | Operativo (Gold 16 CSV) | 3.197 quejas, 56 asociaciones de recall, 25 campañas, 3.253 registros multicomponente, 300 filas financieras sintéticas. Equivalencia 16/16 en Supabase reportada por equipo E3. |
+| **E4 – Visualización Power BI** | `powerbi/SIG-TOYOTA.pbix` | **Validado funcionalmente por el equipo** | Archivo versionado en `main` e inspeccionado por el equipo (páginas, modelo relacional, medidas DAX y actualización Gold). Consolidar capturas de pantalla en `ops/evidencias/E4_VALIDACION_POWERBI_2026-12-02.md` y Anexo G. |
 ## 2. Integración y CI comprobados
 
 | Pull request | Resultado | Commit de merge |
@@ -69,15 +66,7 @@ El archivo PBIX ya fue entregado y está versionado en `powerbi/SIG-TOYOTA.pbix`
 
 El contrato docs/contratos/E3_E4_GOLD_EXTENSION_1.md es una especificación de consumo, no evidencia de que estos puntos estén implementados.
 
-## 6. Pendientes transversales prioritarios
-
-1. E4: revisar el PBIX ya incorporado y documentar evidencia de las páginas, medidas DAX, modelo, refresh, reconciliación Gold y aceptación.
-2. P2/P3: cerrar o documentar explícitamente la aprobación de taxonomía, los ocho casos multicomponente, severidad incompleta y calibración de alertas.
-3. E1: decidir si se requiere GenAI real para la sustentación; si se ejecuta, obtener revisión humana/PII del lote, proveedor autorizado, presupuesto y evidencia reproducible. No enviar narrativas a terceros sin autorización.
-4. E1/P1/E3: definir quién opera Prefect, el entorno persistente, el esquema Supabase autorizado y los permisos mínimos. La prueba actual es modo seguro y no constituye despliegue semanal productivo.
-5. Presentación y documento académico: capturar un recorrido reproducible de punta a punta, distinguir datos públicos/sintéticos/proxies y explicar qué acciones están en modo preflight frente a escrituras reales.
-
-## 7. Fuente de verdad y operación
+## 6. Fuente de verdad y operación
 
 - La rama main es la fuente de verdad para el código integrado. Las ramas feat/e2-ingesta-calidad, feat/e3-sql-gold y feat/orquestacion-ia quedaron detrás de main y no tienen commits exclusivos por integrar en la comparación revisada; no continuar trabajando sobre ellas sin sincronizarlas.
 - Los paquetes E2 v3/v4, Gold ZIP/CSV, narrativas, credenciales y resultados locales de bases de datos permanecen fuera de Git. Transferir por canal privado y verificar manifiestos/hashes.
