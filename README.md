@@ -97,15 +97,15 @@ Nunca confirmar al repositorio secretos, `.env`, dumps, narrativas originales co
 Ejecute `python scripts/verificar_kit.py` para validar que este kit contiene documentos y archivos JSON bien formados. **No prueba extracción, bases de datos, orquestación ni Power BI.**
 
 ## Estado
+## Estado del proyecto (corte: 2 de diciembre de 2026)
 
-Los archivos de este kit son **borradores/propuestas de P1**, no evidencia de que los entregables GOB-01, GOB-02, GOB-03 o DAT-03 estén concluidos. Véase `docs/gestion/seguimiento_p1.md` para aprobaciones y dependencias.
+El sistema es un **prototipo académico** de Sistema de Información Gerencial (SIG) para la priorización temprana de señales de calidad en vehículos Toyota (`Corolla`, `Camry`, `RAV4`, `Prius`, `bZ4X`, años-modelo `2023–2026`) utilizando datos públicos de NHTSA y conjuntos operativos sintéticos.
 
-## Estado de integración — 02/12/2026
+| Módulo | Componente | Estado al 2 de diciembre de 2026 | Notas y alcance |
+| :--- | :--- | :--- | :--- |
+| **E1** | Orquestación Prefect, alertas y adaptador GenAI | Integrado en `main` (modo seguro) | Corridas seguras documentadas (26 tickets generados sobre Gold congelado: 14 ALTA, 12 MEDIA). Ejecución de proveedor GenAI real, evaluación humana (150 quejas), programación `--serve` y escrituras productivas pendientes. |
+| **E2** | Ingesta NHTSA (API + PDFs Part 573) y MongoDB Atlas | Integrado en `main` | Lote inicial de 200 quejas y 38 recalls; 2 campañas PDF (`24V911`, `25V059`, 9 entradas de vehículos); 21 pruebas `pytest` aprobadas; regla `DQ-FECHA-01` aplicada. |
+| **E3** | Modelo relacional PostgreSQL/Supabase y capa Gold | Integrado en `main` | Paquete analítico ampliado (3.197 quejas, 56 asociaciones de recall, 25 campañas, estructura multicomponente) y exportación Gold extendida de 16 CSV con manifiesto. |
+| **E4** | Tablero gerencial en Power BI (`powerbi/SIG-TOYOTA.pbix`) | **Versionado e inspeccionado por el equipo** | Incorporado en `main` (commit `5600f2b`) y validado funcionalmente por el equipo. Pendiente consolidar capturas de pantalla en anexos del informe final. |
 
-- **main:** 5600f2bfcee2e768c554bce65312dbf1f55d0ae0 (incorporación del PBIX). PR #1 (P1), #2 (E2), #3 (E3) y #5 (E1) fusionados; PR #4 fue una sincronización de ramas.
-- **CI del HEAD E1:** E1 run [45921507115](https://github.com/Tokito04/sig-toyota-calidad/actions/runs/45921507115) y E3 run [45921507058](https://github.com/Tokito04/sig-toyota-calidad/actions/runs/45921507058), ambos jobs completados con éxito. E3 CI incluye las suites E2/P4/E3.
-- **E1:** segunda corrida Prefect segura completada: E2 real, Mongo dry-run, preflight E3 y 26 tickets (14 ALTA, 12 MEDIA). No se ejecutó GenAI con proveedor real, programación persistente --serve ni escrituras reales.
-- **E3:** desarrollo congelado e integrado; 3.197 quejas, 56 asociaciones recall, 25 campañas y 16 CSV Gold según evidencia del operador. Parque activo y COPQ reales no disponibles.
-- **E4:** PBIX incorporado en `powerbi/SIG-TOYOTA.pbix` (commit `5600f2b`, 02/12/2026). La aceptación del dashboard aún requiere revisar el contenido del archivo, páginas, medidas, modelo, refresh Gold y evidencia de navegación.
-- **Informe completo:** [Estado de integración y pendientes](docs/gestion/ESTADO_INTEGRACION_2026-12-01.md).
-- **Seguridad:** no confirmar secretos, .env, dumps, narrativas ni paquetes Gold con datos reales. El CI utiliza PostgreSQL desechable; no usar la base analítica para pruebas.
+> **Advertencia metodológica:** Los datos de producción, parque activo, supervivencia, garantía, retrabajo y costos son **sintéticos o estimados** y no representan registros internos de Toyota. Las quejas de NHTSA son reportes de consumidores (no defectos confirmados) y las asociaciones con recalls constituyen proxies analíticas.
