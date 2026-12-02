@@ -1,11 +1,11 @@
 # Estado de integración y pendientes — SIG Toyota
-**Corte de revisión:** 1 de diciembre de 2026  
+**Corte de revisión:** 2 de diciembre de 2026  
 **Repositorio:** https://github.com/Tokito04/sig-toyota-calidad  
-**HEAD de main revisado:** cc989bc1a0fa017145aa631f7aa744bc532af473
+**HEAD de main revisado:** 5600f2bfcee2e768c554bce65312dbf1f55d0ae0
 
 ## 1. Resumen ejecutivo
 
-P1, E2, E3 y E1 están integrados en main. La etapa actual es integración funcional y aceptación del dashboard, no desarrollo aislado de esos bloques. E4/Power BI sigue siendo el principal entregable sin evidencia verificable en el repositorio.
+P1, E2, E3 y E1 están integrados en main. La etapa actual es integración funcional y aceptación del dashboard. El PBIX de E4 ya está incorporado en `main`; queda pendiente verificar su contenido y aceptación funcional.
 
 | Bloque | Estado al corte | Evidencia / limitación |
 |---|---|---|
@@ -13,7 +13,7 @@ P1, E2, E3 y E1 están integrados en main. La etapa actual es integración funci
 | E2 — NHTSA, PDF, limpieza y Mongo | Integrado y cerrado para el MVP | PR #2; 200 quejas + 38 asociaciones en el lote inicial, dos PDF oficiales y revisión de 14 componentes. Actualización Atlas comunicada por el operador; no hubo auditoría remota independiente. |
 | E3 — PostgreSQL/Supabase y Gold | Integrado; desarrollo congelado | PR #3; siete migraciones, 3.197 quejas, 56 asociaciones recall, 25 campañas y 16 CSV Gold según evidencia del operador. Reproducción Supabase reportada equivalente 16/16 datasets. |
 | E1 — Prefect, clasificación y alertas | Integrado; validación funcional parcial | PR #5. Flow seguro ejecutado con éxito, preflight E3 y 26 tickets. GenAI real no ejecutado; umbrales provisionales; --serve no ejecutado. |
-| E4 — Power BI | Pendiente de evidencia/aceptación | No se encontró rama E4, PR E4 abierto ni archivo PBIX en la revisión de ramas/PRs y búsquedas del repositorio. El contrato Gold existe, pero no prueba el dashboard. |
+| E4 — Power BI | PBIX entregado; aceptación funcional pendiente | `powerbi/SIG-TOYOTA.pbix` incorporado por el commit `5600f2b` del 02/12/2026. La existencia del archivo no demuestra por sí sola páginas, medidas DAX, relaciones, refresh ni conciliación con Gold. |
 
 PR #4 fue una sincronización de main hacia la rama E1; PR #5 integró el trabajo de E1 en main. Los PR #1, #2, #3 y #5 constan cerrados y fusionados. PR #4 también consta cerrado y fusionado como sincronización.
 
@@ -57,10 +57,10 @@ Limitaciones que deben permanecer visibles en el informe y en Power BI:
 - No duplicar unidades de campaña ni indicadores de severidad al unir hechos con puentes multicomponente.
 - Mantener separadas las métricas agregadas y las quejas públicas no verificadas; relación queja–recall no demuestra causalidad.
 
-## 5. E4 — entregables por completar
+## 5. E4 — estado de entrega y aceptación
 
-No hay evidencia suficiente para declarar aceptado el dashboard. E4 debe entregar y demostrar:
-1. PBIX o artefacto Power BI equivalente, junto con instrucciones de actualización.
+El archivo PBIX ya fue entregado y está versionado en `powerbi/SIG-TOYOTA.pbix` ([commit de incorporación](https://github.com/Tokito04/sig-toyota-calidad/commit/5600f2bfcee2e768c554bce65312dbf1f55d0ae0)). Por ahora se confirma la presencia del artefacto, no su aceptación funcional. Para cerrar E4 se debe inspeccionar y demostrar:
+1. Inspección del PBIX entregado y documentación de sus páginas, modelo y configuración; incluir instrucciones de actualización.
 2. Tres páginas previstas: visión ejecutiva; quejas/severidad/componentes; COPQ/retrabajo/priorización con advertencias.
 3. Medidas DAX, segmentadores, navegación/drill-through si el modelo lo permite y comportamiento ante BLANK/NULL.
 4. Conexión/importación del release Gold íntegro de una sola corrida, validando el manifest y sin mezclar CSV de releases.
@@ -71,7 +71,7 @@ El contrato docs/contratos/E3_E4_GOLD_EXTENSION_1.md es una especificación de c
 
 ## 6. Pendientes transversales prioritarios
 
-1. E4: obtener el PBIX y evidencia de las tres páginas, refresh, medidas y aceptación del Gold.
+1. E4: revisar el PBIX ya incorporado y documentar evidencia de las páginas, medidas DAX, modelo, refresh, reconciliación Gold y aceptación.
 2. P2/P3: cerrar o documentar explícitamente la aprobación de taxonomía, los ocho casos multicomponente, severidad incompleta y calibración de alertas.
 3. E1: decidir si se requiere GenAI real para la sustentación; si se ejecuta, obtener revisión humana/PII del lote, proveedor autorizado, presupuesto y evidencia reproducible. No enviar narrativas a terceros sin autorización.
 4. E1/P1/E3: definir quién opera Prefect, el entorno persistente, el esquema Supabase autorizado y los permisos mínimos. La prueba actual es modo seguro y no constituye despliegue semanal productivo.
@@ -84,4 +84,4 @@ El contrato docs/contratos/E3_E4_GOLD_EXTENSION_1.md es una especificación de c
 - No ejecutar escrituras de prueba en Atlas/Supabase. Usar fixtures y PostgreSQL desechable para CI.
 - Un PR fusionado acredita integración de código, no aceptación metodológica, despliegue productivo ni validación de Power BI.
 
-**Conclusión:** P1, E2, E3 y E1 están integrados en main; el siguiente hito crítico es E4/Power BI y la aceptación conjunta del sistema. El desarrollo E2/E3 no necesita ampliarse salvo incidencia reproducible.
+**Conclusión (02/12/2026):** P1, E2, E3 y E1 están integrados en main y el archivo PBIX de E4 está incorporado. El siguiente hito es la revisión funcional y aceptación documentada del tablero, junto con la aceptación conjunta del sistema. El desarrollo E2/E3 no necesita ampliarse salvo incidencia reproducible.
