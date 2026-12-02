@@ -8,9 +8,9 @@
 **Docente:** [Completar]  
 **Integrantes:** [Nombres completos según registro académico]  
 **Fecha de entrega:** [Completar]  
-**Versión del documento:** Borrador 0.1 — 1 de diciembre de 2026
+**Versión del documento:** Borrador 0.2 — 2 de diciembre de 2026
 
-> **Estado del documento.** Este es el primer borrador de trabajo. Los campos entre corchetes requieren confirmación del equipo. La sección del tablero Power BI se completará cuando E4 entregue el PBIX, las medidas, las capturas y la evidencia de actualización. No se presentan como terminados componentes que aún están en desarrollo.
+> **Estado del documento.** Este es el primer borrador de trabajo. Los campos entre corchetes requieren confirmación del equipo. El archivo PBIX de E4 ya está incorporado al repositorio. La descripción funcional detallada (páginas, medidas, relaciones, refresh y capturas) queda sujeta a inspección y validación del tablero. No se presentan como terminados componentes que aún están en desarrollo.
 
 ---
 
@@ -22,7 +22,7 @@ El sistema utiliza información pública de quejas y campañas de retiro (*recal
 
 La solución implementa un flujo de ingesta y saneamiento con Python, almacenamiento documental en MongoDB Atlas, un modelo relacional en PostgreSQL/Supabase, vistas e indicadores SQL, una capa de datos Gold y un flujo de orquestación con Prefect. Se incorporaron mecanismos de control de calidad, revisión de privacidad, trazabilidad y advertencias para evitar interpretaciones causales o financieras que los datos no permiten sostener.
 
-Al corte de este borrador, los componentes P1, E2, E3 y E1 están integrados en la rama principal del repositorio. La ejecución de E1 se comprobó en modo seguro y produjo 26 tickets de alerta sobre un release Gold existente: 14 de prioridad alta y 12 de prioridad media. El uso de un proveedor GenAI real, la programación persistente del flujo y las escrituras operativas autorizadas no se han demostrado. El tablero Power BI está en desarrollo y todavía no se ha incorporado al repositorio; por ello, su implementación y aceptación se documentarán en una revisión posterior.
+Al corte de este borrador, los componentes P1, E2, E3 y E1 están integrados en la rama principal del repositorio. La ejecución de E1 se comprobó en modo seguro y produjo 26 tickets de alerta sobre un release Gold existente: 14 de prioridad alta y 12 de prioridad media. El uso de un proveedor GenAI real, la programación persistente del flujo y las escrituras operativas autorizadas no se han demostrado. El archivo `powerbi/SIG-TOYOTA.pbix` fue incorporado a `main` mediante el commit `5600f2b` del 2 de diciembre de 2026. La entrega del artefacto está confirmada; la aceptación funcional requiere comprobar páginas, medidas DAX, relaciones, refresh y consistencia con el contrato Gold.
 
 **Palabras clave:** sistema de información gerencial, calidad automotriz, NHTSA, integración de datos, ETL, PostgreSQL, MongoDB Atlas, Prefect, Power BI, análisis de quejas y recalls.
 
@@ -82,7 +82,7 @@ El alcance implementado comprende:
 - Persistencia documental en MongoDB Atlas y modelado analítico relacional en PostgreSQL/Supabase.
 - Construcción de vistas e indicadores SQL y exportación de datasets Gold.
 - Orquestación con Prefect, ejecución segura de etapas y generación de tickets de alerta.
-- Desarrollo en curso de un tablero interactivo en Power BI.
+- Archivo PBIX de Power BI incorporado al repositorio; validación funcional y documentación de detalle pendientes.
 
 ### 4.2 Delimitaciones
 
@@ -92,7 +92,7 @@ El alcance implementado comprende:
 - Los datos de producción, supervivencia, parque, garantía, retrabajo y escenarios financieros son sintéticos o estimados cuando así lo indica su contrato. No son registros internos de Toyota.
 - El lote inicial E2 y los datasets analíticos ampliados de E3 tienen alcances distintos; sus conteos no deben sumarse ni compararse como si fueran la misma extracción.
 - El proyecto no contempla un despliegue productivo en Toyota, integración con sistemas internos empresariales ni notificaciones externas complejas.
-- El tablero Power BI se encuentra en desarrollo y no forma parte todavía de la evidencia versionada del repositorio.
+- El archivo PBIX está versionado en el repositorio; la validación funcional y la evidencia de uso siguen pendientes.
 
 ## 5. Marco conceptual
 
@@ -118,7 +118,7 @@ Prefect permite organizar tareas, registrar ejecuciones y manejar fallos. El rep
 
 ### 5.6 Inteligencia de negocios
 
-Power BI será la capa de visualización para explorar indicadores, filtrar resultados y comunicar advertencias. La descripción definitiva de páginas, relaciones, medidas DAX y controles se incorporará cuando E4 entregue el archivo y se valide su conexión con un release Gold.
+Power BI es la capa de visualización prevista para explorar indicadores, filtrar resultados y comunicar advertencias. El archivo `powerbi/SIG-TOYOTA.pbix` ya está incorporado a `main` (commit `5600f2b`, 02/12/2026). La descripción definitiva de páginas, relaciones, medidas DAX y controles debe completarse tras inspeccionar el archivo y validar su conexión/refresh con un único release Gold.
 
 > **Pendiente bibliográfico:** incorporar citas académicas y documentación oficial verificadas para los conceptos de SIG, ETL, calidad de datos, BI y automatización. No completar esta sección con referencias no consultadas.
 
@@ -159,7 +159,7 @@ El trabajo se organizó en componentes operativos:
 4. **Almacenamiento:** persistencia de documentos saneados en MongoDB Atlas y construcción del modelo relacional en PostgreSQL/Supabase.
 5. **Transformación analítica:** migraciones, dimensiones, hechos, asociaciones de componentes, vistas KPI y datasets Gold.
 6. **Orquestación y alertas:** coordinación de etapas con Prefect, preflight de dependencias y generación de tickets de alerta.
-7. **Visualización:** desarrollo del tablero Power BI por E4, pendiente de entrega y validación final.
+7. **Visualización:** incorporación del archivo PBIX por E4; pendiente la revisión funcional, evidencia de refresh y aceptación final.
 8. **Pruebas y documentación:** pruebas automatizadas, revisión de contratos, evidencia de ejecución y registro de limitaciones.
 
 ## 8. Arquitectura de la solución
@@ -175,7 +175,7 @@ La arquitectura combina componentes especializados:
 | Almacenamiento analítico | PostgreSQL / Supabase | Mantener dimensiones, hechos, asociaciones y vistas |
 | Capa de consumo | Gold CSV + manifest | Entregar datasets tipados, trazables y verificables |
 | Automatización | Módulo de alertas | Crear tickets según reglas configuradas |
-| Visualización | Power BI (en desarrollo) | Explorar indicadores y apoyar la interpretación |
+| Visualización | Power BI (`powerbi/SIG-TOYOTA.pbix`) | Explorar indicadores y apoyar la interpretación; aceptación funcional pendiente |
 
 ### 8.1 Modelo de datos
 
@@ -230,7 +230,7 @@ La planificación contempla tres áreas de análisis:
 2. Análisis de quejas, severidad, modelos y componentes.
 3. Análisis de costos, retrabajo y priorización, con advertencias sobre datos sintéticos y escenarios.
 
-Esta sección se completará después de recibir el PBIX o artefacto equivalente, revisar el modelo de relaciones y las medidas DAX, comprobar el refresh de un único release Gold, y obtener capturas o evidencia de navegación. Hasta entonces no se declara el tablero terminado ni aceptado.
+Para completar esta sección se debe inspeccionar el PBIX, documentar las páginas efectivamente implementadas (sin asumir que coinciden con la planificación), revisar el modelo de relaciones y las medidas DAX, comprobar el refresh de un único release Gold y obtener capturas o evidencia de navegación. Hasta completar estas pruebas no se declara el tablero funcionalmente aceptado.
 
 ## 10. Pruebas y validación
 
@@ -261,7 +261,7 @@ La existencia de un hash permite comprobar integridad del archivo, pero no certi
 6. **Datos faltantes y clasificación:** E3 documenta quejas clasificadas como OTRO, detecciones sin pareja, tasas legacy sin denominador y casos multicomponente que requieren tratamiento o explicación.
 7. **IA:** la implementación de integración GenAI no equivale a un modelo real evaluado; faltan ejecución autorizada, muestra etiquetada y evaluación humana.
 8. **Automatización:** la corrida Prefect documentada fue segura; no demuestra operación semanal persistente ni escrituras productivas.
-9. **Visualización:** el tablero Power BI está en desarrollo y su aceptación está pendiente.
+9. **Visualización:** el PBIX fue incorporado al repositorio, pero su contenido y funcionamiento aún deben verificarse; la aceptación está pendiente.
 
 ## 13. Conclusiones preliminares
 
@@ -269,11 +269,11 @@ El proyecto demuestra la viabilidad técnica de integrar información pública d
 
 La separación explícita entre datos reales, sintéticos y proxies es un elemento central del diseño. Esta distinción evita interpretar quejas como defectos confirmados, coincidencias como relaciones causales o escenarios financieros como costos reales de Toyota.
 
-Los componentes P1, E2, E3 y E1 se encuentran integrados en la rama principal del repositorio. No obstante, la validación final del tablero Power BI, la calibración de alertas, la evaluación de GenAI real y la demostración conjunta siguen siendo actividades necesarias para completar la aceptación del sistema.
+Los componentes P1, E2, E3 y E1 se encuentran integrados en la rama principal y el archivo PBIX de E4 ya está versionado. No obstante, la validación funcional del tablero, la calibración de alertas, la evaluación de GenAI real y la demostración conjunta siguen siendo actividades necesarias para completar la aceptación del sistema.
 
 ## 14. Recomendaciones
 
-- Completar y validar el tablero Power BI utilizando un único release Gold íntegro y su manifiesto.
+- Inspeccionar y validar el PBIX incorporado, utilizando un único release Gold íntegro y su manifiesto; documentar páginas, medidas, refresh y capturas.
 - Revisar las medidas DAX para evitar dobles conteos y conservar los valores desconocidos como BLANK cuando corresponda.
 - Documentar la calibración de alertas y, si se utiliza GenAI real, evaluar sus resultados contra etiquetas humanas.
 - Mantener los controles de privacidad y no exponer narrativas o credenciales.
@@ -298,7 +298,7 @@ Los componentes P1, E2, E3 y E1 se encuentran integrados en la rama principal de
 - **Anexo D:** modelo relacional, migraciones y vistas KPI.
 - **Anexo E:** manifiesto y diccionario del release Gold seleccionado.
 - **Anexo F:** resultados de pruebas y evidencias de ejecución.
-- **Anexo G:** tablero Power BI, capturas, medidas DAX e instructivo de actualización (pendiente de E4).
+- **Anexo G:** tablero Power BI (`powerbi/SIG-TOYOTA.pbix` ya incorporado), capturas, medidas DAX e instructivo de actualización (validación/documentación pendiente).
 - **Anexo H:** matriz de riesgos, limitaciones y decisiones metodológicas.
 - **Anexo I:** guion de demostración y presentación final.
 
@@ -310,7 +310,7 @@ Los componentes P1, E2, E3 y E1 se encuentran integrados en la rama principal de
 - [ ] Contrastar objetivos y alcance con la propuesta académica aprobada.
 - [ ] Incorporar citas dentro del texto y referencias académicas verificadas.
 - [ ] Revisar los conteos contra manifiestos/evidencias finales y no mezclar el lote inicial E2 con el paquete ampliado E3.
-- [ ] Añadir el tablero Power BI y su evidencia cuando E4 lo entregue.
+- [ ] Revisar el PBIX ya incorporado y añadir capturas, medidas DAX, evidencia de refresh e instructivo de actualización.
 - [ ] Validar con P2/P3 las definiciones, ponderaciones, supuestos y limitaciones de los indicadores.
 - [ ] Añadir capturas y anexos saneados, sin credenciales ni información personal.
 - [ ] Revisar ortografía, formato, numeración, índice y normas de citación solicitadas por la docente.
